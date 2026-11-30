@@ -61,3 +61,5 @@ Before shipping, the same 69 cases were run through an LLM pipeline (Forge LLMs,
 | Opus 5.5 | 1.000 | 0.984 | 0.992 |
 
 LLMs catch the obligation-style cases rules miss, but every check is billed to the app developer, Atlassian AI moderation refuses some tickets (personal data), and per-tenant token limits apply. Since every Precedent surface that matters for agents already has an LLM on the calling side, we moved judgement there and kept the app free to run. The biggest lesson carried over: **scope beats model size** — extracting each decision's exceptions and revisit conditions fixed more false alarms than switching to a larger model.
+
+**Cycle heldout6 (cold-chain logistics, 89 tickets, 14 pages) — measurement only.** Scored once on the v2.7 rules: **P 0.882 / R 0.375 / F1 0.526** (15 TP, 2 FP, 25 FN). The set was written by a subagent that never saw the code; checksums were recorded before it was read (originally named heldout4/heldout5; renamed because other cycles took those names). Scored identically (F1 0.526) on the v2.5 and v2.6 rules. No rule changes ship with this measurement. heldout6 is development data from now on.
