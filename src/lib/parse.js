@@ -66,6 +66,29 @@ export function rejectedIn(text = '') {
     let m;
     while ((m = re.exec(text))) found.push(m[1].trim());
   }
+  // Lists of named options turned down together: "Azure Blob Storage and Google Cloud Storage were considered and
+  // rejected", "Shift Technology and FRISS were both evaluated and rejected", "We evaluated Camunda 8 and AWS Step
+  // Functions and chose neither", "Google Document AI와 ABBYY FlexiCapture는 검토 후 기각했다".
+  const NAME = /^(?:the\s+)?[A-Z][\w.+/-]*(?:\s+[A-Z0-9][\w.+/-]*){0,3}$/;
+  const trailingNames = (chunk) => {
+    const parts = chunk.split(/\s*,\s*(?:and\s+|or\s+)?|\s+and\s+|\s+or\s+|\s*(?:와|과)\s+/);
+    const names = [];
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i].trim().replace(/^(?:both|either|neither)\s+/i, '');
+      if (!NAME.test(p)) break;
+      names.unshift(p.replace(/^the\s+/, ''));
+    }
+    return names;
+  };
+  const listPatterns = [
+    /([^.;:]{3,120}?)\s+(?:was|were)\s+(?:both\s+|all\s+)?(?:(?:considered|evaluated|reviewed|assessed|piloted|tried|trialled|compared)\s+and\s+)?(?:rejected|ruled out|turned down)\b/g,
+    /\b(?:evaluated|considered|looked at|compared|reviewed|tried)\s+([^.;:]{3,120}?)\s+and\s+(?:chose|picked|selected|went with)\s+(?:neither|none)\b/gi,
+    /([A-Za-z][A-Za-z0-9 .+/-]*(?:\s*(?:와|과|,)\s*[A-Za-z][A-Za-z0-9 .+/-]*)*)(?:은|는|을|를)\s*[^.]{0,15}?(?:기각|채택하지 않)/g,
+  ];
+  for (const re of listPatterns) {
+    let m;
+    while ((m = re.exec(text))) found.push(...trailingNames(m[1].replace(/\s*(?:와|과)\s*(?=[A-Za-z])/g, ' and ')));
+  }
   // "passwords or build our own login" -> ["passwords", "our own login"]
   return found
     // "a second payment processor such as Adyen or Braintree this year" -> "Adyen or Braintree"

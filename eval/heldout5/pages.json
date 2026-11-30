@@ -1,0 +1,86 @@
+[
+  {
+    "id": "810101",
+    "title": "ADR-004: Message broker for DoseVault cabinet telemetry",
+    "createdAt": "2026-11-25",
+    "storage": "<p><strong>Status:</strong> <ac:structured-macro ac:name=\"status\"><ac:parameter ac:name=\"title\">ACCEPTED</ac:parameter><ac:parameter ac:name=\"colour\">Green</ac:parameter></ac:structured-macro></p><p><strong>Date:</strong> 2026-03-12 &middot; <strong>Deciders:</strong> Platform guild, DoseVault team</p><h2>Context</h2><p>Every DoseVault dispensing cabinet emits door-open, drawer-count and temperature telemetry. Most hospitals run us on-prem on two or three small VMs, and their IT departments will not operate a large JVM cluster for us. We need persistent streams with replay so the pharmacy dashboard can rebuild state after an outage.</p><h2>Decision</h2><p>We will use <strong>NATS JetStream</strong> as the message broker for cabinet telemetry and all inter-service events in the DoseVault and RxPath back ends.</p><h2>Alternatives considered</h2><ul><li><strong>Apache Kafka</strong> (self-hosted, Confluent Cloud or Amazon MSK) &mdash; rejected. ZooKeeper/KRaft and broker tuning are too heavy for hospital on-prem footprints, and the managed offerings cannot be used at sites that forbid cloud egress.</li><li><strong>RabbitMQ</strong> &mdash; rejected. Classic queues lack replay; streams plugin was immature in our tests and would add a second operational model.</li></ul><h2>Consequences</h2><p>New event producers publish to JetStream subjects under <code>dv.*</code> or <code>rx.*</code>. Teams must not introduce another broker.</p>"
+  },
+  {
+    "id": "810102",
+    "title": "Mobile guild sync 2026-04-02 — ScanSafe client technology",
+    "createdAt": "2026-11-25",
+    "storage": "<p><strong>Attendees:</strong> Nursing apps team, Mobile guild, QA</p><h2>Agenda</h2><ol><li>Zebra TC5x device refresh</li><li>ScanSafe client stack going forward</li></ol><h2>Notes</h2><ul><li>All contracted hospitals use Zebra Android handhelds for bedside barcode scanning; the DataWedge scanner SDK is best supported from native Android.</li><li>Flutter prototype from Q1 had scan-to-screen latency of ~450 ms vs 120 ms native.</li><li>React Native bridge to DataWedge crashed under rapid repeated scans in the soak test.</li></ul><h2>Decisions</h2><ul><li><strong>Decision:</strong> The ScanSafe nurse barcode scanning app is built as a native Android app in <strong>Kotlin with Jetpack Compose</strong>.</li><li><strong>Decision:</strong> Flutter and React Native (including Expo) are rejected for ScanSafe because of scanner latency and DataWedge integration stability.</li></ul><h2>Action items</h2><ul><li>Archive the Flutter prototype repo (owner: J. Okafor)</li></ul>"
+  },
+  {
+    "id": "810103",
+    "title": "ADR-006: Primary datastore for RxPath e-prescribing",
+    "createdAt": "2026-11-25",
+    "storage": "<p>Status: <ac:structured-macro ac:name=\"status\"><ac:parameter ac:name=\"title\">ACCEPTED</ac:parameter><ac:parameter ac:name=\"colour\">Green</ac:parameter></ac:structured-macro> &nbsp; Date: 2026-02-20</p><h2>Context</h2><p>RxPath stores prescriptions, prescriber credentials, formulary pricing and dispense reconciliation. The data is highly relational and requires strict transactional guarantees for controlled substance counts.</p><h2>Decision</h2><p>All RxPath and DoseVault services use <strong>PostgreSQL</strong> (version 15 or later) as their primary datastore.</p><h2>Rejected options</h2><table><tbody><tr><th>Option</th><th>Reason</th></tr><tr><td>MongoDB / MongoDB Atlas</td><td>Weak multi-document transactions for our reconciliation workload; Atlas not permitted at on-prem sites.</td></tr><tr><td>Oracle Database</td><td>Licensing cost per hospital core is prohibitive; no advantage for our scale.</td></tr></tbody></table><h2>Consequences</h2><p>Schemas are managed with Flyway. Document-shaped data goes into <code>jsonb</code> columns rather than a separate document store.</p>"
+  },
+  {
+    "id": "810104",
+    "title": "ADR-009: Search engine for drug catalog lookup",
+    "createdAt": "2026-11-25",
+    "storage": "<p><strong>Status</strong>: <ac:structured-macro ac:name=\"status\"><ac:parameter ac:name=\"title\">ACCEPTED</ac:parameter><ac:parameter ac:name=\"colour\">Green</ac:parameter></ac:structured-macro><br/><strong>Date</strong>: 2026-05-08</p><h2>Context</h2><p>Prescribers and pharmacists search ~90,000 drug products by brand, generic, NDC and strength. Search queries in RxPath frequently contain patient context, so query data is PHI-adjacent and must stay inside the hospital or our HIPAA-scoped VPC.</p><h2>Decision</h2><p>We use <strong>OpenSearch</strong> for drug catalog search and type-ahead in RxPath and the DoseVault admin console.</p><h2>Alternatives</h2><ul><li><strong>Elasticsearch</strong> / Elastic Cloud: rejected because of the Elastic License terms for our redistributed on-prem bundle.</li><li><strong>Algolia</strong>: rejected; it is a hosted SaaS and query text would leave our controlled environment.</li></ul><h2>Exceptions</h2><p>The public marketing website and the public product documentation site contain no PHI and may use Algolia DocSearch.</p>"
+  },
+  {
+    "id": "810105",
+    "title": "관측성 표준: 로그 수집 및 모니터링 도구 결정",
+    "createdAt": "2026-11-25",
+    "storage": "<p><strong>상태:</strong> <ac:structured-macro ac:name=\"status\"><ac:parameter ac:name=\"title\">승인됨</ac:parameter><ac:parameter ac:name=\"colour\">Green</ac:parameter></ac:structured-macro> &nbsp; <strong>결정일:</strong> 2026-06-17</p><h2>배경</h2><p>병원 고객사는 환자 관련 데이터가 외부 SaaS로 전송되는 것을 계약상 금지하는 경우가 많다. 또한 사이트당 로그량이 많아 수집량 기반 과금 도구는 비용이 급격히 증가한다.</p><h2>결정</h2><p>모든 제품(DoseVault, RxPath, InterAct, ScanSafe 백엔드)의 로그 수집은 <strong>Grafana Loki</strong>, 대시보드와 알림은 <strong>Grafana</strong>로 통일한다.</p><h2>검토했으나 기각한 대안</h2><ul><li><strong>Datadog</strong>: 로그가 외부 SaaS로 전송되며 수집량 과금으로 비용 예측이 어렵다.</li><li><strong>Splunk</strong>: 라이선스 비용이 과도하고 온프레미스 운영 부담이 크다.</li></ul><h2>영향</h2><p>신규 서비스는 Promtail 또는 Grafana Alloy 에이전트로 Loki에 로그를 보낸다.</p>"
+  },
+  {
+    "id": "810106",
+    "title": "ADR-002: Cabinet firmware updates delivered only via on-site USB",
+    "createdAt": "2026-11-25",
+    "storage": "<p><strong>Status:</strong> <ac:structured-macro ac:name=\"status\"><ac:parameter ac:name=\"title\">SUPERSEDED</ac:parameter><ac:parameter ac:name=\"colour\">Grey</ac:parameter></ac:structured-macro> &mdash; superseded on 2026-10-14 by ADR-021 (signed over-the-air firmware delivery).</p><p><strong>Original date:</strong> 2025-08-03</p><h2>Context</h2><p>Early DoseVault cabinets had no code-signing support, and a corrupted remote update could lock controlled substances inside a cabinet.</p><h2>Decision</h2><p>Cabinet firmware must only be installed by a field technician via a USB key at the cabinet. Over-the-air (OTA) firmware updates are prohibited.</p><h2>Note</h2><p>This decision is no longer in force. With hardware-backed signing in cabinet revision C, ADR-021 allows signed OTA updates. Kept for history.</p>"
+  },
+  {
+    "id": "810107",
+    "title": "RFC: No production deployments on Fridays",
+    "createdAt": "2026-11-25",
+    "storage": "<p><strong>Status:</strong> <ac:structured-macro ac:name=\"status\"><ac:parameter ac:name=\"title\">PROPOSED</ac:parameter><ac:parameter ac:name=\"colour\">Yellow</ac:parameter></ac:structured-macro> &mdash; under discussion, not yet accepted. Comments open until 2026-12-15.</p><p><strong>Author:</strong> Release engineering</p><h2>Proposal</h2><p>We propose that no production deployments to hospital sites happen on Fridays, so that weekend on-call staff are not left handling regressions from late-week releases.</p><h2>Open questions</h2><ul><li>Should this apply to cloud-hosted tenants as well as on-prem sites?</li><li>How do we handle sites whose working week differs?</li></ul><p>Until this RFC is accepted, Friday deployments remain allowed under the normal release process.</p>"
+  },
+  {
+    "id": "810108",
+    "title": "ADR-011: Identity provider for prescriber and nurse sign-in",
+    "createdAt": "2026-11-25",
+    "storage": "<p>Status: <ac:structured-macro ac:name=\"status\"><ac:parameter ac:name=\"title\">ACCEPTED</ac:parameter><ac:parameter ac:name=\"colour\">Green</ac:parameter></ac:structured-macro><br/>Date: 2026-04-28<br/>Supersedes: none</p><h2>Context</h2><p>Prescribers (RxPath portal), pharmacists (DoseVault console) and nurses (ScanSafe) need SSO with badge-tap re-authentication. Many hospitals require the IdP to run inside their network.</p><h2>Decision</h2><p>We standardise on <strong>Keycloak</strong>, deployed alongside each installation, as the identity provider for all of our products. Hospital directories (AD/LDAP) are federated into Keycloak.</p><h2>Alternatives considered</h2><p><strong>Auth0</strong> and <strong>Okta</strong> were evaluated and rejected: both are cloud-only for our use case, per-MAU pricing is unworkable for large nursing staff, and offline badge re-authentication is not supported when the hospital's internet link is down.</p>"
+  },
+  {
+    "id": "810109",
+    "title": "Release management handbook — Deployment windows",
+    "createdAt": "2026-11-25",
+    "storage": "<h2>Deployment windows for hospital sites</h2><p>Shift change and the morning and evening medication passes are the most safety-critical times on the wards. Production deployments of any product (DoseVault, RxPath, InterAct, ScanSafe) to a hospital site must not happen between <strong>06:00 and 08:00</strong> or between <strong>18:00 and 20:00</strong>, measured in the hospital's local time zone. Automated pipelines must enforce this window.</p><h2>Exceptions</h2><ul><li>A P1 security patch may be deployed inside a blocked window if it is approved in writing by the Director of Pharmacy Informatics for that site.</li></ul><p><em>Last reviewed: 2026-09-01 by Release Engineering.</em></p>"
+  },
+  {
+    "id": "810110",
+    "title": "Controlled substance overrides — required documentation",
+    "createdAt": "2026-11-25",
+    "storage": "<p><strong>Policy owner:</strong> Pharmacy Compliance &middot; <strong>Effective:</strong> 2026-01-15</p><p>When a nurse removes a Schedule II&ndash;V controlled substance from a DoseVault cabinet via override (without an active verified order), the cabinet software must capture the following fields before the drawer opens: <strong>witness user ID</strong>, <strong>override reason code</strong>, and <strong>patient MRN</strong>. None of these fields may be optional, and an override must never be completed without a witness. Emergency department cabinets may defer the witness signature for up to 15 minutes after removal; all other units must capture the witness before the drawer opens.</p><p>Records are reviewed weekly by the pharmacy diversion team.</p>"
+  },
+  {
+    "id": "810111",
+    "title": "개인건강정보(PHI) 로깅 금지 원칙",
+    "createdAt": "2026-11-25",
+    "storage": "<p>상태: <ac:structured-macro ac:name=\"status\"><ac:parameter ac:name=\"title\">승인</ac:parameter><ac:parameter ac:name=\"colour\">Green</ac:parameter></ac:structured-macro> &middot; 작성: 보안팀 &middot; 2026-07-09</p><h2>결정</h2><p>환자 이름, 생년월일, 의무기록번호(MRN), 주소, 전화번호 등 개인건강정보(PHI)는 어떤 애플리케이션 로그, 디버그 로그, 에러 리포트에도 <strong>절대 기록하지 않는다</strong>. 로그에서 환자를 식별해야 할 경우 반드시 서버에서 생성한 해시 토큰(<code>patient_token</code>)만 사용한다.</p><h2>예외</h2><p>규제 감사 목적의 암호화된 감사 저장소(audit store)에는 MRN을 저장할 수 있다. 이 저장소는 애플리케이션 로그 파이프라인과 분리되어 있어야 한다.</p><h2>이유</h2><p>로그는 다수의 엔지니어와 외부 지원 인력이 접근하며, 보존 기간 동안 접근 통제가 약하다.</p>"
+  },
+  {
+    "id": "810112",
+    "title": "ADR-014: Access to the InterAct drug-interaction service",
+    "createdAt": "2026-11-25",
+    "storage": "<p><strong>Status:</strong> <ac:structured-macro ac:name=\"status\"><ac:parameter ac:name=\"title\">ACCEPTED</ac:parameter><ac:parameter ac:name=\"colour\">Green</ac:parameter></ac:structured-macro> &nbsp; <strong>Date:</strong> 2026-08-21</p><h2>Context</h2><p>InterAct returns interaction and contraindication alerts for prescribing and dispensing. Unmetered direct calls from several clients caused a brownout during a hospital go-live in July.</p><h2>Decision</h2><ul><li>All clients must call InterAct only through the <strong>rx-gateway</strong> API gateway. Direct calls to InterAct service hosts and direct reads/writes to the interaction knowledge tables are prohibited.</li><li>Each client is limited to <strong>at most 20 requests per second</strong> at the gateway. Higher limits are not granted.</li></ul><h2>Exceptions</h2><p>The nightly knowledge-base import job, which loads the licensed interaction data, may write directly to the interaction knowledge tables.</p>"
+  },
+  {
+    "id": "810113",
+    "title": "ScanSafe 오프라인 모드 데이터 보관 기준",
+    "createdAt": "2026-11-25",
+    "storage": "<p><strong>상태:</strong> 확정 &nbsp;|&nbsp; <strong>회의:</strong> 간호앱팀 주간회의 2026-09-18</p><h2>논의 배경</h2><p>병동 와이파이 음영 지역에서 ScanSafe가 투약 기록을 기기에 임시 저장한다. 기기 분실 시 노출 위험과 오래된 기록이 늦게 반영되는 임상 위험이 있다.</p><h2>결정 사항</h2><ul><li>동기화되지 않은 투약 기록은 기기에 <strong>최대 4시간</strong>까지만 보관한다. 4시간이 지나면 기록을 잠그고 간호사에게 수기 기록 절차를 안내한다.</li><li>기기 오프라인 큐는 <strong>최대 500건</strong>을 넘을 수 없다.</li></ul><h2>후속 조치</h2><ul><li>QA: 4시간 경계 테스트 케이스 추가</li></ul>"
+  },
+  {
+    "id": "810114",
+    "title": "용량 규칙 및 상호작용 심각도 변경 릴리스 절차",
+    "createdAt": "2026-11-25",
+    "storage": "<p><strong>상태</strong>: <ac:structured-macro ac:name=\"status\"><ac:parameter ac:name=\"title\">승인됨</ac:parameter><ac:parameter ac:name=\"colour\">Green</ac:parameter></ac:structured-macro> &nbsp; <strong>날짜</strong>: 2026-10-02</p><h2>배경</h2><p>소아 최대 용량 규칙 변경이 검증 없이 배포되어 경고가 누락된 사고(INC-3381)가 있었다.</p><h2>결정</h2><p>InterAct의 용량 규칙(dosing rules) 또는 상호작용 심각도 매핑을 변경하는 릴리스는 배포 <strong>전에</strong> 반드시 다음을 완료해야 한다.</p><ol><li>임상약사 1인의 승인(sign-off)</li><li>회귀 처방집 테스트 스위트(regression formulary suite) 전체 통과</li></ol><p>핫픽스나 공급사 데이터 자동 업데이트도 예외가 아니다.</p>"
+  }
+]

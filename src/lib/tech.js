@@ -13,6 +13,8 @@ export const CATEGORIES = {
     Cassandra: ['cassandra', 'apache cassandra'],
     ScyllaDB: ['scylladb', 'scylla'],
     Firestore: ['firestore'],
+    Oracle: ['oracle database', 'oracle db', 'oracle 19c', 'oracle 21c', 'oracle 23ai', 'oracle exadata'],
+    'SQL Server': ['sql server', 'mssql', 'azure sql'],
   },
   queue: {
     SQS: ['sqs', 'simple queue service'],
@@ -103,6 +105,8 @@ export const CATEGORIES = {
     BullMQ: ['bullmq', 'bull queue'],
     Sidekiq: ['sidekiq'],
     Airflow: ['airflow'],
+    Camunda: ['camunda', 'zeebe'],
+    'Step Functions': ['step functions', 'step function state machine'],
     cron: ['crontab', 'cron job', 'cronjob', 'kubernetes cronjob', 'k8s cronjob', '크론탭', '크론'],
   },
   search: {
@@ -122,7 +126,7 @@ export const CATEGORIES = {
   'object storage': {
     S3: ['s3', 'amazon s3', 's3 bucket'],
     GCS: ['google cloud storage', 'gcs'],
-    'Azure Blob': ['azure blob'],
+    'Azure Blob': ['azure blob', 'azure storage account'],
     Cloudinary: ['cloudinary'],
   },
   cdn: {

@@ -169,3 +169,38 @@ test('routine credential rotation does not break a "go through the gateway" rule
   const p = page('<h2>Policy</h2><p>All calls to external suppliers go through supplier-gateway. Product services must not hold supplier credentials.</p>', 'Handbook: Supplier connectivity');
   assert.equal(check(p, 'Rotate Adyen API key\n\nScheduled quarterly rotation of the key in payments-service.'), 'clear');
 });
+
+// ---- Rules v2.7 mechanisms (general; added from development data only) ----
+
+test('options rejected together in a list are each rejected (English and Korean)', () => {
+  const p = page('<h2>Decision</h2><p>Attachments are stored in S3. Azure Blob Storage and Google Cloud Storage were considered and rejected.</p>', 'ADR-9: Attachments in S3');
+  assert.equal(check(p, 'Use GCS for scans\n\nPut incoming scans in Google Cloud Storage.'), 'conflict');
+  const w = page('<h2>Decision</h2><p>Workflows run on Temporal. We evaluated Camunda 8 and AWS Step Functions and chose neither.</p>', 'ADR-10: Temporal');
+  assert.equal(check(w, 'Model refunds in Camunda\n\nCreate a Camunda process for refunds.'), 'conflict');
+  const k = page('<h2>결정</h2><p>문서 OCR은 AWS Textract를 사용한다. Google Document AI와 ABBYY FlexiCapture는 검토 후 기각했다.</p>', 'ADR-11: OCR');
+  assert.equal(check(k, 'Receipts OCR\n\nSend receipts to Document AI.'), 'conflict');
+});
+
+test('a minimum retention period is broken by deleting sooner, not by staging cleanup', () => {
+  const p = page('<h2>Standard</h2><p>Claim files are retained for a minimum of seven years after the claim closes.</p>', 'Claim file retention');
+  assert.equal(check(p, 'Purge old claims\n\nDelete claim files for claims closed more than three years ago.'), 'conflict');
+  assert.equal(check(p, 'Staging refresh\n\nDelete test claim files in staging older than 30 days.'), 'clear');
+});
+
+test('"do not X until Y" is broken by doing Y afterwards', () => {
+  const p = page('<h2>Decision</h2><p>We do not release a payment to any payee until the payee has passed OFAC screening.</p>', 'ADR-12: Payee screening');
+  assert.equal(check(p, 'Fast pay\n\nRelease payments immediately and run OFAC screening afterwards.'), 'conflict');
+  assert.equal(check(p, 'Fast pay\n\nShow the OFAC screening result on the payment page.'), 'clear');
+});
+
+test('a Korean residency rule applies to that country\'s data only', () => {
+  const p = page('<h2>결정</h2><p>한국 고객의 청구 데이터는 서울 리전(ap-northeast-2)에만 저장해야 한다.</p>', 'ADR-13: 데이터 거주지');
+  assert.equal(check(p, 'DR replica\n\nReplicate the Korean claims database to us-east-1.'), 'conflict');
+  assert.equal(check(p, 'DR replica\n\nReplicate the US claims database to us-east-2.'), 'clear');
+});
+
+test('sending personal data to an external LLM needs the LLM, not just personal data', () => {
+  const p = page('<h2>결정</h2><p>청구인 개인정보는 외부 생성형 AI 서비스(OpenAI 등)의 API로 보내지 않는다.</p>', 'ADR-14: 외부 AI 금지');
+  assert.equal(check(p, 'Draft letters\n\nPass claimant name and policy details to a third-party LLM API.'), 'conflict');
+  assert.equal(check(p, 'Debug logging\n\nAdd a debug log of the claimant name in the intake handler.'), 'clear');
+});

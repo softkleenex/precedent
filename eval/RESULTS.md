@@ -3,19 +3,25 @@
 ## Held-out evaluation: the honest numbers
 A benchmark written by the person who writes the rules mostly measures fit. So every reported number below comes from a **frozen held-out set**: a separate agent that never saw the rule code wrote Confluence pages (ADRs, meeting notes, handbook pages, some in Korean) for a fictional company in a new domain plus labelled tickets. We recorded the set's checksums, froze the code, and scored it **once**. After that the set becomes development data and the next version is measured on a new one.
 
-| Frozen set (scored once) | v2.2 (first submission) | v2.3–v2.5 (deployed then) | **v2.6 (current)** |
-|---|---|---|---|
-| **v4: P&C insurance claims, 89 tickets, 14 pages** | — | v2.5: P 0.909 / R 0.227 | **P 0.909 / R 0.227 (F1 0.36)** |
-| v3: travel booking, 90 tickets, 15 pages | P 1.000 / R 0.022 | v2.5: P 0.720 / R 0.391 | (now development data: P 1.000 / R 0.435) |
-| v2: university LMS, 90 tickets, 15 pages | P 0.786 / R 0.250 | v2.4: P 0.882 / R 0.341 | (now development data) |
-| v1: home health, 80 tickets, 12 pages | P 0.583 / R 0.184 | v2.3: P 0.833 / R 0.395 | (now development data) |
+| Frozen set (scored once) | earlier versions (deployed then) | **v2.7 (current)** |
+|---|---|---|
+| **v5: hospital pharmacy software, 93 tickets, 14 pages** | v2.6: P 0.786 / R 0.512 (F1 0.62) | **P 0.793 / R 0.535 (F1 0.64)** |
+| v4: P&C insurance claims, 89 tickets, 14 pages | v2.5 / v2.6: P 0.909 / R 0.227 | (now development data: P 1.000 / R 0.773) |
+| v3: travel booking, 90 tickets, 15 pages | v2.2: P 1.000 / R 0.022; v2.5: P 0.720 / R 0.391 | (now development data: P 1.000 / R 0.435) |
+| v2: university LMS, 90 tickets, 15 pages | v2.2: P 0.786 / R 0.250; v2.4: P 0.882 / R 0.341 | (now development data) |
+| v1: home health, 80 tickets, 12 pages | v2.2: P 0.583 / R 0.184; v2.3: P 0.833 / R 0.395 | (now development data) |
 
-Reproduce: `node eval/run_heldout.mjs eval/heldout4`.
+Reproduce: `node eval/run_heldout.mjs eval/heldout5`.
+
+### Held-out v5 (hospital pharmacy) and v2.7
+`eval/heldout5`: 14 pages, 93 tickets (41 conflicting, 24 in Korean), written by a separate agent that was told not to read `src/`, `test/` or any earlier eval data; sha256 recorded before anyone looked at it. Both the shipped v2.6 and the v2.7 candidate (tuned on development data only, code frozen first) were scored once: **v2.6 P 0.786 / R 0.512 → v2.7 P 0.793 / R 0.535**. A small gain on unseen data; the larger gains below are on development data, where they were tuned. heldout5 is development data from now on.
+
+**What changed in v2.7 (general mechanisms):** options rejected together in a list ("Azure Blob Storage and Google Cloud Storage were considered and rejected", "evaluated Camunda 8 and AWS Step Functions and chose neither", "A와 B는 검토 후 기각"); minimum retention ("retained for a minimum of seven years" is broken by deleting sooner, not by staging cleanup); "do not X until Y" prerequisites broken by doing Y afterwards; Korean residency rules ("서울 리전(ap-northeast-2)에만") scoped to that country's data; sinks after "never be written to …"; an external-LLM concept; Oracle / SQL Server / Camunda / Step Functions in the catalogue. On the insurance set (now development data) recall went 0.227 → 0.773 at precision 1.000.
 
 ### Held-out v4 (insurance claims)
 `eval/heldout4`: 14 pages, 89 tickets, written by a separate agent that did not read `src/`, `test/` or earlier eval data (sha256 recorded before first look). Scored once with the shipped v2.5 rules: **P 0.909 / R 0.227 / F1 0.364** (tp 10, fp 1, fn 34). A rules candidate (exception sections, freeze-window edge hours, housekeeping verbs, decommission verbs; kept on branch `rules-candidate-*`, not merged here) was tuned on development data only and scored once on this set: **identical, P 0.909 / R 0.227 / F1 0.364**, so it did not beat v2.5 on this set. Because it was never worse on any set and removed every false positive on the previous held-out set (v3: precision 0.720 → 1.000, recall 0.391 → 0.435), it was shipped afterwards as **v2.6**; the held-out number reported for v2.6 is still the identical v4 score above. heldout4 is development data from now on. Reproduce: `node eval/run_heldout.mjs eval/heldout4`.
 
-Development data (tuned on, shown only to make regressions visible): 9 sets / 741 tickets in nine domains (fintech, home health, university LMS, IoT, e-commerce, B2B analytics, game backend, travel booking, insurance claims). v2.6 holds **precision 1.000 on eight of nine** (insurance claims: 0.909), recall 0.23–0.98 — `sh eval/run_all_dev.sh`.
+Development data (tuned on, shown only to make regressions visible): 9 sets / 741 tickets in nine domains (fintech, home health, university LMS, IoT, e-commerce, B2B analytics, game backend, travel booking, insurance claims). v2.7 holds **precision 1.000 on all nine**, recall 0.44–0.98 — `sh eval/run_all_dev.sh`.
 
 **What changed in v2.5 (all general mechanisms, no per-ticket rules):** numeric limits ("timeouts cannot exceed 60 s", "kept no longer than 30 days", Korean units), freeze windows ("between Friday 18:00 and Monday 10:00"), routing rules ("SMS only through notify-svc; never Twilio directly"), region rules ("only in eu-west-1"), skipped prerequisites ("load test can follow next sprint"), page-defined terms ("PHI here means name, address, phone …", parenthetical and dash lists), disjunctive sinks ("logs, traces or analytics"), noun prohibitions ("No direct access (psql, DB console) …"), conditional prohibitions ("without prior notice" — a deferred notice does not comply), a Korean↔English engineering glossary, direction (importing a CSV is not exporting), and a larger technology catalogue (payments, search, storage, CDN, schedulers, maps).
 
