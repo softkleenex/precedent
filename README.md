@@ -56,9 +56,10 @@ Rovo agent / rovo:skill / rovo:mcp ─► actions: search-decisions · get-decis
 
 ## Install (judges / testers)
 
-1. Open the installation link from the Devpost submission and install into Jira (Confluence is connected automatically).
-2. In Confluence, label a few pages `decision` or `adr` (or title them `ADR-…`). Precedent syncs them on save; or open **Apps → Precedent — Decisions → Sources → Sync**.
-3. Create a Jira issue that contradicts one of them. Watch the comment arrive and open the **Precedent** panel.
+1. Open the installation link from the Devpost submission, pick your site and click **Install**. If your site has Confluence, tick **Confluence** in the install dialog (it is not ticked by default). Installation can take a few minutes on a new site.
+2. **Fastest path (works without Confluence):** open any Jira issue, click the **Apps** icon in the issue header → **Precedent**, then **Load sample decisions**. Six sample decisions (PostgreSQL, SQS not Kafka, REST, Auth0, TanStack Query, idempotency keys) are loaded; **Remove samples** takes them out again.
+3. **With your own decisions:** in Confluence, label a few pages `decision` or `adr` (or title them `ADR-…`). Precedent syncs them on save; or open **Apps → Precedent — Decisions → Sources → Sync**.
+4. Create a Jira issue that contradicts one of them, e.g. *"Store transaction history in MongoDB"*. Within seconds Precedent comments with both quotes; the **Precedent** panel shows the collision card.
 
 ### Connect Claude Code (or any MCP client)
 1. Site admin: **Administration → Apps → Sites → Connected apps → Precedent → Expose tools to MCP-compatible apps → Enable tools**.
