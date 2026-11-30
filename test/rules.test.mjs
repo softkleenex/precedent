@@ -119,3 +119,53 @@ test('freeze windows and skipped prerequisites', () => {
   const ga = dec('ga', 'Before any connector goes GA, it must pass a load test and an AppSec security review.');
   assert.equal(ruleCheck('Promote the Salesforce connector to GA Friday; the load test can follow next sprint.', [ga]).verdict, 'conflict');
 });
+
+// ---- Rules v6 mechanisms (general, not tied to one ticket) ----
+const page = (body, title = 'ADR-100: Use Adyen for payments') => ({ id: '9', title, storage: `<p>Status: Accepted</p>${body}` });
+const check = (p, text) => ruleCheck(text, parseDecisions(p).map((d, i) => ({ ...d, id: `9:${i}`, pageTitle: p.title }))).verdict;
+
+test('an "Exceptions" section is read as a carve-out even without modal words', () => {
+  const p = page('<h2>Decision</h2><p>All search runs on OpenSearch. We will not use Algolia.</p><h2>Exceptions</h2><p>Help center articles are out of scope for this ADR.</p>', 'ADR-9: OpenSearch for search');
+  const [d] = parseDecisions(p);
+  assert.match(d.exceptions, /Help center articles/);
+  assert.equal(check(p, 'Help center: Algolia DocSearch for FAQ articles\n\nAdd Algolia on the help center FAQ articles.'), 'clear');
+  assert.equal(check(p, 'Algolia for hotel search\n\nAdd Algolia for hotel search.'), 'conflict');
+});
+
+test('a prohibition inside an exceptions section is not itself a carve-out', () => {
+  const [d] = parseDecisions(page('<h2>Decision</h2><p>Use HERE for geocoding.</p><h2>Exceptions</h2><p>The apps must not call any geocoding API.</p>'));
+  assert.equal(d.exceptions, '');
+});
+
+test('decommission / sunset work on a rejected option is not adopting it', () => {
+  const p = page('<h2>Decision</h2><p>All card payments go through Adyen. We do not use Stripe.</p>');
+  assert.equal(check(p, 'Decommission legacy Stripe webhook\n\nRemove the endpoint and test keys.'), 'clear');
+  assert.equal(check(p, 'Add Stripe checkout\n\nUse Stripe for card payments.'), 'conflict');
+});
+
+test('a ticket about a revisit discussion is research, not adoption', () => {
+  const p = page('<h2>Decision</h2><p>Search runs on OpenSearch. We will not use Algolia.</p>');
+  assert.equal(check(p, 'Algolia pricing for the search ADR revisit\n\nGather current Algolia pricing for the revisit discussion.'), 'clear');
+});
+
+test('a freeze window is also in force on its first and last day, by the hour', () => {
+  const p = page('<h2>Decision</h2><p>No production deploys between Friday 16:00 and Monday 09:00 CET.</p>', 'ADR-7: Weekend deploy freeze');
+  assert.equal(check(p, 'Ship the fix\n\nDeploy on Friday 18:00 CET.'), 'conflict');
+  assert.equal(check(p, 'Ship the fix\n\nDeploy on Friday 10:00 CET.'), 'clear');
+  assert.equal(check(p, 'Ship the fix\n\nDeploy on Monday 07:00 CET.'), 'conflict');
+});
+
+test('a database migration ticket is not "migrating away" from anything', () => {
+  const p = page('<h2>Decision</h2><p>No production deploys between Friday 16:00 and Monday 09:00 CET.</p>', 'ADR-7: Weekend deploy freeze');
+  assert.equal(check(p, 'payments-service migration: add column\n\nDeploy the migration on Friday 18:00 CET.'), 'conflict');
+});
+
+test('a rejected product with a generic tail ("Bugsnag SDKs") matches the product alone', () => {
+  const p = page('<h2>Decision</h2><p>Crash reporting stays on Sentry.</p><h2>Alternatives considered</h2><ul><li>Bugsnag SDKs to the apps: rejected, duplicates Sentry.</li></ul>', 'ADR-8: Sentry');
+  assert.equal(check(p, 'Add Bugsnag to Android app\n\nAdd the Bugsnag Android SDK for release stability scores.'), 'conflict');
+});
+
+test('routine credential rotation does not break a "go through the gateway" rule', () => {
+  const p = page('<h2>Policy</h2><p>All calls to external suppliers go through supplier-gateway. Product services must not hold supplier credentials.</p>', 'Handbook: Supplier connectivity');
+  assert.equal(check(p, 'Rotate Adyen API key\n\nScheduled quarterly rotation of the key in payments-service.'), 'clear');
+});

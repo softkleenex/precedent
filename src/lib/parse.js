@@ -10,6 +10,10 @@ const DECISION_HEADING = /^(?:the\s+|our\s+)?(decision|decisions|outcome|resolut
 const ALTERNATIVES_HEADING = /(alternative|options considered|considered|rejected|기각|대안)/i;
 const REVISIT_HEADING = /^(revisit|재검토)/i;
 const CONSEQUENCES_HEADING = /^(consequences|implications|notes|결과|영향)/i;
+// A section titled "Exceptions" / "Scope" / "예외" holds carve-outs even when its sentences use no modal word.
+const EXCEPTION_HEADING = /^(exceptions?|carve-?outs?|out of scope|exemptions?|예외|적용 제외)(?=[\s:：.]|$)/i;
+// Inside an exceptions section, a sentence that restates a prohibition or narrows the exception is not itself a carve-out.
+const NOT_A_CARVEOUT = /\b(?:must not|may not|must never|never|not allowed|(?:does|do|did) not (?:cover|apply)|doesn't (?:cover|apply)|no exception)\b|않는다|않습니다|금지|아니다/i;
 const DECISION_LINE = /^(decision|decided|agreed|결정)\s*[:：-]\s*/i;
 
 /** Split storage XHTML into a flat list of blocks: headings, paragraphs and list items. */
@@ -106,12 +110,15 @@ export function parseDecisions(page) {
   const alternatives = [];
   const revisit = [];
   const consequences = [];
+  const exceptionBlocks = [];
   for (const b of bs) {
     if (b.type === 'h') {
       section = b.text;
       continue;
     }
-    if (DECISION_LINE.test(b.text)) {
+    if (EXCEPTION_HEADING.test(section) && b.type !== 'h') {
+      exceptionBlocks.push(b.text);
+    } else if (DECISION_LINE.test(b.text)) {
       decisionItems.push(b.text.replace(DECISION_LINE, ''));
     } else if (DECISION_HEADING.test(section)) {
       (b.type === 'li' ? decisionItems : decisionParas).push(b.text);
@@ -165,7 +172,7 @@ export function parseDecisions(page) {
       status: pageStatus,
       date,
       quote,
-      exceptions: [...scopeSentences(text), ...consequences.flatMap(scopeSentences)].join(' '),
+      exceptions: [...scopeSentences(text), ...consequences.flatMap(scopeSentences), ...exceptionBlocks.flatMap((b) => sentences(b)).filter((x) => !NOT_A_CARVEOUT.test(x))].join(' '),
       revisitWhen: revisit.join(' '),
       chosen: mentionedTechs(sentences(text)[0] || text)
         .filter((t) => !negatedIn(sentences(text)[0] || text, t.alias))

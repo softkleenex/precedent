@@ -17,10 +17,20 @@ const RESEARCH = /\b(spike|evaluat\w*|discuss\w*|analysis|analy[sz]e|investigat\
 // A sentence that only asks or reports about an option ("partner asked whether we support Kafka").
 const ASKING = /\b(asks? for|asked for|is asking for|question about|asked (?:whether|if|about)|asks (?:whether|if|about)|wondering (?:whether|if)|do we support)\b|\?\s*$|문의|질문/i;
 // A sentence that is itself a spike or discussion, not a feature that merely mentions comparing.
-const RESEARCH_SENTENCE = /^\W*(?:spike|research|investigate|evaluate|analy[sz]e|discuss|consider|compare)\b|\b(?:should we|whether to|whether we|we can discuss|to be discussed|we looked at|we considered|we evaluated)\b|검토|조사|논의/i;
+const RESEARCH_SENTENCE = /^\W*(?:spike|research|investigate|evaluate|analy[sz]e|discuss|consider|compare)\b|\b(?:revisit|discussion|pricing quote|price comparison)\b|\b(?:should we|whether to|whether we|we can discuss|to be discussed|we looked at|we considered|we evaluated)\b|검토|조사|논의/i;
 // Words that make a sentence about removing or avoiding something rather than doing it.
-const AWAY = /\b(not|no|never|without|stop\w*|no longer|remove\w*|removing|delete\w*|deleting|drop\w*|retire\w*|replace\w*|clean(?:ing)? up|get rid of|away from|off the table|ruled out|decided against|not an option|revert\w*|roll(?:ing)? back|rollback|undo|mov\w* (?:\S+ ){0,3}off|scrub\w*|mask\w*|redact\w*|migrat\w*|finish\w* (?:the )?\w+ (?:migration|move|cutover))\b|제거|정리|중단|폐기|없애|마스킹|이관|종료|셧다운|에서 .{0,20}(?:로|으로) (?:옮|이전|전환)/i;
+const AWAY = /\b(not|no|never|without|stop\w*|no longer|remove\w*|removing|delete\w*|deleting|drop\w*|retire\w*|replace\w*|clean(?:ing)? up|get rid of|away from|off the table|ruled out|decided against|not an option|revert\w*|roll(?:ing)? back|rollback|undo|mov\w* (?:\S+ ){0,3}off|scrub\w*|mask\w*|redact\w*|migrat(?:e|es|ed|ing)|decommission\w*|sunset\w*|deprecat\w*|tear\w* down|uninstall\w*|finish\w* (?:the )?\w+ (?:migration|move|cutover))\b|제거|정리|중단|폐기|없애|마스킹|이관|종료|셧다운|에서 .{0,20}(?:로|으로) (?:옮|이전|전환)/i;
 const ADOPT = /\b(use|using|add|adding|set up|spin up|create|build|implement|move|switch|store|send|publish|write|deploy|run|cache|migrate to|replace \w+ with|prototype|expose|offer|bump|change)\b|도입|사용|저장|옮기|발행|추가|구현|바꿉|변경/i;
+
+// Routine upkeep of something that already exists ("rotate the Adyen API key") is not a new violation.
+const HOUSEKEEPING = /^\W*(?:rotate|renew)\b|\b(?:scheduled|quarterly|monthly|automatic|annual)\s+(?:\d+-day\s+)?(?:rotation|renewal)\b/i;
+
+/** A work sentence that names the kebab-case component the decision mandates ("supplier-gateway"). */
+function namesMandatedComponent(d, sentence) {
+  const ids = (d.body || d.decision || '').match(/\b[a-z]+(?:-[a-z]+)*-(?:svc|service|gateway|api|proxy|worker|broker|topic|queue|client)\b/g) || [];
+  if (/\b(directly|ourselves|instead|without|bypass\w*|skip\w*|own|hand-rolled|in-house)\b|직접|자체/i.test(sentence)) return false;
+  return ids.some((id) => new RegExp(`(?:^|[^\\w-])${escape(id)}(?![\\w-])`, 'i').test(sentence));
+}
 
 function escape(s) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -31,7 +41,7 @@ function negatedOrLeaving(sentence, alias) {
   const s = sentence.toLowerCase();
   const a = escape(alias.toLowerCase());
   const before = new RegExp(
-    `\\b(not|no|never|without|won't|don't|doesn't|does not|avoid|instead of|rather than|off|away from|replace|replacing|retire|retiring|shut down|remove|removing|delete|deleting|drop|clean up|get rid of|revert|reverting|roll back|migrate (?:away )?from|migrating (?:away )?from|move (?:away )?from|moving (?:away )?from|migrate off|move off|(?:fix|convert|clean up|migrate|rewrite)\\s+(?:the\\s+)?(?:last|remaining|legacy|old|existing))\\b[^.]{0,40}${a}`,
+    `\\b(not|no|never|without|won't|don't|doesn't|does not|avoid|instead of|rather than|off|away from|replace|replacing|retire|retiring|decommission\\w*|sunset\\w*|deprecat\\w*|tear(?:ing)? down|uninstall\\w*|shut down|remove|removing|delete|deleting|drop|clean up|get rid of|revert|reverting|roll back|migrate (?:away )?from|migrating (?:away )?from|move (?:away )?from|moving (?:away )?from|migrate off|move off|(?:fix|convert|clean up|migrate|rewrite)\\s+(?:the\\s+)?(?:last|remaining|legacy|old|existing))\\b[^.]{0,40}${a}`,
     'i'
   );
   const after = new RegExp(`${a}[^.]{0,30}\\b(is being retired|is retired|deprecated|devtools)\\b|${a}\\s+(?:migration|cutover|deprecation|removal|sunset|teardown|decommission\\w*)\\b`, 'i');
@@ -64,7 +74,7 @@ function phraseStems(phrase) {
 }
 
 // Korean words for non-technology rejections, so "소수점 문자열" matches "Decimal strings".
-const KO_GLOSSARY = { 부동소수점: 'floating point', 소수점: 'decimal', 문자열: 'strings', 실수형: 'float', 수동: 'manual', 콘솔: 'console', 환경변수: 'environment variable', 하드코딩: 'hard-coded', 비밀번호: 'passwords' };
+const KO_GLOSSARY = { 원화: 'KRW', 카카오페이: 'KakaoPay', 부동소수점: 'floating point', 소수점: 'decimal', 문자열: 'strings', 실수형: 'float', 수동: 'manual', 콘솔: 'console', 환경변수: 'environment variable', 하드코딩: 'hard-coded', 비밀번호: 'passwords' };
 // "our own kernel driver" = "in-house kernel driver"; but "our own Mosquitto" names a product, keep it.
 const glossed = (s0) => s0.replace(/\b(?:in-house|our own|hand-rolled|homegrown|home-grown|self-built|custom-built|self-hosted)\b|자체|직접/gi, (m, at, str) => (/^\s+[A-Z]/.test(str.slice(at + m.length)) ? m : 'inhouse')).replace(/[가-힣]+/g, (w) => {
   const k = Object.keys(KO_GLOSSARY).find((g) => w.startsWith(g));
@@ -100,6 +110,8 @@ function viaChosen(d, s) {
 }
 
 function phraseHit(rawPhrase, rawSentence) {
+  // "Bugsnag SDKs to the apps" rejects Bugsnag itself: drop the generic tail so "the Bugsnag Android SDK" matches.
+  rawPhrase = rawPhrase.replace(/^([A-Z][A-Za-z0-9.]+)\s+(?:SDKs?|libraries|library|clients?|agents?|plugins?|integrations?|tools?|platform)\b.*$/, '$1');
   // "Apache Druid" is Druid: umbrella vendor words don't distinguish options.
   const phrase = glossed(rawPhrase).replace(/\b(?:Apache|Amazon|AWS|Google Cloud|Microsoft|Azure)\s+(?=[A-Z])/g, '');
   const sentence = glossed(rawSentence);
@@ -139,13 +151,32 @@ function exempted(decision, workText) {
  * the concepts and technologies the exception names beyond the rule itself.
  */
 const EXCEPTION_WORDS = /^(exempt\w*|allowed|except\w*|may|still|fine|okay|permitted|unless|exception)$/i;
-function exceptionCovers(decision, sentence) {
+function exceptionCovers(decision, rawSentence) {
+  const sentence = glossed(rawSentence); // Korean "원화" counts as KRW, etc.
   const ruleTerms = new Set([...conceptsIn(decision.decision || '').keys(), ...techsIn(decision.decision || '')]);
   const sentTerms = new Set([...conceptsIn(sentence).keys(), ...techsIn(sentence)]);
   for (const exc of sentences(decision.exceptions || '')) {
     if (/\binternal\b/i.test(exc)) continue; // handled by exempted()
+    // "The mobile apps may use the native map view": the carve-out is for that subject only, so the
+    // work has to be about it too (otherwise one shared concept like "endpoint" would exempt anything).
+    const subj = exc.match(/^(.{3,80}?)\s+(?:may|can|are allowed to|are permitted to)\b/i);
+    if (subj) {
+      const ruleW = new Set(tokens(decision.decision || '').map(stem));
+      const subjStems = tokens(subj[1]).filter((t) => t.length >= 3 && !/^(the|that|this|these|those|teams?|services?)$/i.test(t)).map(stem).filter((w) => !ruleW.has(w));
+      const sentStems = new Set(tokens(sentence).map(stem));
+      if (subjStems.length && subjStems.filter((w) => sentStems.has(w)).length < Math.min(2, Math.ceil(subjStems.length / 2))) continue;
+    }
     const specific = [...conceptsIn(exc).keys(), ...techsIn(exc)].filter((t) => !ruleTerms.has(t));
     if (specific.length && specific.every((t) => sentTerms.has(t))) return true;
+    // "Help-center articles and other CMS content is out of scope for this ADR": the sentence names a topic the
+    // rule does not cover. The work is covered when it shares most of that topic's own words.
+    const topic = exc.match(/^(.{3,120}?)\s+(?:is|are)\s+(?:out of scope|not in scope|not covered|excluded|exempt\w*)\b/i);
+    if (topic) {
+      const ruleW = new Set(tokens(decision.decision || '').map(stem));
+      const words = new Set(tokens(sentence).map(stem));
+      const own = [...new Set(tokens(topic[1]).filter((t) => t.length >= 4).map(stem))].filter((w) => !ruleW.has(w));
+      if (own.length >= 2 && own.filter((w) => words.has(w)).length >= 2) return true;
+    }
     // No known concept: fall back to the exception's own distinctive words ("lab bench network").
     if (!specific.length) {
       const ruleWords = new Set(tokens(decision.decision || '').map(stem));
@@ -176,7 +207,7 @@ function aboutRemoving(summary, best, chosen) {
 }
 
 // Bump when rule behaviour changes so cached issue checks are recomputed.
-export const RULES_VERSION = 5;
+export const RULES_VERSION = 6;
 
 // What part of the system a decision or a piece of work is about. A firmware language rule says nothing
 // about backend services, and a backend rule says nothing about the docs site.
@@ -277,7 +308,9 @@ export function ruleCheck(workText, decisions) {
     }
     if (!best) {
       const v = policyViolation(workText, d);
-      if (v) best = { relation: 'conflicts', s: v.s, tech: v.clause.text, why: v.why, alias: v.alias };
+      // Housekeeping on credentials ("rotate the key") and work done inside the component the rule mandates
+      // ("... in supplier-gateway") do not break an obligation about how things are called or stored.
+      if (v && !(HOUSEKEEPING.test(v.s) || namesMandatedComponent(d, v.s))) best = { relation: 'conflicts', s: v.s, tech: v.clause.text, why: v.why, alias: v.alias };
     }
     if (!best) continue;
     if (researchOnly) continue;
