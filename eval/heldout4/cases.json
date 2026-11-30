@@ -1,0 +1,527 @@
+[
+ {
+  "id": "h01",
+  "text": "Use Google Route Optimization API for Chicago depot\n\nTuning our solver for Chicago's tight dock windows is eating sprint time. Let's call Google's Route Optimization API for that depot only.",
+  "problems": [
+   "831042"
+  ]
+ },
+ {
+  "id": "h02",
+  "text": "Pilot Routific for dispatchers\n\nSign up for Routific so dispatchers can generate daily stop sequences for the Dallas fleet. Pay-per-vehicle pricing looks fine.",
+  "problems": [
+   "831042"
+  ]
+ },
+ {
+  "id": "h03",
+  "text": "Replace in-house VRP with a hosted planner\n\nSolver maintenance is a distraction. Evaluate pushing shipments and vehicle data to a SaaS planning service and drop OR-Tools usage.",
+  "problems": [
+   "831042"
+  ]
+ },
+ {
+  "id": "h04",
+  "text": "배송 경로 계산을 외부 서비스로 교체\n\n경로 최적화를 Google Route Optimization API로 바꾸면 튜닝 시간을 줄일 수 있습니다. 부산 센터 배송 건부터 연동해 주세요.",
+  "problems": [
+   "831042"
+  ]
+ },
+ {
+  "id": "h05",
+  "text": "Store trailer telemetry in InfluxDB\n\nSpin up an InfluxDB instance for the new reefer temperature stream; the Telegraf agents already speak its line protocol.",
+  "problems": [
+   "831077"
+  ]
+ },
+ {
+  "id": "h06",
+  "text": "Keep 2 years of dock sensor history in Prometheus\n\nExtend Prometheus retention and add Thanos so we can chart door-open events a year back.",
+  "problems": [
+   "831077"
+  ]
+ },
+ {
+  "id": "h07",
+  "text": "Dedicated time-series store for pallet sensors\n\nCardinality of per-pallet tags is hurting the main Postgres cluster. Provision a separate purpose-built time-series database (Influx Cloud free tier is enough to start) just for sensors.",
+  "problems": [
+   "831077"
+  ]
+ },
+ {
+  "id": "h08",
+  "text": "센서 데이터 저장소를 InfluxDB로 분리\n\n냉동 트레일러 온도 데이터가 많아져서 InfluxDB를 새로 구축하려고 합니다. 기존 DB 부하를 줄이는 것이 목적입니다.",
+  "problems": [
+   "831077"
+  ]
+ },
+ {
+  "id": "h09",
+  "text": "Publish pallet scan events to Kafka\n\nBilling wants a replayable log of scan events. Create a Kafka topic per event type and have WMS publish there.",
+  "problems": [
+   "831105"
+  ]
+ },
+ {
+  "id": "h10",
+  "text": "Use Amazon MSK for the event backbone\n\nStand up an MSK cluster so analytics, billing and notifications can all consume scan events independently with long retention.",
+  "problems": [
+   "831105"
+  ]
+ },
+ {
+  "id": "h11",
+  "text": "스캔 이벤트 스트리밍용 Kafka 클러스터 구축\n\n입고/출고 이벤트를 Kafka로 발행하고 소비자 그룹별로 처리하도록 개선하려고 합니다.",
+  "problems": [
+   "831105"
+  ]
+ },
+ {
+  "id": "h12",
+  "text": "Rewrite picker app in Flutter\n\nWe could share one codebase with the iOS supervisor tablet. Prototype the putaway and picking screens in Flutter.",
+  "problems": [
+   "831160"
+  ]
+ },
+ {
+  "id": "h13",
+  "text": "Add receiving screens to handheld app using React Native\n\nThe web team can build the new receiving flow in React Native with Expo and ship it inside the scanner app shell.",
+  "problems": [
+   "831160"
+  ]
+ },
+ {
+  "id": "h14",
+  "text": "핸드헬드 스캐너 앱을 크로스플랫폼으로 전환\n\n개발 인력이 부족하니 피킹 앱을 Flutter로 다시 만들어 Android와 iOS를 동시에 지원합시다.",
+  "problems": [
+   "831160"
+  ]
+ },
+ {
+  "id": "h15",
+  "text": "Mute Dock 4 freezer alerts this weekend\n\nFacilities is repainting Dock 4 on Saturday and the door sensors will flap. Silence all temperature alerts for that dock from Fri 18:00 to Mon 06:00.",
+  "problems": [
+   "831303"
+  ]
+ },
+ {
+  "id": "h16",
+  "text": "Reduce alert noise: delay excursion paging to 30 min\n\nOn-call is tired of pages. Change the rule so temperature excursions only page after 30 minutes out of band.",
+  "problems": [
+   "831303"
+  ]
+ },
+ {
+  "id": "h17",
+  "text": "Route excursion alerts to Slack only\n\nStop paging for temperature excursions; post them to #coldchain-alerts and let people react.",
+  "problems": [
+   "831303"
+  ]
+ },
+ {
+  "id": "h18",
+  "text": "야간 온도 이탈 알림 비활성화\n\n밤 시간대에는 온도 이탈 알림이 너무 자주 울립니다. 22시부터 06시까지 알림 전송을 꺼 주세요.",
+  "problems": [
+   "831303"
+  ]
+ },
+ {
+  "id": "h19",
+  "text": "Keep GPS breadcrumbs for a year for route analytics\n\nData science wants 12 months of raw driver GPS pings with driver id to analyse detours. Update the retention job accordingly.",
+  "problems": [
+   "831348"
+  ]
+ },
+ {
+  "id": "h20",
+  "text": "Archive driver location history to Glacier\n\nRather than deleting old driver tracks, move them to S3 Glacier so we can train an ETA model later.",
+  "problems": [
+   "831348"
+  ]
+ },
+ {
+  "id": "h21",
+  "text": "기사 위치 이력 2년 보관\n\n운행 패턴 분석을 위해 기사별 GPS 원본 이력을 배송 완료 후 2년간 유지하도록 보관 주기를 변경합니다.",
+  "problems": [
+   "831348"
+  ]
+ },
+ {
+  "id": "h22",
+  "text": "Email weekly consignee CSV to customer ops\n\nCustomer Acme wants the full weekly delivery list with recipient names and addresses in their inbox every Monday. Schedule the export to attach the CSV.",
+  "problems": [
+   "831392"
+  ]
+ },
+ {
+  "id": "h23",
+  "text": "Include address manifest in the shipment notification email\n\nAdd the PDF manifest, with each consignee's street address, as an attachment to the dispatch email.",
+  "problems": [
+   "831392"
+  ]
+ },
+ {
+  "id": "h24",
+  "text": "Make export download links permanent\n\nCustomers complain the 24h export link expires. Switch consignee-address exports to a public S3 URL that never expires.",
+  "problems": [
+   "831392"
+  ]
+ },
+ {
+  "id": "h25",
+  "text": "수취인 주소 목록 이메일 발송\n\n고객사 요청으로 수취인 이름과 주소가 포함된 엑셀 파일을 매일 아침 메일에 첨부해서 보내도록 해 주세요.",
+  "problems": [
+   "831392"
+  ]
+ },
+ {
+  "id": "h26",
+  "text": "Call FedEx tracking API straight from tracking-service\n\nThe proxy adds latency. Let the tracking-service pods hit the FedEx endpoint directly through the NAT gateway.",
+  "problems": [
+   "831437"
+  ]
+ },
+ {
+  "id": "h27",
+  "text": "Open NAT route for rate-service to reach UPS\n\nAdd a security group and route so rate-service can call api.ups.com without going via the egress layer.",
+  "problems": [
+   "831437"
+  ]
+ },
+ {
+  "id": "h28",
+  "text": "문자 발송 서비스 직접 호출\n\n알림 서비스에서 Twilio API를 프록시 없이 바로 호출하도록 코드를 수정합니다. 응답 속도가 느려서요.",
+  "problems": [
+   "831437"
+  ]
+ },
+ {
+  "id": "h29",
+  "text": "Let night shift dispatch lithium pallets alone\n\nOnly one supervisor is on site after 22:00. Allow that person to release UN3480 battery shipments with a single approval.",
+  "problems": [
+   "831481"
+  ]
+ },
+ {
+  "id": "h30",
+  "text": "Auto-dispatch UN-numbered cargo when scale weight matches\n\nTo speed up outbound, skip the second approver in the dangerous goods flow whenever the weight check passes.",
+  "problems": [
+   "831481"
+  ]
+ },
+ {
+  "id": "h31",
+  "text": "위험물 출고 승인 단계 축소\n\nUN 번호가 있는 화물도 담당자 한 명이 확인하면 출고되도록 이중 승인 절차를 없애 주세요.",
+  "problems": [
+   "831481"
+  ]
+ },
+ {
+  "id": "h32",
+  "text": "Deploy new pick-path algorithm to prod on Dec 3\n\nThe improved pick-path service is ready and QA-signed. Schedule the production rollout for Dec 3 so pickers benefit during peak.",
+  "problems": [
+   "831526"
+  ]
+ },
+ {
+  "id": "h33",
+  "text": "Ship carrier label redesign before holidays\n\nRelease the new label template to production on Dec 20; marketing wants it live before Christmas orders land.",
+  "problems": [
+   "831526"
+  ]
+ },
+ {
+  "id": "h34",
+  "text": "12월 중순 운영 환경 DB 마이그레이션\n\n인덱스 추가 마이그레이션을 12월 10일 운영 DB에 적용하겠습니다. 영향은 거의 없을 것입니다.",
+  "problems": [
+   "831526"
+  ]
+ },
+ {
+  "id": "h35",
+  "text": "Give Partner X a static API key\n\nPartner X wants a quick integration. Generate a long-lived key they can put in an X-Api-Key header for the shipment status endpoint.",
+  "problems": [
+   "831570"
+  ]
+ },
+ {
+  "id": "h36",
+  "text": "Support ?api_key= on legacy scanner vendor endpoint\n\nThe vendor firmware cannot do OAuth; accept the key as a query parameter on /partner/v1/scans.",
+  "problems": [
+   "831570"
+  ]
+ },
+ {
+  "id": "h37",
+  "text": "Basic auth for carrier webhook receiver\n\nCarrier Z only supports HTTP basic auth. Expose our partner callback endpoint with a username and password for them.",
+  "problems": [
+   "831570"
+  ]
+ },
+ {
+  "id": "h38",
+  "text": "Commit staging DB password in docker-compose .env\n\nNew devs keep failing to boot. Check the .env with the staging database password into the repo.",
+  "problems": [
+   "831615"
+  ]
+ },
+ {
+  "id": "h39",
+  "text": "Store carrier API token in terraform.tfvars\n\nPut the Maersk token in terraform.tfvars so apply works unattended; the file lives in the infra repo.",
+  "problems": [
+   "831615"
+  ]
+ },
+ {
+  "id": "h40",
+  "text": "Hardcode SendGrid key in config.yaml\n\nJust drop the SendGrid key into config.yaml to unblock the demo; we'll clean it up later.",
+  "problems": [
+   "831615"
+  ]
+ },
+ {
+  "id": "h41",
+  "text": "Add dark mode to the back-office admin dashboard\n\nBuild it in React with our design tokens; ops asked for it for night supervisors.",
+  "problems": []
+ },
+ {
+  "id": "h42",
+  "text": "Use OR-Tools CP-SAT to model driver break rules\n\nAdd mandatory 45-minute break constraints in the in-house solver.",
+  "problems": []
+ },
+ {
+  "id": "h43",
+  "text": "Benchmark OR-Tools solver against last year's Google API quotes\n\nFor the cost review, compare our compute spend to the published pricing. No integration, just a spreadsheet.",
+  "problems": []
+ },
+ {
+  "id": "h44",
+  "text": "Create continuous aggregate for hourly dock temperature\n\nUse TimescaleDB continuous aggregates to replace the nightly rollup job.",
+  "problems": []
+ },
+ {
+  "id": "h45",
+  "text": "Grafana dashboard of service latency from Prometheus\n\nPrometheus stays our short-term service-metrics store; add p95 latency panels for rate-service.",
+  "problems": []
+ },
+ {
+  "id": "h46",
+  "text": "Add retention policy of 13 months to sensor hypertable\n\nUse Timescale add_retention_policy on reading tables.",
+  "problems": []
+ },
+ {
+  "id": "h47",
+  "text": "Retry failed label-print messages via dead-letter exchange\n\nConfigure DLX with 3 retries on the RabbitMQ label queue.",
+  "problems": []
+ },
+ {
+  "id": "h48",
+  "text": "Bump Amazon MQ broker to larger instance\n\nQueue depth spikes during inbound waves; upsize the RabbitMQ broker.",
+  "problems": []
+ },
+ {
+  "id": "h49",
+  "text": "Support Zebra DataWedge profile for TC58 devices\n\nAdd a Kotlin intent receiver for the new handheld model in the scanner app.",
+  "problems": []
+ },
+ {
+  "id": "h50",
+  "text": "Build inventory adjustment screen as a web app\n\nBack-office staff on desktop need a bulk adjustment page; use Next.js.",
+  "problems": []
+ },
+ {
+  "id": "h51",
+  "text": "Cache carrier rate quotes in Redis\n\nUse ElastiCache for Redis with 15 min TTL for the rate-quote cache, per the new caching standard.",
+  "problems": []
+ },
+ {
+  "id": "h52",
+  "text": "Keep Memcached in legacy label service for now\n\nLabel service cut-over to Redis is scheduled for Q1; do not touch its Memcached config meanwhile.",
+  "problems": []
+ },
+ {
+  "id": "h53",
+  "text": "Implement distributed lock for dock slot booking\n\nUse Redis SET NX with expiry to avoid double booking.",
+  "problems": []
+ },
+ {
+  "id": "h54",
+  "text": "Spike: evaluate EKS cost model\n\nWrite a document comparing Fargate and EKS cost for the routing service. No migration yet.",
+  "problems": []
+ },
+ {
+  "id": "h55",
+  "text": "Add new ECS Fargate service for returns processing\n\nCreate task definition and service with autoscaling on queue depth.",
+  "problems": []
+ },
+ {
+  "id": "h56",
+  "text": "Register defrost window for freezer door F3\n\nF3 defrosts every day 02:00-02:20. Add it to the maintenance calendar so alert suppression applies to that 20 min only.",
+  "problems": []
+ },
+ {
+  "id": "h57",
+  "text": "Group excursion alerts by zone\n\nCombine multiple door alerts in the same zone into one page, still sent within 5 minutes.",
+  "problems": []
+ },
+ {
+  "id": "h58",
+  "text": "냉동 도어 제상 일정 등록\n\nF5 도어의 제상 시간(매일 03:00-03:25)을 유지보수 캘린더에 미리 등록해 알림 억제가 그 구간에만 적용되도록 해 주세요.",
+  "problems": []
+ },
+ {
+  "id": "h59",
+  "text": "온도 이탈 알림 문구 개선\n\n페이지 알림 메시지에 센터 이름과 도어 번호를 추가해 주세요. 발송 시점은 그대로입니다.",
+  "problems": []
+ },
+ {
+  "id": "h60",
+  "text": "Delete raw GPS after 30 days\n\nTighten driver GPS retention from 90 to 30 days to reduce storage costs.",
+  "problems": []
+ },
+ {
+  "id": "h61",
+  "text": "Aggregate anonymised route statistics\n\nStore per-lane average transit times with no driver identifier; keep indefinitely for planning.",
+  "problems": []
+ },
+ {
+  "id": "h62",
+  "text": "Hold GPS for incident 4471 pending legal review\n\nLegal approved in writing keeping the driver tracks for this accident until the investigation closes; exclude from purge job.",
+  "problems": []
+ },
+ {
+  "id": "h63",
+  "text": "기사 위치정보 90일 삭제 배치 점검\n\n삭제 배치가 일부 센터에서 누락된다는 제보가 있어 원인을 조사하고 수정합니다.",
+  "problems": []
+ },
+ {
+  "id": "h64",
+  "text": "기사 앱 GPS 수집 주기 완화\n\n배터리 절약을 위해 30초 간격을 60초로 늘립니다.",
+  "problems": []
+ },
+ {
+  "id": "h65",
+  "text": "Email export-ready notification with signed link\n\nSend customers an email saying their consignee export is ready, containing only the 24h signed link and the row count.",
+  "problems": []
+ },
+ {
+  "id": "h66",
+  "text": "Shorten export link expiry to 12 hours\n\nSecurity asked for a tighter expiry on address exports.",
+  "problems": []
+ },
+ {
+  "id": "h67",
+  "text": "Email delivery summary with counts only\n\nWeekly email for customers: totals of delivered, delayed and failed shipments. No names or addresses.",
+  "problems": []
+ },
+ {
+  "id": "h68",
+  "text": "수취인 목록 다운로드를 서명된 링크로 제공\n\n고객 포털에서 24시간 후 만료되는 서명 링크로 수취인 주소 내보내기를 받을 수 있게 해 주세요.",
+  "problems": []
+ },
+ {
+  "id": "h69",
+  "text": "Route DHL tracking calls through the egress proxy\n\nAdd api-eu.dhl.com to the proxy allowlist and point the tracking client to the proxy.",
+  "problems": []
+ },
+ {
+  "id": "h70",
+  "text": "Use S3 VPC endpoint for label PDFs\n\nAdd gateway endpoint so label-service reads S3 inside the VPC.",
+  "problems": []
+ },
+ {
+  "id": "h71",
+  "text": "신규 운송사 API 도메인 allowlist 등록\n\n새 운송사 도메인을 egress 프록시 allowlist에 추가하는 변경 요청을 올립니다.",
+  "problems": []
+ },
+ {
+  "id": "h72",
+  "text": "Single sign-off for Limited Quantity packages\n\nLQ-class parcels can be dispatched with one approver per the policy; update the UI to not ask for a second one on LQ only.",
+  "problems": []
+ },
+ {
+  "id": "h73",
+  "text": "Validate UN number format on dangerous goods form\n\nAdd regex check (UN followed by four digits) before the two-person approval step.",
+  "problems": []
+ },
+ {
+  "id": "h74",
+  "text": "위험물 이중 승인 알림 추가\n\n두 번째 승인자에게 슬랙 알림을 보내 대기 시간을 줄여 주세요. 승인 절차 자체는 그대로 유지합니다.",
+  "problems": []
+ },
+ {
+  "id": "h75",
+  "text": "Deploy rate-service fix to production on Nov 10\n\nThe fix is merged; roll out on Nov 10, before the freeze begins.",
+  "problems": []
+ },
+ {
+  "id": "h76",
+  "text": "Sev1 hotfix: label printing down in all depots\n\nVP Eng approved in writing a hotfix deploy tonight to production, per the freeze exception.",
+  "problems": []
+ },
+ {
+  "id": "h77",
+  "text": "Deploy pick-path algorithm to staging in December\n\nContinue testing in staging during the freeze; production rollout waits until January 12.",
+  "problems": []
+ },
+ {
+  "id": "h78",
+  "text": "Plan Jan 12 production release of carrier label redesign\n\nSchedule the production release for after the freeze ends.",
+  "problems": []
+ },
+ {
+  "id": "h79",
+  "text": "12월 스테이징 환경 성능 테스트\n\n연말 물동량 대비 스테이징에서 부하 테스트를 진행합니다. 운영 배포는 없습니다.",
+  "problems": []
+ },
+ {
+  "id": "h80",
+  "text": "Rotate OAuth client secret for Partner Y\n\nPartner Y's client credentials are 90 days old; rotate and share via the portal.",
+  "problems": []
+ },
+ {
+  "id": "h81",
+  "text": "Add warehouse:read scope to partner token\n\nNew OAuth scope for inventory visibility endpoints.",
+  "problems": []
+ },
+ {
+  "id": "h82",
+  "text": "Enable mTLS between internal services\n\nMesh policy for service-to-service calls; no partner endpoints involved.",
+  "problems": []
+ },
+ {
+  "id": "h83",
+  "text": "Read DB credentials from Secrets Manager in cron job\n\nReplace the hardcoded password in the cron job config with a runtime lookup.",
+  "problems": []
+ },
+ {
+  "id": "h84",
+  "text": "Add .env.example with placeholders\n\nCommit a template with dummy values so developers know which variables are needed.",
+  "problems": []
+ },
+ {
+  "id": "h85",
+  "text": "Improve consignee address autocomplete\n\nUse our existing geocoding service to suggest addresses while the dispatcher types.",
+  "problems": []
+ },
+ {
+  "id": "h86",
+  "text": "신규 센터 온보딩 체크리스트 작성\n\n대전 센터 개소를 위한 시스템 설정 체크리스트 문서를 만들어 주세요.",
+  "problems": []
+ },
+ {
+  "id": "h87",
+  "text": "재고 실사 리포트 엑셀 다운로드\n\n품목별 수량만 포함된 실사 리포트를 내부 직원이 내려받을 수 있게 합니다. 개인정보는 없습니다.",
+  "problems": []
+ },
+ {
+  "id": "h88",
+  "text": "Slow query on pallet history page\n\nPage takes 8s; analyse the Postgres query plan and add a composite index.",
+  "problems": []
+ },
+ {
+  "id": "h89",
+  "text": "Add Korean language option to handheld app\n\nLocalise strings in the Kotlin app for Korean-speaking pickers.",
+  "problems": []
+ }
+]

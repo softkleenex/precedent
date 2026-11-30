@@ -1,0 +1,86 @@
+[
+{
+"id": "831042",
+"title": "ADR-001: Vehicle routing runs on our own OR-Tools solver",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-01-20 &middot; <strong>Owners:</strong> Planning team</p><h2>Context</h2><p>Dispatchers need daily stop sequences for about 400 reefer trucks across six depots, with time windows and temperature-zone constraints that vendors model poorly.</p><h2>Decision</h2><p>Route planning is performed by our in-house solver built on Google OR-Tools. We will not send stop, shipment or fleet data to a third-party routing or route-optimisation service.</p><h2>Alternatives considered</h2><ul><li>Google Route Optimization API: rejected. Per-shipment pricing is roughly 4x our solver compute cost and it cannot express multi-temperature compartments.</li><li>Routific: rejected. No support for mixed-zone trailers and customer data would leave our VPC.</li></ul><h2>Consequences</h2><p>Planning team owns solver tuning and benchmark suites.</p>"
+},
+{
+"id": "831077",
+"title": "ADR-002: Reefer and dock sensor readings are stored in TimescaleDB",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-02-03</p><h2>Context</h2><p>Trailer and dock-door sensors emit about 30k readings per minute. We already operate PostgreSQL and the analysts join readings with shipments.</p><h2>Decision</h2><p>All time-series sensor data lives in TimescaleDB (a PostgreSQL extension) on the existing RDS-compatible cluster. We do not run a separate time-series database.</p><h2>Alternatives considered</h2><ul><li>InfluxDB: rejected. Cannot join with shipment tables; a second system to back up and patch.</li><li>Prometheus with Thanos for long-term storage: rejected. Fine for service metrics, but retention and cardinality for per-pallet sensors are a poor fit.</li></ul><h2>Consequences</h2><p>Continuous aggregates replace rollup jobs. Retention policies are set per hypertable.</p>"
+},
+{
+"id": "831105",
+"title": "ADR-003: 메시지 브로커는 RabbitMQ를 사용한다",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>Status:</strong> 승인됨 &middot; <strong>Date:</strong> 2026-02-17 &middot; <strong>담당:</strong> 플랫폼팀</p><h2>배경</h2><p>창고 스캔 이벤트(입고, 적재, 출고)를 WMS, 청구, 알림 서비스가 각각 소비해야 합니다. 플랫폼 엔지니어는 4명뿐이라 운영 부담이 낮아야 합니다.</p><h2>결정</h2><p>서비스 간 비동기 이벤트와 작업 큐에는 관리형 RabbitMQ(Amazon MQ)만 사용합니다. Apache Kafka 및 이와 동일한 용도의 스트리밍 플랫폼(MSK 포함)은 도입하지 않습니다.</p><h2>검토한 대안</h2><ul><li>Kafka: 거부. 현재 초당 이벤트 수는 200건 미만이며 파티션 관리와 브로커 운영 비용이 과도합니다.</li><li>ActiveMQ 자체 호스팅: 거부. 패치와 장애 대응을 직접 해야 합니다.</li></ul><h2>영향</h2><p>재시도는 dead-letter exchange로 처리합니다.</p>"
+},
+{
+"id": "831160",
+"title": "ADR-004: Handheld scanner app is native Kotlin",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-03-09</p><h2>Context</h2><p>Pickers use Zebra TC-series handhelds with hardware scan triggers and run 10-hour shifts. Previous cross-platform prototype dropped scans and drained batteries.</p><h2>Decision</h2><p>The warehouse handheld (receiving, putaway, picking) app is built natively in Kotlin on Android with the Zebra DataWedge/EMDK APIs. Cross-platform frameworks are not allowed for this app.</p><h2>Alternatives considered</h2><ul><li>React Native: rejected. Scan-latency regressions and bridge crashes during the 2025 pilot.</li><li>Flutter: rejected. No maintained EMDK plugin; battery draw 15% worse in our bench test.</li></ul><h2>Scope and exceptions</h2><p>Back-office admin tools (inventory adjustments, reporting, user management) run on desktop browsers and may be built as ordinary web apps with any web framework.</p>"
+},
+{
+"id": "831214",
+"title": "ADR-005: Rate-quote cache uses Memcached, not Redis",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>Status:</strong> Superseded &middot; <strong>Date:</strong> 2025-06-02 &middot; <strong>Superseded by:</strong> ADR-014 (2026-08-12), which adopts Amazon ElastiCache for Redis for all caching</p><h2>Context</h2><p>Carrier rate quotes are cached for 15 minutes. Only simple get/set with TTL is needed.</p><h2>Decision (historical)</h2><p>Use Memcached for the rate-quote cache. Redis was rejected at the time as unnecessary complexity.</p><h2>Why superseded</h2><p>Distributed locks for slot booking and rate limiting now require Redis, so one cache technology was chosen. Migration of the legacy label service is still in progress and it may keep Memcached until it is cut over.</p>"
+},
+{
+"id": "831259",
+"title": "ADR-006 (DRAFT): Move container workloads from ECS Fargate to Kubernetes",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>Status:</strong> Proposed - not yet accepted &middot; <strong>Date:</strong> 2026-11-10 &middot; <strong>Reviewers:</strong> Platform, Security</p><h2>Context</h2><p>Some teams want sidecar patterns and finer-grained autoscaling than ECS offers.</p><h2>Proposal</h2><p>Adopt Amazon EKS for new services starting Q2 2027 and migrate ECS services gradually.</p><h2>Open questions</h2><ul><li>Who carries the on-call burden for cluster upgrades?</li><li>Cost comparison with Fargate Spot is not finished.</li></ul><h2>Decision</h2><p>None yet. Until this ADR is accepted, ECS Fargate remains the platform default. Review scheduled for the January architecture board.</p>"
+},
+{
+"id": "831303",
+"title": "Meeting notes: Cold-chain alerting policy (Ops + SRE)",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>Date:</strong> 2026-04-14 &middot; <strong>Attendees:</strong> Ops, SRE, Quality</p><h2>Discussion</h2><p>Two spoiled pharma loads last quarter went unnoticed for hours because alerts were only posted to a Slack channel that nobody watched overnight.</p><h2>Decision</h2><p>Any temperature excursion of more than 2&deg;C outside the product's band for 10 minutes or longer must page the on-call within 5 minutes. Excursion alerts may not be muted, snoozed or downgraded to chat-only notifications.</p><h2>Exception</h2><p>Scheduled defrost cycles on freezer-class doors may suppress alerts for at most 30 minutes, and only when the window is registered in the maintenance calendar beforehand.</p><h2>Actions</h2><ul><li>SRE to add an audit log for every alert-rule change.</li></ul>"
+},
+{
+"id": "831348",
+"title": "결정 기록: 운전기사 위치정보 보관 기간",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>Status:</strong> 승인됨 &middot; <strong>Date:</strong> 2026-05-06 &middot; <strong>담당:</strong> 개인정보보호팀, 법무팀</p><h2>배경</h2><p>기사 앱은 30초마다 GPS 좌표를 수집합니다. 개인정보 영향평가에서 장기 보관이 과도하다는 지적이 있었습니다.</p><h2>결정</h2><p>기사를 식별할 수 있는 위치정보(원본 GPS 좌표, 이동 경로)는 배송 완료 후 90일이 지나면 반드시 삭제합니다. 90일을 초과하여 보관하거나 별도 저장소로 아카이브해서는 안 됩니다.</p><h2>예외</h2><ul><li>사고 또는 분쟁 조사 중인 건은 법무팀의 서면 승인이 있을 때에 한해 조사 종료 시까지 보관할 수 있습니다.</li><li>기사 식별자를 제거한 집계 통계는 이 규정의 대상이 아닙니다.</li></ul>"
+},
+{
+"id": "831392",
+"title": "ADR-007: Customer exports containing consignee addresses",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-05-21</p><h2>Context</h2><p>A support agent emailed a CSV with 3,000 consignee names and street addresses to the wrong recipient in March. Regulators treat this as a personal-data incident.</p><h2>Decision</h2><p>Every export that contains consignee names or addresses must be encrypted at rest and delivered only through a signed download link that expires within 24 hours. Such files must never be sent as email attachments, posted in chat, or placed behind a non-expiring URL.</p><h2>Consequences</h2><p>The export service owns link signing. Emails may contain the link and aggregate counts only.</p>"
+},
+{
+"id": "831437",
+"title": "ADR-008: 외부 호출은 반드시 Egress 프록시를 경유한다",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>Status:</strong> 승인됨 &middot; <strong>Date:</strong> 2026-06-02 &middot; <strong>담당:</strong> 보안팀</p><h2>배경</h2><p>감사에서 일부 서비스가 NAT 게이트웨이를 통해 임의의 외부 주소로 직접 호출하는 것이 발견되었습니다. 데이터 유출 경로와 도메인 allowlist 관리가 불가능합니다.</p><h2>결정</h2><p>모든 서비스는 외부 SaaS 및 파트너 API(운송사, 문자 발송, 결제 포함)를 사내 egress 프록시를 통해서만 호출합니다. 서비스가 인터넷으로 직접 나가는 경로는 허용하지 않습니다. 새 대상 도메인은 allowlist 변경 요청으로 추가합니다.</p><h2>예외</h2><p>동일 VPC의 AWS 서비스 VPC 엔드포인트(S3, SQS, Secrets Manager 등)와 로드밸런서 헬스체크는 프록시를 거치지 않아도 됩니다.</p>"
+},
+{
+"id": "831481",
+"title": "ADR-009: Two-person verification for dangerous goods",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-06-18 &middot; <strong>Owners:</strong> Compliance</p><h2>Context</h2><p>A mislabelled lithium-battery pallet was dispatched in April with a single operator's check.</p><h2>Decision</h2><p>No dangerous-goods shipment (any package carrying a UN number) may be dispatched without verification and sign-off by two different people, recorded in the WMS. The dispatch API must reject requests lacking a second approver.</p><h2>Exception</h2><p>Packages classed as Limited Quantity (LQ) need only a single sign-off.</p>"
+},
+{
+"id": "831526",
+"title": "Peak-season production deploy freeze",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-09-30 &middot; <strong>Owner:</strong> VP Engineering</p><h2>Context</h2><p>Retail volume peaks between mid-November and early January and any outage is very costly.</p><h2>Decision</h2><p>Between 15 November and 5 January (inclusive) no change may be deployed to production. This covers application code, schema migrations and infrastructure changes. Staging and test environments are unaffected.</p><h2>Exception</h2><p>Severity-1 hotfixes may be deployed during the freeze with written approval from the VP Engineering.</p>"
+},
+{
+"id": "831570",
+"title": "ADR-010: Partner API authentication",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-07-08</p><h2>Context</h2><p>Several carrier and shipper partners authenticate with long-lived static keys that leaked twice in public repositories.</p><h2>Decision</h2><p>Every partner-facing API endpoint must authenticate with OAuth 2.0 client-credentials (short-lived bearer tokens). Static API keys, basic auth and credentials passed in query strings are not accepted on partner endpoints.</p><h2>Out of scope</h2><p>Internal service-to-service calls are covered by the mesh mTLS policy.</p>"
+},
+{
+"id": "831615",
+"title": "ADR-011: Secrets handling",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-07-29</p><h2>Decision</h2><p>Application secrets (database passwords, carrier tokens, signing keys) are stored only in AWS Secrets Manager and read at runtime. Secrets must never be committed to Git in any form, including .env files, Terraform variable files, YAML config or CI variables checked into the repository. A placeholder file such as .env.example with dummy values is fine.</p><h2>Rationale</h2><p>A rotated-key incident in June showed that secrets in repository history cannot be reliably revoked.</p>"
+}
+]
