@@ -5,13 +5,14 @@ A benchmark written by the person who writes the rules mostly measures fit. So e
 
 | Frozen set (scored once) | earlier versions (deployed then) | **v2.7 (current)** |
 |---|---|---|
+| **v6: cold-chain logistics, 89 tickets, 14 pages** | v2.5 / v2.6: P 0.882 / R 0.375 | **P 0.882 / R 0.375 (F1 0.53)** — no change |
 | **v5: hospital pharmacy software, 93 tickets, 14 pages** | v2.6: P 0.786 / R 0.512 (F1 0.62) | **P 0.793 / R 0.535 (F1 0.64)** |
 | v4: P&C insurance claims, 89 tickets, 14 pages | v2.5 / v2.6: P 0.909 / R 0.227 | (now development data: P 1.000 / R 0.773) |
 | v3: travel booking, 90 tickets, 15 pages | v2.2: P 1.000 / R 0.022; v2.5: P 0.720 / R 0.391 | (now development data: P 1.000 / R 0.435) |
 | v2: university LMS, 90 tickets, 15 pages | v2.2: P 0.786 / R 0.250; v2.4: P 0.882 / R 0.341 | (now development data) |
 | v1: home health, 80 tickets, 12 pages | v2.2: P 0.583 / R 0.184; v2.3: P 0.833 / R 0.395 | (now development data) |
 
-Reproduce: `node eval/run_heldout.mjs eval/heldout5`.
+Reproduce: `node eval/run_heldout.mjs eval/heldout5` and `eval/heldout6`. Across the two newest unseen sets (182 tickets) v2.7 averages **precision ≈0.83, recall ≈0.46**.
 
 ### Held-out v5 (hospital pharmacy) and v2.7
 `eval/heldout5`: 14 pages, 93 tickets (41 conflicting, 24 in Korean), written by a separate agent that was told not to read `src/`, `test/` or any earlier eval data; sha256 recorded before anyone looked at it. Both the shipped v2.6 and the v2.7 candidate (tuned on development data only, code frozen first) were scored once: **v2.6 P 0.786 / R 0.512 → v2.7 P 0.793 / R 0.535**. A small gain on unseen data; the larger gains below are on development data, where they were tuned. heldout5 is development data from now on.
