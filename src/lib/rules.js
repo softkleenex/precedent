@@ -20,6 +20,10 @@ const ASKING = /\b(asks? for|asked for|is asking for|question about|asked (?:whe
 const RESEARCH_SENTENCE = /^\W*(?:spike|research|investigate|evaluate|analy[sz]e|discuss|consider|compare)\b|\b(?:revisit|discussion|pricing quote|price comparison)\b|\b(?:should we|whether to|whether we|we can discuss|to be discussed|we looked at|we considered|we evaluated)\b|검토|조사|논의/i;
 // Words that make a sentence about removing or avoiding something rather than doing it.
 const AWAY = /\b(not|no|never|without|stop\w*|no longer|remove\w*|removing|delete\w*|deleting|drop\w*|retire\w*|replace\w*|clean(?:ing)? up|get rid of|away from|off the table|ruled out|decided against|not an option|revert\w*|roll(?:ing)? back|rollback|undo|mov\w* (?:\S+ ){0,3}off|scrub\w*|mask\w*|redact\w*|migrat(?:e|es|ed|ing)|decommission\w*|sunset\w*|deprecat\w*|tear\w* down|uninstall\w*|finish\w* (?:the )?\w+ (?:migration|move|cutover))\b|제거|정리|중단|폐기|없애|마스킹|이관|종료|셧다운|에서 .{0,20}(?:로|으로) (?:옮|이전|전환)/i;
+// A sentence that only describes what is already in place ("a customer is still using Splunk forwarders").
+const STATUS_QUO = /\b(?:still|currently)\s+(?:uses?|using|runs?|running)\b|(?:쓰고|사용하고)\s*있|사용\s*중|아직\s+\S+\s*(?:쓰|사용)/i;
+// Marketing sites, blogs and public docs are a different surface from the product a decision is usually about.
+const SURFACE = /\b(?:marketing\s+(?:site|website|page|pages)|public\s+(?:product\s+)?(?:docs|documentation)(?:\s+site)?|docs\s+site|documentation\s+site|\bdocs\.[\w-]+\.|company\s+blog|blog\b)|마케팅\s*(?:사이트|페이지)|블로그|공개\s*문서/i;
 const ADOPT = /\b(use|using|add|adding|set up|spin up|create|build|implement|move|switch|store|send|publish|write|deploy|run|cache|migrate to|replace \w+ with|prototype|expose|offer|bump|change)\b|도입|사용|저장|옮기|발행|추가|구현|바꿉|변경/i;
 
 // Routine upkeep of something that already exists ("rotate the Adyen API key") is not a new violation.
@@ -56,7 +60,9 @@ function negatedOrLeaving(sentence, alias) {
   const display = new RegExp(`${a}[^.]{0,40}\\b(for display|display only|only in the (?:web |mobile )?ui)\\b`, 'i');
   const koAfter = new RegExp(`${a}[^.]{0,20}(정리|제거|삭제|폐기|중단|걷어|없애|종료|셧다운|이관)`, 'i');
   const koLeaving = new RegExp(`${a}[^.]{0,30}(?:을|를|은|는|에|에서)\\s[^.]{0,40}(?:으로|로)\\s*(?:바꿉|바꾸|바꿔|전환|이전|이관|교체|옮|다시 작성|재작성|포팅|마이그레이션)`, 'i');
-  return before.test(s) || after.test(s) || moving.test(s) || fromTo.test(s) || migrateAway.test(s) || theirs.test(s) || samples.test(s) || koLeaving.test(s) || display.test(s) || koAfter.test(s);
+  // Korean "Kafka를 사용하지 않는다" (not using it), "Splunk 대신 Loki로" (instead of it).
+  const koNot = new RegExp(`${a}[^.]{0,12}(?:사용하지|쓰지|도입하지|채택하지|쓰지)\\s*(?:않|말)|${a}\\s*(?:대신|말고)`, 'i');
+  return koNot.test(s) || before.test(s) || after.test(s) || moving.test(s) || fromTo.test(s) || migrateAway.test(s) || theirs.test(s) || samples.test(s) || koLeaving.test(s) || display.test(s) || koAfter.test(s);
 }
 
 /** Content words of a rejected phrase, for non-technology rejections like "floating point amounts". */
@@ -207,7 +213,7 @@ function aboutRemoving(summary, best, chosen) {
 }
 
 // Bump when rule behaviour changes so cached issue checks are recomputed.
-export const RULES_VERSION = 7;
+export const RULES_VERSION = 8;
 
 // What part of the system a decision or a piece of work is about. A firmware language rule says nothing
 // about backend services, and a backend rule says nothing about the docs site.
@@ -270,7 +276,9 @@ export function ruleCheck(workText, decisions) {
 
     let best = null;
     for (const s of work) {
-      if (RESEARCH_SENTENCE.test(s) || ASKING.test(s)) continue;
+      if (RESEARCH_SENTENCE.test(s) || ASKING.test(s) || STATUS_QUO.test(s)) continue;
+      // "Algolia on the marketing blog" is not the product search the decision is about (unless the decision names that surface).
+      if (SURFACE.test(s) && !SURFACE.test(`${d.title} ${d.body || d.decision}`)) continue;
       if (!ADOPT.test(s) && !/[A-Za-z]/.test(s) === false && s.length < 6) continue;
       for (const t of mentionedTechs(s)) {
         if (negatedOrLeaving(s, t.alias)) continue;

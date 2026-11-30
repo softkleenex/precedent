@@ -14,6 +14,8 @@ const CONSEQUENCES_HEADING = /^(consequences|implications|notes|결과|영향)/i
 const EXCEPTION_HEADING = /^(exceptions?|carve-?outs?|out of scope|exemptions?|예외|적용 제외)(?=[\s:：.]|$)/i;
 // Inside an exceptions section, a sentence that restates a prohibition or narrows the exception is not itself a carve-out.
 const NOT_A_CARVEOUT = /\b(?:must not|may not|must never|never|not allowed|(?:does|do|did) not (?:cover|apply)|doesn't (?:cover|apply)|no exception)\b|않는다|않습니다|금지|아니다/i;
+// Firm rule wording, used only for pages that have no "Decision" section at all.
+const NORMATIVE = /\b(must not|must never|must|never|shall not|shall|may not|cannot|is prohibited|are prohibited|not allowed|is required|are required)\b|해야|금지|반드시|안 된다|안 됩니다|할 수 없/i;
 const DECISION_LINE = /^(decision|decided|agreed|결정)\s*[:：-]\s*/i;
 
 /** Split storage XHTML into a flat list of blocks: headings, paragraphs and list items. */
@@ -71,6 +73,7 @@ export function rejectedIn(text = '') {
   // Functions and chose neither", "Google Document AI와 ABBYY FlexiCapture는 검토 후 기각했다".
   const NAME = /^(?:the\s+)?[A-Z][\w.+/-]*(?:\s+[A-Z0-9][\w.+/-]*){0,3}$/;
   const trailingNames = (chunk) => {
+    chunk = chunk.replace(/\s*\([^)]*\)/g, ''); // "Flutter and React Native (including Expo)" -> the two names
     const parts = chunk.split(/\s*,\s*(?:and\s+|or\s+)?|\s+and\s+|\s+or\s+|\s*(?:와|과)\s+/);
     const names = [];
     for (let i = parts.length - 1; i >= 0; i--) {
@@ -81,7 +84,7 @@ export function rejectedIn(text = '') {
     return names;
   };
   const listPatterns = [
-    /([^.;:]{3,120}?)\s+(?:was|were)\s+(?:both\s+|all\s+)?(?:(?:considered|evaluated|reviewed|assessed|piloted|tried|trialled|compared)\s+and\s+)?(?:rejected|ruled out|turned down)\b/g,
+    /([^.;:]{3,120}?)\s+(?:was|were|is|are)\s+(?:both\s+|all\s+)?(?:(?:considered|evaluated|reviewed|assessed|piloted|tried|trialled|compared)\s+and\s+)?(?:rejected|ruled out|turned down)\b/g,
     /\b(?:evaluated|considered|looked at|compared|reviewed|tried)\s+([^.;:]{3,120}?)\s+and\s+(?:chose|picked|selected|went with)\s+(?:neither|none)\b/gi,
     /([A-Za-z][A-Za-z0-9 .+/-]*(?:\s*(?:와|과|,)\s*[A-Za-z][A-Za-z0-9 .+/-]*)*)(?:은|는|을|를)\s*[^.]{0,15}?(?:기각|채택하지 않)/g,
   ];
@@ -215,5 +218,18 @@ export function parseDecisions(page) {
     const title = clause.length > 70 ? `${clause.slice(0, 67).replace(/\s+\S*$/, '')}…` : clause;
     out.push(make(item, title.charAt(0).toUpperCase() + title.slice(1)));
   }
+  // A policy page without a "Decision" heading ("Release handbook: Deployment windows", "Required documentation")
+  // states its rules in plain sentences. Fall back to the sentences that contain a firm modal word, so the
+  // page still becomes a decision (exceptions inside those sentences are picked up as usual).
+  if (!out.length) {
+    const ruleSentences = sentences(
+      bs
+        .filter((b) => b.type !== 'h')
+        .map((b) => b.text)
+        .join('\n')
+    ).filter((x) => NORMATIVE.test(x));
+    if (ruleSentences.length) out.push(make(ruleSentences.join(' '), cleanTitle));
+  }
   return out;
 }
+

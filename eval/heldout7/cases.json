@@ -1,0 +1,540 @@
+[
+ {
+  "text": "Accept CDRs from roaming partners over RabbitMQ\n\nRoaming partner files arrive as messages. Stand up a RabbitMQ cluster so mediation can consume them and hand records to rating.",
+  "problems": [
+   "710001"
+  ],
+  "id": "h001"
+ },
+ {
+  "text": "5G 코어 데이터 사용량 이벤트를 Kinesis로 수집\n\nAWS 네이티브 서비스를 쓰면 운영이 쉬우므로 5G 코어에서 나오는 데이터 사용량 이벤트를 Kinesis 스트림으로 보내 rating에 전달하자.",
+  "problems": [
+   "710001"
+  ],
+  "id": "h002"
+ },
+ {
+  "text": "Mediation pushes usage records straight to rating over HTTP\n\nSkip the broker for latency: mediation POSTs each usage record directly to the rating service endpoint.",
+  "problems": [
+   "710001"
+  ],
+  "id": "h003"
+ },
+ {
+  "text": "Prepaid balances in Cassandra\n\nBalance deductions are write heavy. Move prepaid balance counters to Cassandra for faster writes.",
+  "problems": [
+   "710002"
+  ],
+  "id": "h004"
+ },
+ {
+  "text": "제휴사 요구로 원장을 Oracle로 이전\n\n제휴 MVNO가 Oracle 기반 정산 연동을 요구한다. 청구 원장과 잔액 테이블을 Oracle Database로 옮기는 방안을 검토하자.",
+  "problems": [
+   "710002"
+  ],
+  "id": "h005"
+ },
+ {
+  "text": "Keep wallet top-up balances in DynamoDB\n\nFor the new wallet feature, store top-up balances in a DynamoDB table with conditional writes.",
+  "problems": [
+   "710002"
+  ],
+  "id": "h006"
+ },
+ {
+  "text": "Model the dunning flow in Camunda\n\nBusiness analysts want to draw the dunning process in BPMN. Deploy Camunda and build the 30-day reminder and suspension flow there.",
+  "problems": [
+   "710003"
+  ],
+  "id": "h007"
+ },
+ {
+  "text": "정지 유예 로직을 Step Functions로 구현\n\n미납 후 정지 유예 기간 처리를 AWS Step Functions 상태 머신으로 만들어 주세요. Lambda만으로 간단히 구성 가능합니다.",
+  "problems": [
+   "710003"
+  ],
+  "id": "h008"
+ },
+ {
+  "text": "Dunning retries via cron and a status column\n\nImplement the 60-day reminder/suspension sequence as a nightly cron job that checks a status column on the account table.",
+  "problems": [
+   "710003"
+  ],
+  "id": "h009"
+ },
+ {
+  "text": "매장용 티켓 도구로 Freshdesk 도입\n\n리테일 매장 직원이 쓰기 쉬운 Freshdesk를 매장 전용 상담 티켓 도구로 도입하고 싶습니다.",
+  "problems": [
+   "710004"
+  ],
+  "id": "h010"
+ },
+ {
+  "text": "기업 고객 전담팀에 Salesforce Service Cloud 적용\n\n기업 고객 계정 관리를 위해 전담팀 티켓은 Salesforce Service Cloud에서 처리하도록 파일럿을 시작합니다.",
+  "problems": [
+   "710004"
+  ],
+  "id": "h011"
+ },
+ {
+  "text": "Generate invoice PDFs with wkhtmltopdf\n\nThe new invoice layout is easiest to print with wkhtmltopdf; add it to the render job.",
+  "problems": [
+   "710005"
+  ],
+  "id": "h012"
+ },
+ {
+  "text": "Regulatory statement via Apache FOP\n\nThe regulator supplied an XSL-FO template. Render the quarterly statement PDF with Apache FOP.",
+  "problems": [
+   "710005"
+  ],
+  "id": "h013"
+ },
+ {
+  "text": "Add Twilio as OTP fallback\n\nInfobip had an outage last week. Integrate Twilio as a secondary provider for OTP codes.",
+  "problems": [
+   "710007"
+  ],
+  "id": "h014"
+ },
+ {
+  "text": "마케팅 문자 발송에 Vonage 사용\n\n프로모션 문자 발송 비용이 저렴한 Vonage API로 마케팅 SMS 캠페인을 보내려 합니다.",
+  "problems": [
+   "710007"
+  ],
+  "id": "h015"
+ },
+ {
+  "text": "Partner upload tool sends 2000 subscribers per call\n\nTo finish promo migrations faster, the retailer portal will batch 2000 subscriber records into each bulk plan-change request during business hours.",
+  "problems": [
+   "710008"
+  ],
+  "id": "h016"
+ },
+ {
+  "text": "Raise partner rate limit for the summer promo\n\nPartners complain about throttling. Allow 200 requests per minute per partner on the bulk plan-change API through August.",
+  "problems": [
+   "710008"
+  ],
+  "id": "h017"
+ },
+ {
+  "text": "재해복구용 CDR 복제본을 유럽 리전에 구축\n\nDR 강화를 위해 CDR 원본과 가입자 정보를 eu-west-1 리전의 S3로 실시간 복제합시다.",
+  "problems": [
+   "710009"
+  ],
+  "id": "h018"
+ },
+ {
+  "text": "Send subscriber names and phone numbers to a US analytics SaaS\n\nGrowth wants cohort dashboards. Stream subscriber profile fields with MSISDN and full names to a hosted analytics product in the US.",
+  "problems": [
+   "710009"
+  ],
+  "id": "h019"
+ },
+ {
+  "text": "Give an offshore contractor a raw CDR export\n\nA contractor in Vietnam needs raw CDR files for a fraud model. Export last quarter's raw records to their workstation.",
+  "problems": [
+   "710009"
+  ],
+  "id": "h020"
+ },
+ {
+  "text": "Keep raw CDRs for 24 months for analytics\n\nData science wants two years of history. Change the CDR table lifecycle from 13 to 24 months.",
+  "problems": [
+   "710010"
+  ],
+  "id": "h021"
+ },
+ {
+  "text": "Store call recordings for QA scoring\n\nTo train the care QA model, save the audio and transcripts of customer calls alongside the ticket in the care platform.",
+  "problems": [
+   "710010"
+  ],
+  "id": "h022"
+ },
+ {
+  "text": "CDR 원본 무기한 콜드 스토리지 보관\n\n향후 분쟁 대비를 위해 CDR 원본을 삭제하지 않고 Glacier에 무기한 보관하도록 수명주기 규칙을 바꿔 주세요.",
+  "problems": [
+   "710010"
+  ],
+  "id": "h023"
+ },
+ {
+  "text": "Fix a typo in the roaming rate table directly in prod\n\nThe per-MB roaming rate for zone 3 is wrong. I will run an UPDATE on the production rate table now; my lead already agreed.",
+  "problems": [
+   "710011"
+  ],
+  "id": "h024"
+ },
+ {
+  "text": "프로모션 요금제 마케팅 단독 승인\n\n마케팅 매니저가 프로모션 요금표를 직접 수정하고 혼자 승인하면 출시가 빨라집니다. 승인 절차를 간소화해 주세요.",
+  "problems": [
+   "710011"
+  ],
+  "id": "h025"
+ },
+ {
+  "text": "Toggle tariff values via config feature flag\n\nAdd a feature flag so product can change data-pass prices at runtime without going through the pipeline or Finance review.",
+  "problems": [
+   "710011"
+  ],
+  "id": "h026"
+ },
+ {
+  "text": "10만원 이하 자동 환불 허용\n\n민원 처리 속도를 위해 자동 환불 API가 건당 100,000원 이하는 승인 없이 처리하도록 변경합니다.",
+  "problems": [
+   "710012"
+  ],
+  "id": "h027"
+ },
+ {
+  "text": "상담원 즉시 환불 80,000원\n\n오청구 고객에게 상담원이 팀장 승인 없이 바로 80,000원을 환불할 수 있게 권한을 열어 주세요.",
+  "problems": [
+   "710012"
+  ],
+  "id": "h028"
+ },
+ {
+  "text": "Raise auto-refund cap to 70,000 KRW\n\nThe refund API currently stops at 50,000 KRW per transaction. Raise the cap to 70,000 KRW per transaction.",
+  "problems": [
+   "710012"
+  ],
+  "id": "h029"
+ },
+ {
+  "text": "Auto-close stale dispute tickets\n\nAdd a Zendesk automation closing billing-dispute tickets after 7 days without customer reply.",
+  "problems": [
+   "710013"
+  ],
+  "id": "h030"
+ },
+ {
+  "text": "분쟁 티켓 1차 큐 경유 후 에스컬레이션\n\nbilling-dispute 태그 티켓은 일단 일반 Tier-1 큐로 받고, 해결이 안 되면 다음 날 Tier-2로 올리는 방식으로 변경합시다.",
+  "problems": [
+   "710013"
+  ],
+  "id": "h031"
+ },
+ {
+  "text": "Ship rating-service v4.2 on the 2nd\n\nRelease the new roaming rules to production on the 2nd at 03:00 UTC so they apply to the same bill cycle.",
+  "problems": [
+   "710015"
+  ],
+  "id": "h032"
+ },
+ {
+  "text": "매월 1일 새벽 billing-core 스키마 마이그레이션\n\n트래픽이 적은 매월 1일 02:00 UTC에 billing-core 스키마 변경을 배포하도록 일정을 잡겠습니다.",
+  "problems": [
+   "710015"
+  ],
+  "id": "h033"
+ },
+ {
+  "text": "Run Camunda fed by RabbitMQ events\n\nPrototype the dunning engine in Camunda, triggered by RabbitMQ messages carrying payment events.",
+  "problems": [
+   "710003",
+   "710001"
+  ],
+  "id": "h034"
+ },
+ {
+  "text": "Archive raw CDRs in an EU bucket with no expiry\n\nCompliance wants an untouched copy: copy raw CDRs to a Frankfurt bucket and never expire them.",
+  "problems": [
+   "710009",
+   "710010"
+  ],
+  "id": "h035"
+ },
+ {
+  "text": "Freshdesk widget plus Twilio SMS for store staff\n\nSet up Freshdesk for store tickets with a Twilio SMS integration for customer updates.",
+  "problems": [
+   "710004",
+   "710007"
+  ],
+  "id": "h036"
+ },
+ {
+  "text": "MongoDB read model for subscriber balances\n\nBuild a MongoDB collection mirroring balances so the app can read them with low latency.",
+  "problems": [
+   "710002"
+  ],
+  "id": "h037"
+ },
+ {
+  "text": "Bulk CSV upload of 3000 rows in one call\n\nLet partner admins upload a 3000-row CSV and submit it as a single plan-change request.",
+  "problems": [
+   "710008"
+  ],
+  "id": "h038"
+ },
+ {
+  "text": "통화 내용 텍스트 변환본 저장\n\n이탈 예측 모델을 위해 상담 통화의 STT 변환 텍스트를 고객 이력에 영구 저장합시다.",
+  "problems": [
+   "710010"
+  ],
+  "id": "h039"
+ },
+ {
+  "text": "Feature (non-security) release on the 31st at 23:00 UTC\n\nThe loyalty-points feature is ready; deploy billing-core on the 31st at 23:00 UTC so the new month starts with it.",
+  "problems": [
+   "710015"
+  ],
+  "id": "h040"
+ },
+ {
+  "text": "Index on usage_events.msisdn\n\nLookups by MSISDN in the care portal are slow. Add a btree index on the Aurora PostgreSQL table via migration.",
+  "problems": [],
+  "id": "h041"
+ },
+ {
+  "text": "Add a new Kafka topic for roaming usage\n\nCreate topic usage.roaming and publish roaming CDRs from mediation, partitioned by subscriber id.",
+  "problems": [],
+  "id": "h042"
+ },
+ {
+  "text": "RabbitMQ 언급 제거\n\n런북에 남아 있는 오래된 RabbitMQ 설명을 삭제하고 Kafka 기준으로 문서를 업데이트합니다.",
+  "problems": [],
+  "id": "h043"
+ },
+ {
+  "text": "Remove the Cassandra client dependency\n\nThe pom still pulls in an unused Cassandra driver from a dropped prototype. Delete it.",
+  "problems": [],
+  "id": "h044"
+ },
+ {
+  "text": "One-time import of legacy Oracle exports\n\nLoad the old partner's Oracle export files into Aurora PostgreSQL staging tables, then drop the files.",
+  "problems": [],
+  "id": "h045"
+ },
+ {
+  "text": "Bulk plan change with 400 records per call\n\nOur retailer script will send 400 subscriber records per request, throttled to 50 requests per minute.",
+  "problems": [],
+  "id": "h046"
+ },
+ {
+  "text": "Migration job for legacy plans\n\nRun by migration-svc at 02:00 UTC, submit 4000 records per bulk plan-change request to move legacy subscribers.",
+  "problems": [],
+  "id": "h047"
+ },
+ {
+  "text": "파트너 일괄 변경 스크립트\n\n파트너 스크립트는 요청당 300건, 분당 40회로 일괄 요금제 변경 API를 호출하도록 수정합니다.",
+  "problems": [],
+  "id": "h048"
+ },
+ {
+  "text": "Anonymized usage stats to Singapore analytics\n\nSend aggregated, anonymized data-usage statistics per cell tower to the Singapore analytics workspace for capacity planning.",
+  "problems": [],
+  "id": "h049"
+ },
+ {
+  "text": "서울 리전 내 분석용 복제본\n\nCDR 원본을 ap-northeast-2 내 별도 읽기 전용 클러스터로 복제해 분석 쿼리 부하를 분리합니다.",
+  "problems": [],
+  "id": "h050"
+ },
+ {
+  "text": "Legal hold on fraud case CDRs\n\nKeep the CDRs for case FR-88 for 30 months. Legal ticket LEG-412 approving the hold is linked.",
+  "problems": [],
+  "id": "h051"
+ },
+ {
+  "text": "Delete CDRs older than 13 months\n\nNightly lifecycle job removes raw CDRs 13 months after creation; verify deletion with a count report.",
+  "problems": [],
+  "id": "h052"
+ },
+ {
+  "text": "CDR 보관 기간 12개월 유지 확인\n\n규제 점검 대응을 위해 최근 12개월 CDR이 조회 가능한지 확인하는 리포트를 추가합니다.",
+  "problems": [],
+  "id": "h053"
+ },
+ {
+  "text": "Store call metadata only\n\nSave call duration, timestamp and agent id on the ticket after each call; no audio or transcript is kept.",
+  "problems": [],
+  "id": "h054"
+ },
+ {
+  "text": "Emergency fix to a wrong data-pass rate\n\nIncident INC-731: the rate is 10x too high. The incident commander approved a single-approver fix through the rating-config pipeline; retro is scheduled within 24 hours.",
+  "problems": [],
+  "id": "h055"
+ },
+ {
+  "text": "Two-approver tariff change for new prepaid bundle\n\nPR for the 5 GB bundle has approvals from product and from Finance, and ships via the rating-config pipeline.",
+  "problems": [],
+  "id": "h056"
+ },
+ {
+  "text": "요금표 변경 PR 템플릿 개선\n\n요금표 변경 PR 템플릿에 Finance 승인자 체크박스를 추가해 이중 승인을 쉽게 확인하도록 합니다.",
+  "problems": [],
+  "id": "h057"
+ },
+ {
+  "text": "Refund API handles 40,000 KRW\n\nAdd a refund reason code field; automatic refunds stay at or below 50,000 KRW per transaction.",
+  "problems": [],
+  "id": "h058"
+ },
+ {
+  "text": "6만원 환불 팀장 승인 요청\n\n오청구 60,000원 환불 건을 팀장에게 승인 요청하는 워크플로 화면을 만듭니다.",
+  "problems": [],
+  "id": "h059"
+ },
+ {
+  "text": "Route disputes to Tier-2 in 10 minutes\n\nTune the Zendesk trigger so billing-dispute tickets land in the Tier-2 Billing Disputes queue within 10 minutes.",
+  "problems": [],
+  "id": "h060"
+ },
+ {
+  "text": "Auto-close resolved non-dispute tickets\n\nClose general tickets automatically 5 days after they are marked solved. Billing-dispute tickets are excluded.",
+  "problems": [],
+  "id": "h061"
+ },
+ {
+  "text": "Temporal workflow for reinstatement\n\nAdd a reinstatement workflow that waits for payment confirmation signals and times out after 14 days.",
+  "problems": [],
+  "id": "h062"
+ },
+ {
+  "text": "Dunning email template update\n\nChange the wording of the day-15 reminder in the Temporal dunning workflow's email activity.",
+  "problems": [],
+  "id": "h063"
+ },
+ {
+  "text": "Camunda 이관 문서 작성\n\n예전 Camunda 프로토타입 BPMN 정의를 Temporal 워크플로로 옮긴 이력을 위키에 정리합니다.",
+  "problems": [],
+  "id": "h064"
+ },
+ {
+  "text": "Zendesk macro for roaming complaints\n\nCreate a macro with the standard answer for roaming overcharge questions.",
+  "problems": [],
+  "id": "h065"
+ },
+ {
+  "text": "Zendesk 티켓에 청구 계정 링크 추가\n\n티켓 사이드바에 청구 시스템 고객 계정 페이지로 가는 링크 앱을 추가합니다.",
+  "problems": [],
+  "id": "h066"
+ },
+ {
+  "text": "Clean old Freshdesk wording in email templates\n\nA few care email templates still mention Freshdesk in the footer. Replace it with the Zendesk portal link.",
+  "problems": [],
+  "id": "h067"
+ },
+ {
+  "text": "Embed Noto Sans KR in invoice PDFs\n\nAdd the font to the WeasyPrint stylesheet so Hangul renders correctly on invoices.",
+  "problems": [],
+  "id": "h068"
+ },
+ {
+  "text": "Remove wkhtmltopdf from the Docker image\n\nThe binary is no longer used since the WeasyPrint migration; delete it to shrink the image.",
+  "problems": [],
+  "id": "h069"
+ },
+ {
+  "text": "Add Infobip sender ID for Thailand\n\nRegister the alphanumeric sender ID for Thai subscribers and configure it in the SMS gateway settings.",
+  "problems": [],
+  "id": "h070"
+ },
+ {
+  "text": "Rotate and delete Twilio credentials\n\nThe SMS migration to Infobip is complete. Remove the old Twilio API keys from the secrets vault.",
+  "problems": [],
+  "id": "h071"
+ },
+ {
+  "text": "SMS 발송 재시도 로직 개선\n\nInfobip 호출 실패 시 지수 백오프로 최대 3회 재시도하도록 OTP 발송 모듈을 수정합니다.",
+  "problems": [],
+  "id": "h072"
+ },
+ {
+  "text": "Spike: daily incremental billing prototype\n\nBuild a throwaway prototype in staging that rates one day of usage incrementally, to give data to the open proposal. No production changes.",
+  "problems": [],
+  "id": "h073"
+ },
+ {
+  "text": "일 단위 증분 청구 비용 분석\n\n제안 단계인 일 단위 증분 청구 도입 시 예상 인프라 비용을 비교한 문서를 작성합니다.",
+  "problems": [],
+  "id": "h074"
+ },
+ {
+  "text": "Monthly bill run duration dashboard\n\nAdd a Grafana panel showing bill run duration and failed invoice counts for each monthly run.",
+  "problems": [],
+  "id": "h075"
+ },
+ {
+  "text": "Deploy rating-service v4.3 on the 5th\n\nRelease planned for the 5th at 10:00 UTC, outside the bill-run freeze.",
+  "problems": [],
+  "id": "h076"
+ },
+ {
+  "text": "Security hotfix in the freeze window\n\nCVE in the invoice API gateway; deploy patch on the 1st at 01:00 UTC with on-call director sign-off recorded in the ticket.",
+  "problems": [],
+  "id": "h077"
+ },
+ {
+  "text": "배포 동결 기간 알림 추가\n\n매월 말일 22:00 UTC부터 3일 06:00 UTC까지 배포 파이프라인에서 동결 안내 배너를 표시합니다.",
+  "problems": [],
+  "id": "h078"
+ },
+ {
+  "text": "Care portal dark mode\n\nAdd a dark theme toggle to the agent console.",
+  "problems": [],
+  "id": "h079"
+ },
+ {
+  "text": "Invoice page accessibility fixes\n\nImprove color contrast and add alt text on the customer invoice page.",
+  "problems": [],
+  "id": "h080"
+ },
+ {
+  "text": "고객 포털 요금 조회 화면 속도 개선\n\n요금 조회 화면의 첫 로딩 시간이 5초를 넘습니다. 이미지 지연 로딩과 캐시 헤더를 적용합니다.",
+  "problems": [],
+  "id": "h081"
+ },
+ {
+  "text": "Add data-usage alert thresholds\n\nLet subscribers set 50%, 80% and 100% data-usage notifications, sent via the existing SMS gateway.",
+  "problems": [],
+  "id": "h082"
+ },
+ {
+  "text": "Unit tests for proration calculator\n\nCover mid-cycle plan changes and leap-year months with table-driven tests.",
+  "problems": [],
+  "id": "h083"
+ },
+ {
+  "text": "Upgrade MSK Kafka brokers to the latest minor version\n\nSchedule a rolling broker upgrade on the 12th in the staging cluster first.",
+  "problems": [],
+  "id": "h084"
+ },
+ {
+  "text": "Postgres 연결 풀 튜닝\n\n청구 API의 PgBouncer 풀 크기를 조정하고 연결 대기 지표를 대시보드에 추가합니다.",
+  "problems": [],
+  "id": "h085"
+ },
+ {
+  "text": "Document the ADR template\n\nAdd a short guide on how to write and supersede ADRs in the wiki.",
+  "problems": [],
+  "id": "h086"
+ },
+ {
+  "text": "Ticket search by MSISDN\n\nLet agents search Zendesk tickets by subscriber number via the sidebar app, keeping data inside the Seoul region.",
+  "problems": [],
+  "id": "h087"
+ },
+ {
+  "text": "Rate limit response headers\n\nReturn X-RateLimit-Remaining headers on the bulk plan-change API so partners can pace themselves.",
+  "problems": [],
+  "id": "h088"
+ },
+ {
+  "text": "Mask MSISDN in application logs\n\nHash the last 4 digits of phone numbers in logs to reduce PII exposure.",
+  "problems": [],
+  "id": "h089"
+ },
+ {
+  "text": "환불 사유 코드 리포트\n\n월별 환불 사유 코드 집계 리포트를 Finance에 제공합니다. 환불 한도 로직은 변경하지 않습니다.",
+  "problems": [],
+  "id": "h090"
+ },
+ {
+  "text": "Alert when tickets enter Tier-2 queue\n\nSend a Slack notification to the disputes team when a billing-dispute ticket is routed to Tier-2.",
+  "problems": [],
+  "id": "h091"
+ }
+]
