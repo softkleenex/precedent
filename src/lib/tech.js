@@ -76,6 +76,9 @@ export const CATEGORIES = {
   mobile: {
     'React Native': ['react native', 'expo'],
     Flutter: ['flutter', 'dart'],
+    Xamarin: ['xamarin', 'xamarin.forms', '.net maui'],
+    'Kotlin Multiplatform': ['kotlin multiplatform', 'compose multiplatform'],
+    'Hybrid web wrapper': ['ionic', 'capacitor', 'cordova', 'nativescript'],
     'native apps': ['native ios', 'native android', 'swiftui', 'uikit', 'jetpack compose', 'separate native', 'rebuilt natively', 'built natively'],
   },
   'backend language': {

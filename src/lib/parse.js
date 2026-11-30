@@ -9,6 +9,8 @@ import { mentionedTechs } from './tech.js';
 const DECISION_HEADING = /^(?:the\s+|our\s+)?(decision|decisions|outcome|resolution|policy|rule|rules|standard|standards|guideline|guidelines|requirement|requirements|결정|결정 사항|결론|정책|규칙|원칙|기준)(?=[\s:：.]|$)/i;
 const ALTERNATIVES_HEADING = /(alternative|options considered|considered|rejected|기각|대안)/i;
 const REVISIT_HEADING = /^(revisit|재검토)/i;
+// A dedicated section listing carve-outs: every sentence in it is an exception to the rule.
+const EXCEPTIONS_HEADING = /^(exceptions?|carve-?outs?|exemptions?|예외)/i;
 const CONSEQUENCES_HEADING = /^(consequences|implications|notes|결과|영향)/i;
 const DECISION_LINE = /^(decision|decided|agreed|결정)\s*[:：-]\s*/i;
 
@@ -106,6 +108,7 @@ export function parseDecisions(page) {
   const alternatives = [];
   const revisit = [];
   const consequences = [];
+  const exceptionSection = [];
   for (const b of bs) {
     if (b.type === 'h') {
       section = b.text;
@@ -119,6 +122,8 @@ export function parseDecisions(page) {
       alternatives.push(b.text);
     } else if (REVISIT_HEADING.test(section)) {
       revisit.push(b.text);
+    } else if (EXCEPTIONS_HEADING.test(section)) {
+      exceptionSection.push(b.text);
     } else if (CONSEQUENCES_HEADING.test(section)) {
       consequences.push(b.text);
     }
@@ -165,7 +170,7 @@ export function parseDecisions(page) {
       status: pageStatus,
       date,
       quote,
-      exceptions: [...scopeSentences(text), ...consequences.flatMap(scopeSentences)].join(' '),
+      exceptions: [...scopeSentences(text), ...consequences.flatMap(scopeSentences), ...exceptionSection].join(' '),
       revisitWhen: revisit.join(' '),
       chosen: mentionedTechs(sentences(text)[0] || text)
         .filter((t) => !negatedIn(sentences(text)[0] || text, t.alias))

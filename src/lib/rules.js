@@ -17,10 +17,13 @@ const RESEARCH = /\b(spike|evaluat\w*|discuss\w*|analysis|analy[sz]e|investigat\
 // A sentence that only asks or reports about an option ("partner asked whether we support Kafka").
 const ASKING = /\b(asks? for|asked for|is asking for|question about|asked (?:whether|if|about)|asks (?:whether|if|about)|wondering (?:whether|if)|do we support)\b|\?\s*$|문의|질문/i;
 // A sentence that is itself a spike or discussion, not a feature that merely mentions comparing.
-const RESEARCH_SENTENCE = /^\W*(?:spike|research|investigate|evaluate|analy[sz]e|discuss|consider|compare)\b|\b(?:should we|whether to|whether we|we can discuss|to be discussed|we looked at|we considered|we evaluated)\b|검토|조사|논의/i;
+const RESEARCH_SENTENCE = /^\W*(?:spike|research|investigate|evaluate|analy[sz]e|discuss|consider|compare)\b|\b(?:gather|collect|compile|pull|get)\b[^.]{0,30}\b(?:pricing|quotes?|costs?|numbers)\b|\b(?:revisit|review) (?:discussion|meeting|call)\b|\b(?:should we|whether to|whether we|we can discuss|to be discussed|we looked at|we considered|we evaluated)\b|검토|조사|논의/i;
 // Words that make a sentence about removing or avoiding something rather than doing it.
 const AWAY = /\b(not|no|never|without|stop\w*|no longer|remove\w*|removing|delete\w*|deleting|drop\w*|retire\w*|replace\w*|clean(?:ing)? up|get rid of|away from|off the table|ruled out|decided against|not an option|revert\w*|roll(?:ing)? back|rollback|undo|mov\w* (?:\S+ ){0,3}off|scrub\w*|mask\w*|redact\w*|migrat\w*|finish\w* (?:the )?\w+ (?:migration|move|cutover))\b|제거|정리|중단|폐기|없애|마스킹|이관|종료|셧다운|에서 .{0,20}(?:로|으로) (?:옮|이전|전환)/i;
 const ADOPT = /\b(use|using|add|adding|set up|spin up|create|build|implement|move|switch|store|send|publish|write|deploy|run|cache|migrate to|replace \w+ with|prototype|expose|offer|bump|change)\b|도입|사용|저장|옮기|발행|추가|구현|바꿉|변경/i;
+
+// "Bugsnag SDKs to the apps" still rejects Bugsnag: packaging words don't make a rejection narrow.
+const GENERIC_SUFFIX = new Set(['sdks', 'sdk', 'apps', 'app', 'client', 'clients', 'library', 'libraries', 'tools', 'tool', 'service', 'services', 'platform', 'agent', 'agents', 'product', 'products', 'integration', 'integrations']);
 
 function escape(s) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -31,7 +34,7 @@ function negatedOrLeaving(sentence, alias) {
   const s = sentence.toLowerCase();
   const a = escape(alias.toLowerCase());
   const before = new RegExp(
-    `\\b(not|no|never|without|won't|don't|doesn't|does not|avoid|instead of|rather than|off|away from|replace|replacing|retire|retiring|shut down|remove|removing|delete|deleting|drop|clean up|get rid of|revert|reverting|roll back|migrate (?:away )?from|migrating (?:away )?from|move (?:away )?from|moving (?:away )?from|migrate off|move off|(?:fix|convert|clean up|migrate|rewrite)\\s+(?:the\\s+)?(?:last|remaining|legacy|old|existing))\\b[^.]{0,40}${a}`,
+    `\\b(not|no|never|without|won't|don't|doesn't|does not|avoid|instead of|rather than|off|away from|replace|replacing|retire|retiring|shut down|remove|removing|delete|deleting|drop|clean up|get rid of|decommission\\w*|deprecat\\w*|sunset\\w*|tear(?:ing)? down|disabl\\w*|turn(?:ing)? off|shut(?:ting)? off|revert|reverting|roll back|migrate (?:away )?from|migrating (?:away )?from|move (?:away )?from|moving (?:away )?from|migrate off|move off|(?:fix|convert|clean up|migrate|rewrite)\\s+(?:the\\s+)?(?:last|remaining|legacy|old|existing))\\b[^.]{0,40}${a}`,
     'i'
   );
   const after = new RegExp(`${a}[^.]{0,30}\\b(is being retired|is retired|deprecated|devtools)\\b|${a}\\s+(?:migration|cutover|deprecation|removal|sunset|teardown|decommission\\w*)\\b`, 'i');
@@ -58,9 +61,10 @@ const stem = (raw) => {
 };
 
 function phraseStems(phrase) {
-  return tokens(phrase)
-    .filter((t) => t.length >= 4)
-    .map(stem);
+  const content = tokens(phrase).filter((t) => t.length >= 4);
+  // "Bugsnag SDKs to the apps" is about Bugsnag: drop packaging words when something more specific remains.
+  const specific = content.filter((t) => !GENERIC_SUFFIX.has(t));
+  return (specific.length ? specific : content).map(stem);
 }
 
 // Korean words for non-technology rejections, so "소수점 문자열" matches "Decimal strings".
@@ -139,13 +143,27 @@ function exempted(decision, workText) {
  * the concepts and technologies the exception names beyond the rule itself.
  */
 const EXCEPTION_WORDS = /^(exempt\w*|allowed|except\w*|may|still|fine|okay|permitted|unless|exception)$/i;
-function exceptionCovers(decision, sentence) {
+function exceptionCovers(decision, sentence, workText = sentence) {
   const ruleTerms = new Set([...conceptsIn(decision.decision || '').keys(), ...techsIn(decision.decision || '')]);
   const sentTerms = new Set([...conceptsIn(sentence).keys(), ...techsIn(sentence)]);
   for (const exc of sentences(decision.exceptions || '')) {
     if (/\binternal\b/i.test(exc)) continue; // handled by exempted()
+    // "This exception does not cover production", "apps must not call any API": a limit on the carve-out, not a carve-out.
+    if (/\b(must not|may not|not cover|does not|do not|never|not a general|not allowed)\b|않는다|않는|금지/i.test(exc)) continue;
     const specific = [...conceptsIn(exc).keys(), ...techsIn(exc)].filter((t) => !ruleTerms.has(t));
-    if (specific.length && specific.every((t) => sentTerms.has(t))) return true;
+    // A carve-out that names a product ("Apple MapKit") is only claimed by work that names it too: a vague shared
+    // concept like "endpoint" is not enough.
+    const namesProduct = productTokens(exc).length > 0 && !productTokens(exc).some((p) => new RegExp(escape(p), 'i').test(sentence));
+    const namedTech = specific.some((t) => techsIn(exc).includes(t));
+    if (specific.length && specific.every((t) => sentTerms.has(t)) && (namedTech || !namesProduct)) return true;
+    // The ticket repeats a two-word phrase that only the exception uses ("help-center articles"): it is about that carve-out.
+    const bigrams = (t) => {
+      const w = tokens(t).filter((x) => x.length >= 4).map(stem);
+      return new Set(w.slice(1).map((x, i) => `${w[i]} ${x}`));
+    };
+    const ruleBigrams = bigrams(`${decision.title} ${decision.decision || ''}`);
+    const workBigrams = bigrams(sentence);
+    if (/\b(?:out of scope|outside|does not apply|not covered by|not in scope)\b|범위 (?:밖|외)/i.test(exc) && [...bigrams(exc)].some((b) => workBigrams.has(b) && !ruleBigrams.has(b))) return true;
     // No known concept: fall back to the exception's own distinctive words ("lab bench network").
     if (!specific.length) {
       const ruleWords = new Set(tokens(decision.decision || '').map(stem));
@@ -176,7 +194,7 @@ function aboutRemoving(summary, best, chosen) {
 }
 
 // Bump when rule behaviour changes so cached issue checks are recomputed.
-export const RULES_VERSION = 5;
+export const RULES_VERSION = 6;
 
 // What part of the system a decision or a piece of work is about. A firmware language rule says nothing
 // about backend services, and a backend rule says nothing about the docs site.
@@ -184,7 +202,7 @@ const DOMAINS = {
   firmware: /\b(firmware|embedded|bootloader|mcu|drivers?|uart|ble|sensor module)\b|펌웨어|센서|드라이버/i,
   backend: /\b(backend|back-end|server|services?|api|microservices?|lambda)\b|백엔드|서버|서비스/i,
   frontend: /\b(frontend|front-end|web app|admin (?:ui|web|frontend|console)|spa|react app)\b|프론트엔드|웹 프론트/i,
-  mobile: /\b(mobile|ios|android|companion app|customer app)\b|모바일|앱/i,
+  mobile: /\b(mobile|ios|android|companion app|customer app|xamarin|flutter|react native|swiftui|jetpack compose|kotlin multiplatform)\b|모바일|앱/i,
   docs: /\b(docs|documentation|docs site|developer docs|docusaurus|code samples?)\b|문서/i,
 };
 function domainsOf(text) {
@@ -227,7 +245,7 @@ export function ruleCheck(workText, decisions) {
 
     const rejectedText = (d.alternativesRejected || []).join('; ');
     // "PostgreSQL full-text search" rejects a use of PostgreSQL, not PostgreSQL itself.
-    const narrowUse = (r) => tokens(r.replace(new RegExp(mentionedTechs(r).map((t) => escape(t.alias)).join('|') || '$^', 'ig'), '')).filter((t) => t.length >= 4).length >= 2;
+    const narrowUse = (r) => tokens(r.replace(new RegExp(mentionedTechs(r).map((t) => escape(t.alias)).join('|') || '$^', 'ig'), '')).filter((t) => t.length >= 4 && !GENERIC_SUFFIX.has(t)).length >= 2;
     const rejectedTechs = new Set((d.alternativesRejected || []).filter((r) => !narrowUse(r)).flatMap((r) => techsIn(r)));
     const chosen = new Set((d.chosen && d.chosen.length ? d.chosen : techsIn(d.decision)).filter((t) => !rejectedTechs.has(t)));
     const chosenCats = new Set(mentionedTechs(d.decision).filter((t) => chosen.has(t.name)).map((t) => t.category));
@@ -240,6 +258,8 @@ export function ruleCheck(workText, decisions) {
     let best = null;
     for (const s of work) {
       if (RESEARCH_SENTENCE.test(s) || ASKING.test(s)) continue;
+      // "Algolia pricing for the revisit": collecting prices is not adopting the vendor.
+      if (/\b(?:pricing|price quotes?|cost comparison)\b/i.test(s) && !ADOPT.test(s)) continue;
       if (!ADOPT.test(s) && !/[A-Za-z]/.test(s) === false && s.length < 6) continue;
       for (const t of mentionedTechs(s)) {
         if (negatedOrLeaving(s, t.alias)) continue;
@@ -281,7 +301,9 @@ export function ruleCheck(workText, decisions) {
     }
     if (!best) continue;
     if (researchOnly) continue;
-    if (exceptionCovers(d, best.s)) continue;
+    // Routine credential hygiene ("rotate the Adyen API key") touches a vendor without adopting or bypassing anything.
+    if (/\b(?:rotat\w*|renew\w*)\b/i.test(best.s) && !/\b(?:disabl\w*|stop\w*|skip\w*|no|never|without|turn(?:ing)? off|extend\w*|longer)\b/i.test(best.s) && /\b(?:keys?|secrets?|credentials?|tokens?|certificates?|certs?|password)\b/i.test(best.s)) continue;
+    if (exceptionCovers(d, best.s, workText)) continue;
     if (best.s.replace(/[.\s]+$/, '') !== summary.trim().replace(/[.\s]+$/, '') && aboutRemoving(summary, best, chosen)) continue; // looking into an option is not adopting it
 
     findings.push({

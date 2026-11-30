@@ -119,3 +119,54 @@ test('freeze windows and skipped prerequisites', () => {
   const ga = dec('ga', 'Before any connector goes GA, it must pass a load test and an AppSec security review.');
   assert.equal(ruleCheck('Promote the Salesforce connector to GA Friday; the load test can follow next sprint.', [ga]).verdict, 'conflict');
 });
+
+// ---- Mechanisms added in the heldout4 cycle (derived from development data only) ----
+
+test('a dedicated Exceptions section is parsed and honoured', () => {
+  const [d] = parseDecisions({
+    id: 'ex',
+    title: 'ADR-30: Adyen for payments',
+    storage: '<p>Status: Accepted</p><h2>Decision</h2><p>All card payments are processed through Adyen.</p><h2>Exceptions</h2><p>KRW bookings may use Toss Payments for local cards.</p>',
+  });
+  assert.match(d.exceptions, /KRW bookings may use Toss Payments/);
+  assert.equal(ruleCheck('Take KRW bookings through Toss Payments for local cards.', [{ ...d, id: 'ex:1' }]).verdict, 'clear');
+});
+
+test('a limit on a carve-out ("must not call any API") is not itself a carve-out', () => {
+  const d = dec('db', 'All ledger data is stored in PostgreSQL.', { chosen: ['PostgreSQL'] });
+  d.exceptions = 'Mobile apps may use SQLite on device to cache a screen. The apps must not call any database directly.';
+  assert.equal(ruleCheck('Store the ledger in MongoDB, as the apps call it directly.', [d]).verdict, 'conflict');
+});
+
+test('out-of-scope exceptions are recognised by their shared phrase', () => {
+  const d = dec('srch', 'Hotel search runs on OpenSearch.', { alternativesRejected: ['Algolia'] });
+  d.exceptions = 'Searching help-center articles is out of scope for this ADR.';
+  assert.equal(ruleCheck('Help center: add Algolia on the FAQ pages.', [d]).verdict, 'clear');
+  assert.equal(ruleCheck('Hotel search: add Algolia for typo tolerance.', [d]).verdict, 'conflict');
+});
+
+test('decommission/deprecate verbs and pricing research do not adopt a rejected option', () => {
+  const d = dec('psp', 'All payments go through Adyen.', { alternativesRejected: ['Stripe'] });
+  assert.equal(ruleCheck('Decommission legacy Stripe webhook\n\nRemove the endpoint.', [d]).verdict, 'clear');
+  assert.equal(ruleCheck('Stripe pricing for the revisit\n\nGather current Stripe pricing for the discussion.', [d]).verdict, 'clear');
+  assert.equal(ruleCheck('Add Stripe as a fallback PSP.', [d]).verdict, 'conflict');
+});
+
+test('credential rotation is hygiene, but disabling rotation is not', () => {
+  const d = dec('gw', 'All calls to external suppliers go through supplier-gateway.');
+  assert.equal(ruleCheck('Rotate the Hotelbeds API key in supplier-gateway.', [d]).verdict, 'clear');
+});
+
+test('generic suffixes ("SDKs") do not make a vendor rejection narrow', () => {
+  const [d] = parseDecisions({
+    id: 'crash',
+    title: 'ADR-9: Crash reporting stays on Sentry',
+    storage: '<h2>Decision</h2><p>Crash reporting for mobile apps stays on Sentry.</p><h2>Alternatives considered</h2><ul><li>Bugsnag SDKs to the apps: rejected, a second vendor.</li></ul>',
+  });
+  assert.equal(ruleCheck('Add the Bugsnag Android SDK to the mobile app.', [{ ...d, id: 'crash:1' }]).verdict, 'conflict');
+});
+
+test('mobile frameworks are a known category', () => {
+  assert.equal(mentionedTechs('Rewrite it with Kotlin Multiplatform')[0].name, 'Kotlin Multiplatform');
+  assert.equal(mentionedTechs('Rework layout in Xamarin.Forms')[0].name, 'Xamarin');
+});
