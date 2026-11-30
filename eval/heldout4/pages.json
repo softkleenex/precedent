@@ -1,0 +1,86 @@
+[
+{
+"id": "710201",
+"title": "ADR-001: Aurora PostgreSQL for the claims core",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-01-14 &middot; <strong>Owners:</strong> Claims Platform</p><h2>Context</h2><p>Claims, reserves and payments must be consistent with each other, and actuarial reporting needs joins across all three.</p><h2>Decision</h2><p>Claim, reserve and payment records live in Amazon Aurora PostgreSQL. No other database engine may hold the system of record for claims.</p><h2>Alternatives considered</h2><ul><li>Oracle Database: rejected. Licensing cost per core is unjustifiable for our size.</li><li>MongoDB Atlas: rejected. Reserve and payment writes need multi-row constraints; JSONB covers semi-structured FNOL payloads.</li></ul>"
+},
+{
+"id": "710202",
+"title": "ADR-002 Claim lifecycle runs on Temporal",
+"createdAt": "2026-11-24",
+"storage": "<table><tbody><tr><th>Status</th><td>Accepted</td></tr><tr><th>Date</th><td>2026-02-03</td></tr></tbody></table><h2>Decision</h2><p>Long-running claim processes (assignment, subrogation, payout approval) are implemented as Temporal workflows. We evaluated Camunda 8 and AWS Step Functions and chose neither: Camunda needs a BPMN skillset we lack, and Step Functions state machines became unreadable for our 40-step payout flow.</p><h2>Consequences</h2><p>Workflow code is plain TypeScript and is unit-testable.</p>"
+},
+{
+"id": "710203",
+"title": "ADR-003: 증빙 문서 OCR은 AWS Textract만 사용",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>상태:</strong> 승인됨 &middot; <strong>일자:</strong> 2026-03-10</p><h2>배경</h2><p>사고 접수 시 경찰 보고서, 수리 견적서, 병원 영수증이 스캔본으로 들어온다.</p><h2>결정</h2><p>모든 스캔 문서의 텍스트 및 표 추출은 AWS Textract를 사용한다. Google Document AI와 ABBYY FlexiCapture는 검토 후 기각했다. 이유는 데이터가 AWS 밖으로 나가야 하고 건당 비용이 더 높기 때문이다.</p><h2>비고</h2><p>정확도가 부족한 문서 유형은 Textract 사용자 지정 쿼리로 보완한다.</p>"
+},
+{
+"id": "710204",
+"title": "ADR-004: Fraud scoring is built in-house",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>Status:</strong> Accepted (2026-04-02)</p><h2>Decision</h2><p>Real-time fraud scoring at first notice of loss is an in-house gradient-boosted model served on SageMaker. We will not buy a third-party scoring API; Shift Technology and FRISS were both evaluated and rejected because they require sending full claim files to the vendor and their scores cannot be explained to regulators.</p><h2>Exception</h2><p>The Special Investigations Unit may use a vendor link-analysis tool for after-the-fact organised-ring investigations on closed or referred cases. This exception never applies to real-time scoring.</p>"
+},
+{
+"id": "710205",
+"title": "ADR-005 Claim documents are stored in Amazon S3",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>Status:</strong> Accepted &middot; Supersedes ADR-006</p><h2>Decision</h2><p>Photos, PDFs and adjuster attachments are stored in S3 with SSE-KMS encryption and object versioning. Azure Blob Storage and Google Cloud Storage were considered and rejected: we run entirely on AWS and cross-cloud egress and IAM duplication are not worth it.</p>"
+},
+{
+"id": "710206",
+"title": "ADR-006: Claim attachments in Azure Blob Storage",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>Status:</strong> <strong>Superseded</strong> by ADR-005 (2026-06-18) &middot; Originally accepted 2025-03-02</p><h2>Decision (historical)</h2><p>Claim attachments are stored in Azure Blob Storage because the acquired carrier already had an enterprise agreement with Microsoft.</p><h2>Why superseded</h2><p>After the platform consolidated onto AWS this no longer applies.</p>"
+},
+{
+"id": "710207",
+"title": "Policy: SSNs never appear in logs or free text",
+"createdAt": "2026-11-24",
+"storage": "<h2>Rule</h2><p>A claimant's Social Security Number must never be written to application logs, error trackers, analytics events or adjuster free-text notes. The only permitted storage is the encrypted <code>claimant_identity</code> table.</p><h2>Why</h2><p>A 2024 audit found SSNs in Sentry payloads. Remediation cost six weeks.</p><p>Displaying the last four digits in the adjuster UI is fine.</p>"
+},
+{
+"id": "710208",
+"title": "ADR-007: Reserve increases above $25,000 need supervisor sign-off",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>Status:</strong> Accepted &middot; 2026-05-12</p><h2>Decision</h2><p>Any single reserve change that takes a claim's total reserve above $25,000 requires approval from a claims supervisor (four-eyes principle) before it is saved. The approver must be a different person from the requester.</p><h2>Exception</h2><p>Auto-glass-only claims are exempt from this approval because their severity is capped by fee schedule.</p>"
+},
+{
+"id": "710209",
+"title": "ADR-008: 한국 고객 청구 데이터 거주지 정책",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>상태:</strong> 승인됨 &middot; <strong>일자:</strong> 2026-06-01</p><h2>결정</h2><p>한국 법인 고객의 청구 데이터(청구인 정보, 사진, 진단서 포함)는 서울 리전(ap-northeast-2)에만 저장해야 한다. 다른 리전으로의 복제, 백업, 분석용 복사는 금지한다.</p><h2>예외</h2><p>재보험사 보고를 위한 익명화된 집계 통계는 미국 리전으로 전송할 수 있다.</p>"
+},
+{
+"id": "710210",
+"title": "ADR-009: 외부 생성형 AI API로 청구 문서 전송 금지",
+"createdAt": "2026-11-24",
+"storage": "<h2>결정</h2><p>청구 문서와 청구인 개인정보는 외부 생성형 AI 서비스(OpenAI, 외부 챗봇 등)의 API로 보내지 않는다. 규제 기관과 재보험사 계약상 제3자 처리 고지가 불가능하기 때문이다.</p><h2>예외</h2><p>실제 데이터가 전혀 없는 합성 데이터는 테스트 목적에 한해 사용할 수 있다.</p>"
+},
+{
+"id": "710211",
+"title": "ADR-010: 청구 상태 변경은 감사 이벤트 필수",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>상태:</strong> 승인됨 (2026-07-08)</p><h2>결정</h2><p>청구 상태(접수, 조사중, 지급, 종결 등)는 오직 Claims Service API를 통해서만 변경할 수 있으며, 모든 변경은 변조 불가능한 감사 이벤트를 기록해야 한다. 데이터베이스에 직접 UPDATE 하는 것은 운영자를 포함해 누구에게도 허용되지 않는다.</p>"
+},
+{
+"id": "710212",
+"title": "ADR-011: Payee verification before any claim payment",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>Status:</strong> Accepted &middot; 2026-08-19</p><h2>Decision</h2><p>We do not release a payment to any payee (claimant, repair shop, medical provider) until the payee has passed OFAC screening and bank-account verification. Payments are made by ACH only.</p><h2>Exception</h2><p>Additional-living-expense (ALE) emergency advances of up to $1,500 to the policyholder may be issued before verification completes, if verification is finished within 5 business days.</p>"
+},
+{
+"id": "710213",
+"title": "Claim file retention standard",
+"createdAt": "2026-11-24",
+"storage": "<h2>Standard</h2><p>Claim files (documents, notes, payment records) are retained for a minimum of seven years after the claim closes. Early deletion is forbidden. Expiry is performed only by the nightly retention job, which also honours litigation holds.</p>"
+},
+{
+"id": "710214",
+"title": "ADR-012 (Proposed): Passkeys for the claimant portal",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>Status:</strong> <strong>Proposed</strong> &mdash; not yet accepted; review scheduled 2026-12-15</p><h2>Proposal</h2><p>Replace SMS one-time passcodes in the claimant portal with passkeys (WebAuthn) and drop SMS OTP entirely.</p><h2>Open questions</h2><p>Support burden for elderly claimants; fallback flow.</p>"
+}
+]
