@@ -48,10 +48,26 @@ function App() {
     );
   }
   if (result.verdict === 'no-decisions') {
+    const loadSamples = async () => {
+      setLoading(true);
+      try {
+        await invoke('loadSamples');
+      } catch (e) {
+        setError(e.message || String(e));
+        setLoading(false);
+        return;
+      }
+      await run(true);
+    };
     return (
       <EmptyState
         header="No decisions recorded yet"
-        description='Label Confluence ADRs or meeting notes with "decision" or "adr". Precedent picks them up as soon as they are saved.'
+        description='Label Confluence ADRs or meeting notes with "decision" or "adr" and Precedent picks them up when they are saved. No Confluence on this site, or just trying it out? Load six sample decisions (a small fintech team: PostgreSQL, SQS not Kafka, REST, Auth0, TanStack Query, idempotency keys).'
+        primaryAction={
+          <Button appearance="primary" isDisabled={loading} onClick={loadSamples}>
+            {loading ? 'Loading…' : 'Load sample decisions'}
+          </Button>
+        }
       />
     );
   }
@@ -81,6 +97,23 @@ function App() {
       ))}
       {n === 0 && <Text color="color.text.subtle">Nothing in this issue contradicts a recorded decision.</Text>}
       <RelatedList related={result.related} />
+      {result.hasSamples && (
+        <Inline space="space.100" alignBlock="center">
+          <Text size="small" color="color.text.subtle">Using the sample decisions.</Text>
+          <Button
+            appearance="subtle"
+            spacing="compact"
+            isDisabled={loading}
+            onClick={async () => {
+              setLoading(true);
+              await invoke('removeSamples');
+              await run(true);
+            }}
+          >
+            Remove samples
+          </Button>
+        </Inline>
+      )}
     </Stack>
   );
 }
