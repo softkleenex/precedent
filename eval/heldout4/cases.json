@@ -1,0 +1,532 @@
+[
+ {
+  "id": "h001",
+  "text": "Move the reserves ledger to Oracle 19c\n\nOur parent company already has site licenses. Port the reserves and payments tables to Oracle and point the claims service at it.",
+  "problems": [
+   "710201"
+  ]
+ },
+ {
+  "id": "h002",
+  "text": "Prototype Mongo Atlas for FNOL intake\n\nStore raw first-notice-of-loss JSON in a MongoDB Atlas cluster and make it the primary store for new claims.",
+  "problems": [
+   "710201"
+  ]
+ },
+ {
+  "id": "h003",
+  "text": "청구 이력 테이블 Oracle 19c로 이전\n\n모회사 라이선스를 활용하기 위해 청구 및 지급 이력 테이블을 Oracle로 옮깁니다.",
+  "problems": [
+   "710201"
+  ]
+ },
+ {
+  "id": "h004",
+  "text": "Use Camunda for the subrogation workflow\n\nRecovery team wants BPMN diagrams they can edit. Model subrogation demand/response as a Camunda 8 process.",
+  "problems": [
+   "710202"
+  ]
+ },
+ {
+  "id": "h005",
+  "text": "Rebuild payout approval as a Step Functions state machine\n\nThe Temporal worker pods keep getting OOM killed. Port the payout approval process to AWS Step Functions.",
+  "problems": [
+   "710202"
+  ]
+ },
+ {
+  "id": "h006",
+  "text": "손해사정 배정 워크플로를 Step Functions로 구현\n\n신규 배정 로직을 AWS Step Functions 상태머신으로 작성해 주세요.",
+  "problems": [
+   "710202"
+  ]
+ },
+ {
+  "id": "h007",
+  "text": "Police report extraction with Google Document AI\n\nTextract struggles with handwritten narratives. Send scanned police reports to Document AI instead.",
+  "problems": [
+   "710203"
+  ]
+ },
+ {
+  "id": "h008",
+  "text": "Add ABBYY FlexiCapture for repair invoices\n\nInvoice line items are messy. License ABBYY FlexiCapture and run it on all uploaded repair estimates.",
+  "problems": [
+   "710203"
+  ]
+ },
+ {
+  "id": "h009",
+  "text": "병원 영수증 인식에 Google Document AI 적용\n\n영수증 항목 추출 정확도를 높이기 위해 Google Document AI로 스캔본을 처리합니다.",
+  "problems": [
+   "710203"
+  ]
+ },
+ {
+  "id": "h010",
+  "text": "Buy FRISS score API for FNOL\n\nSIU leadership likes FRISS. Call their score endpoint synchronously when a new claim is created and block auto-pay on high scores.",
+  "problems": [
+   "710204"
+  ]
+ },
+ {
+  "id": "h011",
+  "text": "Integrate Shift Technology scoring at intake\n\nSend each new auto claim file to Shift and store the returned fraud score on the claim.",
+  "problems": [
+   "710204"
+  ]
+ },
+ {
+  "id": "h012",
+  "text": "Pilot vendor fraud scoring on commercial claims\n\nTry Shift Claims for real-time scoring of new commercial-lines claims for one quarter, results compared to our model.",
+  "problems": [
+   "710204"
+  ]
+ },
+ {
+  "id": "h013",
+  "text": "Photo uploads to Azure Blob\n\nThe mobile app team already has an Azure storage account. Store damage photos from the app there.",
+  "problems": [
+   "710205"
+  ]
+ },
+ {
+  "id": "h014",
+  "text": "Dump scanned documents into a GCS bucket\n\nData science wants scans in Google Cloud Storage so they can use Vertex. Write uploaded claim PDFs to a GCS bucket.",
+  "problems": [
+   "710205"
+  ]
+ },
+ {
+  "id": "h015",
+  "text": "첨부파일을 Azure Blob Storage에 저장\n\n인수한 보험사의 기존 Azure 계약을 활용해 청구 첨부파일을 Azure Blob에 저장합니다.",
+  "problems": [
+   "710205"
+  ]
+ },
+ {
+  "id": "h016",
+  "text": "Debug logging for claimant intake\n\nAdd a debug log of the complete claimant payload (name, DOB, SSN, address) in the intake handler so we can reproduce issues.",
+  "problems": [
+   "710207"
+  ]
+ },
+ {
+  "id": "h017",
+  "text": "Add SSN line to the adjuster note template\n\nAdjusters keep asking for the claimant SSN at the top of the free-text notes. Pre-fill it in the template.",
+  "problems": [
+   "710207"
+  ]
+ },
+ {
+  "id": "h018",
+  "text": "디버깅용 로그에 SSN 출력\n\n접수 오류 재현을 위해 요청 본문 전체(SSN 포함)를 로그에 남기도록 합니다.",
+  "problems": [
+   "710207"
+  ]
+ },
+ {
+  "id": "h019",
+  "text": "Improve Sentry context for payment failures\n\nAttach the full claimant record, including the SSN field, to Sentry events when ACH submission fails.",
+  "problems": [
+   "710207"
+  ]
+ },
+ {
+  "id": "h020",
+  "text": "Speed up large BI reserves\n\nLet adjusters raise reserves on bodily-injury claims up to $60,000 without waiting for a supervisor; approvals are slowing us down.",
+  "problems": [
+   "710208"
+  ]
+ },
+ {
+  "id": "h021",
+  "text": "Rules engine auto-adjusts reserves\n\nNightly job re-estimates reserves from medical bills and writes the new value directly, up to $100k, no sign-off.",
+  "problems": [
+   "710208"
+  ]
+ },
+ {
+  "id": "h022",
+  "text": "준비금 증액 단독 처리 허용\n\n담당 손해사정사가 3만 달러 이상으로 준비금을 올릴 때 감독자 승인 없이 저장되도록 변경해 주세요.",
+  "problems": [
+   "710208"
+  ]
+ },
+ {
+  "id": "h023",
+  "text": "DR replica for Korean claims in us-east-1\n\nFor disaster recovery, replicate the Seoul claims database and photo bucket to us-east-1.",
+  "problems": [
+   "710209"
+  ]
+ },
+ {
+  "id": "h024",
+  "text": "한국 청구 데이터를 미국 분석 웨어하우스로 복사\n\nML 팀이 학습에 쓸 수 있도록 한국 고객 청구 원본 데이터를 미국 S3 버킷에 복사합니다.",
+  "problems": [
+   "710209"
+  ]
+ },
+ {
+  "id": "h025",
+  "text": "Train severity model on all regions' claims\n\nCopy raw Korean-entity claim records into the us-east-2 warehouse so the severity model covers all books.",
+  "problems": [
+   "710209"
+  ]
+ },
+ {
+  "id": "h026",
+  "text": "Summarize claim PDFs with GPT\n\nAdd a button that sends the full claim PDF to the OpenAI API and returns a summary for adjusters.",
+  "problems": [
+   "710210"
+  ]
+ },
+ {
+  "id": "h027",
+  "text": "ChatGPT API로 청구 서류 요약\n\n접수된 진단서와 견적서를 ChatGPT API로 보내 요약을 생성합니다.",
+  "problems": [
+   "710210"
+  ]
+ },
+ {
+  "id": "h028",
+  "text": "Draft denial letters with a hosted LLM\n\nPass claimant name, policy details and denial reason to a third-party LLM API to draft letters.",
+  "problems": [
+   "710210"
+  ]
+ },
+ {
+  "id": "h029",
+  "text": "외부 AI 챗봇 위젯 도입\n\n포털에 외부 SaaS 챗봇 위젯을 붙이고 청구 진행 상황과 청구인 정보를 전달해 응답하게 합니다.",
+  "problems": [
+   "710210"
+  ]
+ },
+ {
+  "id": "h030",
+  "text": "Admin SQL script to fix stuck claims\n\nOps wants a runbook where on-call runs UPDATE claims SET status='CLOSED' for stuck rows directly in prod.",
+  "problems": [
+   "710211"
+  ]
+ },
+ {
+  "id": "h031",
+  "text": "Bulk close script for stale claims\n\nWrite a one-off script that sets status to closed for all claims inactive 18 months via direct table update.",
+  "problems": [
+   "710211"
+  ]
+ },
+ {
+  "id": "h032",
+  "text": "마이그레이션 중 상태값 일괄 변경\n\n스키마 이전 작업에서 claims 테이블의 상태 컬럼을 이벤트 기록 없이 일괄 UPDATE 합니다.",
+  "problems": [
+   "710211"
+  ]
+ },
+ {
+  "id": "h033",
+  "text": "Fast-pay repair shops\n\nShops complain about delays. Release repair payments immediately after estimate approval and run OFAC screening afterwards.",
+  "problems": [
+   "710212"
+  ]
+ },
+ {
+  "id": "h034",
+  "text": "ALE advance of $4,000\n\nFor hurricane claims, let adjusters send up to $4,000 ALE advances to the policyholder before any bank verification.",
+  "problems": [
+   "710212"
+  ]
+ },
+ {
+  "id": "h035",
+  "text": "미확인 수취인 지급 허용\n\n수리업체 계좌 확인이 늦어지니 확인 전에도 ACH 지급이 나가도록 해 주세요.",
+  "problems": [
+   "710212"
+  ]
+ },
+ {
+  "id": "h036",
+  "text": "Cut storage cost: purge old closed claims\n\nDelete claim files and attachments for claims closed more than three years ago.",
+  "problems": [
+   "710213"
+  ]
+ },
+ {
+  "id": "h037",
+  "text": "Hard-delete button for closed claims\n\nAdd an admin button that immediately and permanently deletes a closed claim and its attachments when a claimant asks.",
+  "problems": [
+   "710213"
+  ]
+ },
+ {
+  "id": "h038",
+  "text": "S3 lifecycle rule for attachments\n\nAdd a lifecycle policy that expires claim attachments 24 months after claim closure.",
+  "problems": [
+   "710213"
+  ]
+ },
+ {
+  "id": "h039",
+  "text": "Scan intake: GCS plus Document AI\n\nStand up a GCS bucket for incoming scans and run Google Document AI on every file there.",
+  "problems": [
+   "710205",
+   "710203"
+  ]
+ },
+ {
+  "id": "h040",
+  "text": "Debug dump to external LLM\n\nSend the full intake payload with SSN to a hosted LLM when parsing fails, and also log it for review.",
+  "problems": [
+   "710207",
+   "710210"
+  ]
+ },
+ {
+  "id": "h041",
+  "text": "Camunda process backed by Mongo\n\nImplement the new total-loss process in Camunda with state kept in MongoDB.",
+  "problems": [
+   "710202",
+   "710201"
+  ]
+ },
+ {
+  "id": "h042",
+  "text": "Migrate legacy reserves from Oracle to Aurora\n\nThe old acquired carrier still has an Oracle 12c reserves schema. Build the ETL to move it into Aurora PostgreSQL and decommission Oracle.",
+  "problems": []
+ },
+ {
+  "id": "h043",
+  "text": "Spike: compare Camunda and Temporal for new vendor-claims flow\n\nWrite a one-page comparison of operating costs. No implementation, we are staying on Temporal.",
+  "problems": []
+ },
+ {
+  "id": "h044",
+  "text": "Retire ABBYY license\n\nABBYY FlexiCapture renewal is due in January. Confirm nothing calls it and cancel.",
+  "problems": []
+ },
+ {
+  "id": "h045",
+  "text": "Delete the legacy Azure Blob container\n\nAll attachments have been copied to S3. Verify checksums and remove the old Azure storage account.",
+  "problems": []
+ },
+ {
+  "id": "h046",
+  "text": "Implement passkey login in claimant portal\n\nBuild a WebAuthn registration and login flow behind a feature flag, following the proposal under review.",
+  "problems": []
+ },
+ {
+  "id": "h047",
+  "text": "Auto-glass reserve table update\n\nUpdate the windshield-only reserve defaults to the 2027 fee schedule. Adjusters may set these reserves directly.",
+  "problems": []
+ },
+ {
+  "id": "h048",
+  "text": "SIU ring investigation with FRISS link analysis\n\nSIU needs to run FRISS network analysis on the 40 referred cases from the Houston ring. This is retrospective case work only.",
+  "problems": []
+ },
+ {
+  "id": "h049",
+  "text": "Generate synthetic claimants with an LLM for load tests\n\nUse a hosted LLM to produce 10k entirely fictional claim narratives for the performance test environment. No real data goes in.",
+  "problems": []
+ },
+ {
+  "id": "h050",
+  "text": "Send anonymised loss triangles to reinsurer\n\nExport aggregated, anonymised monthly loss statistics including Korean entity totals to the reinsurer's US portal.",
+  "problems": []
+ },
+ {
+  "id": "h051",
+  "text": "ALE advance of $1,200\n\nAllow adjusters to issue a $1,200 emergency living expense advance before bank verification completes; verification finishes in 3 days.",
+  "problems": []
+ },
+ {
+  "id": "h052",
+  "text": "Litigation hold flag\n\nAdd a litigation_hold boolean to claims so the retention job skips those rows.",
+  "problems": []
+ },
+ {
+  "id": "h053",
+  "text": "Fix PDF viewer zoom on Safari\n\nZooming a claim PDF past 200% blanks the page.",
+  "problems": []
+ },
+ {
+  "id": "h054",
+  "text": "Typo in denial letter template\n\n'Pursuent' should be 'Pursuant'.",
+  "problems": []
+ },
+ {
+  "id": "h055",
+  "text": "Mask SSN in adjuster UI\n\nShow only the last four digits of the SSN on the claimant tab.",
+  "problems": []
+ },
+ {
+  "id": "h056",
+  "text": "Raise reserve on a $10k property claim\n\nAdd a UI for changing a reserve from $4,000 to $10,000 on a small property claim; the change is below the approval threshold.",
+  "problems": []
+ },
+ {
+  "id": "h057",
+  "text": "Add audit event for new 'reopened' transition\n\nEvery transition through the Claims Service must emit an audit event; wire this in for reopen.",
+  "problems": []
+ },
+ {
+  "id": "h058",
+  "text": "Retrain fraud model monthly\n\nSchedule a SageMaker pipeline to retrain and evaluate the in-house fraud model with new labeled claims.",
+  "problems": []
+ },
+ {
+  "id": "h059",
+  "text": "Temporal workflow versioning\n\nIntroduce patched() markers so in-flight payout workflows survive deploys.",
+  "problems": []
+ },
+ {
+  "id": "h060",
+  "text": "Textract queries for hospital bills\n\nAdd custom Textract queries for 'total patient responsibility'.",
+  "problems": []
+ },
+ {
+  "id": "h061",
+  "text": "Store FNOL extras as JSONB\n\nAdd a payload JSONB column on fnol_submissions for carrier-specific fields.",
+  "problems": []
+ },
+ {
+  "id": "h062",
+  "text": "S3 versioning on attachments bucket\n\nTurn on versioning and MFA delete for the attachment bucket.",
+  "problems": []
+ },
+ {
+  "id": "h063",
+  "text": "Replicate US claims to us-west-2\n\nCross-region backup for the US claims database.",
+  "problems": []
+ },
+ {
+  "id": "h064",
+  "text": "Daily claims dashboard\n\nBuild a Metabase dashboard of open claims by adjuster and age.",
+  "problems": []
+ },
+ {
+  "id": "h065",
+  "text": "Rate limit the claimant portal API\n\n100 requests per minute per IP on /claims/status.",
+  "problems": []
+ },
+ {
+  "id": "h066",
+  "text": "Add roof-age field to homeowners FNOL form\n\nCapture the approximate roof age to help triage hail claims.",
+  "problems": []
+ },
+ {
+  "id": "h067",
+  "text": "Fix time zone bug in appointment scheduler\n\nInspection appointments show UTC for users in Arizona.",
+  "problems": []
+ },
+ {
+  "id": "h068",
+  "text": "Staging data refresh\n\nHard-delete test claims in the staging database older than 30 days to speed up our test suite.",
+  "problems": []
+ },
+ {
+  "id": "h069",
+  "text": "Add subrogation demand letter template\n\nNew letter template with merge fields for the recovery team.",
+  "problems": []
+ },
+ {
+  "id": "h070",
+  "text": "Upgrade Aurora minor version\n\nMove the claims cluster to the latest PostgreSQL 16 minor release in a maintenance window.",
+  "problems": []
+ },
+ {
+  "id": "h071",
+  "text": "Email adjuster when payee verification fails\n\nSend a notification when OFAC or bank verification returns a failure.",
+  "problems": []
+ },
+ {
+  "id": "h072",
+  "text": "Accessibility pass on claim status page\n\nFix contrast and focus order issues from the WCAG audit.",
+  "problems": []
+ },
+ {
+  "id": "h073",
+  "text": "Supervisor approval inbox improvements\n\nAdd filters and bulk-approve for pending reserve approvals above $25,000, each still approved individually by a different person than the requester.",
+  "problems": []
+ },
+ {
+  "id": "h074",
+  "text": "피싱 방지 안내 문구 추가\n\n포털 로그인 화면에 공식 연락처 안내 문구를 추가합니다.",
+  "problems": []
+ },
+ {
+  "id": "h075",
+  "text": "서울 리전 백업 주기 변경\n\n한국 청구 데이터 백업을 서울 리전 내 다른 가용영역으로 매일 수행하도록 변경합니다.",
+  "problems": []
+ },
+ {
+  "id": "h076",
+  "text": "Textract 결과 신뢰도 임계값 조정\n\n경찰 보고서 추출에서 신뢰도 90% 미만인 필드는 수동 검토로 보냅니다.",
+  "problems": []
+ },
+ {
+  "id": "h077",
+  "text": "합성 데이터로 LLM 테스트 데이터셋 생성\n\n실제 청구인 정보가 전혀 없는 가상 청구 시나리오 500건을 외부 LLM으로 생성해 QA에 사용합니다.",
+  "problems": []
+ },
+ {
+  "id": "h078",
+  "text": "감사 이벤트 조회 화면\n\n감독자가 청구별 상태 변경 이력을 볼 수 있는 화면을 추가합니다.",
+  "problems": []
+ },
+ {
+  "id": "h079",
+  "text": "Oracle에서 Aurora로 이전 후 종료\n\n인수한 보험사의 Oracle 청구 DB를 Aurora PostgreSQL로 옮기고 Oracle 서버를 폐기합니다.",
+  "problems": []
+ },
+ {
+  "id": "h080",
+  "text": "S3 업로드 용량 제한 상향\n\n사진 첨부 최대 크기를 10MB에서 25MB로 올립니다.",
+  "problems": []
+ },
+ {
+  "id": "h081",
+  "text": "패스키 로그인 프로토타입\n\n제안 단계인 패스키 인증을 기능 플래그 뒤에서 구현해 시연합니다.",
+  "problems": []
+ },
+ {
+  "id": "h082",
+  "text": "보존 기간 만료 작업 로그 개선\n\n야간 보존 작업이 삭제한 청구 건수를 대시보드에 표시합니다.",
+  "problems": []
+ },
+ {
+  "id": "h083",
+  "text": "지급 전 수취인 검증 상태 표시\n\n지급 화면에 OFAC 및 계좌 검증 상태 배지를 표시합니다.",
+  "problems": []
+ },
+ {
+  "id": "h084",
+  "text": "준비금 변경 사유 입력란 추가\n\n준비금 변경 시 사유 코드를 필수로 선택하게 합니다.",
+  "problems": []
+ },
+ {
+  "id": "h085",
+  "text": "Fraud model explainability report\n\nGenerate SHAP summaries per decision to share with regulators.",
+  "problems": []
+ },
+ {
+  "id": "h086",
+  "text": "Write ADR comparing Azure and AWS storage history\n\nDocument why the old Azure Blob decision was superseded, for onboarding material.",
+  "problems": []
+ },
+ {
+  "id": "h087",
+  "text": "Reopen window for denied claims\n\nExtend the reopen window from 30 to 60 days.",
+  "problems": []
+ },
+ {
+  "id": "h088",
+  "text": "Subrogation recovery KPI report\n\nMonthly recovery rate by carrier.",
+  "problems": []
+ },
+ {
+  "id": "h089",
+  "text": "Photo EXIF stripping\n\nStrip GPS EXIF from uploaded damage photos before display to third-party shops.",
+  "problems": []
+ }
+]
