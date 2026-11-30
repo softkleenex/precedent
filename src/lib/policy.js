@@ -230,7 +230,13 @@ function freezeWindow(source) {
   const days = [];
   for (let d = (idx(m[1]) + 1) % 7; d !== idx(m[2]); d = (d + 1) % 7) days.push(d);
   if (!days.length) return null;
-  return { text: (sentences(source).find((x) => x.includes(m[0])) || m[0]).replace(/[.\s]+$/, ''), kind: 'freeze', days, scope: [], required: [] };
+  // "between Friday 16:00 and Monday 09:00": the edge days are frozen too, from / until the stated hour.
+  const hourAt = (day) => {
+    const t = source.slice(m.index).match(new RegExp(`${day}\\s+(\\d{1,2}):(\\d{2})`, 'i'));
+    return t ? Number(t[1]) + Number(t[2]) / 60 : null;
+  };
+  const edges = { startDay: idx(m[1]), startHour: hourAt(m[1]), endDay: idx(m[2]), endHour: hourAt(m[2]) };
+  return { text: (sentences(source).find((x) => x.includes(m[0])) || m[0]).replace(/[.\s]+$/, ''), kind: 'freeze', days, ...edges, scope: [], required: [] };
 }
 
 function limits(source) {
@@ -496,7 +502,12 @@ export function policyViolation(workText, decision) {
         const mentions = DAYS.flatMap((re, d) => [...s.matchAll(new RegExp(re.source, 'gi'))].map((m) => ({ d, at: m.index })));
         if (!mentions.length) continue;
         const day = mentions.sort((a, b) => Math.abs(a.at - verb.index) - Math.abs(b.at - verb.index))[0].d;
-        if (c.days.includes(day)) return { s, clause: c, why: `The decision freezes changes in this window: "${c.text}".` };
+        // Hour written next to the day ("Friday 18:00"): inside the window on its first / last day.
+        const dayRe = DAYS[day];
+        const tm = s.match(new RegExp(`(?:${dayRe.source})[^.\\d]{0,12}(\\d{1,2}):(\\d{2})`, 'i'));
+        const hour = tm ? Number(tm[tm.length - 2]) + Number(tm[tm.length - 1]) / 60 : null; // day regex has its own group
+        const onEdge = hour !== null && ((day === c.startDay && c.startHour !== null && hour >= c.startHour) || (day === c.endDay && c.endHour !== null && hour < c.endHour));
+        if (c.days.includes(day) || onEdge) return { s, clause: c, why: `The decision freezes changes in this window: "${c.text}".` };
       }
       continue;
     }
