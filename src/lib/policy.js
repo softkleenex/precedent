@@ -14,7 +14,7 @@ import { techsIn } from './tech.js';
 
 // concept -> patterns. English patterns are word-bounded; Korean ones match as substrings.
 export const CONCEPTS = {
-  pii: ['pii', 'personal data', 'personally identifiable', 'personal information', 'full name', 'customer name', 'customer names', 'date of birth', 'dob', 'birthday', 'home address', 'postal address', 'passport', 'ssn', 'social security', 'national id', 'phone number', 'email address', 'phi', 'protected health information', 'health information', 'mrn', 'medical record number', 'insurance (?:id|number|member id)', 'icd-?10(?: code)?', 'patient (?:name|age|address|phone|dob)', 'patient data', 'medical record', 'health record', 'diagnos\\w*', "(?:customer|user|applicant|patient|member|client|player|account|buyer|student)(?:'s|s'|s)? (?:full )?(?:name|email|e-mail|phone|mobile|address|date of birth|ip)\\w*", 'kyc (?:payload|submission|data|documents?|details)', 'identif\\w+ (?:information|data)', 'personally identifying', '식별할 수 있는 정보', '개인 식별', '학번', 'student (?:number|id)', 'card (?:number|last ?4|fragments?)', 'billing (?:name|address)', 'ip address(?:es)?', 'gps', 'gps coordinates', 'coordinates', 'lat/lng', 'lat/lon', 'latitude', 'longitude', 'geolocation', 'precise location', 'device location', '위치 정보', '좌표', '집 주소', '자택 주소', 'email and phone', '개인정보', '실명', '성명', '생년월일', '여권', '주민등록', '전화번호', '휴대폰 번호', '계좌번호', '환자 정보', '진단', '(?:고객|회원|사용자|환자|신청자)\\s*(?:의\\s*)?(?:이름|주소|휴대폰|전화|이메일|계좌)'],
+  pii: ['pii', 'personal data', 'personally identifiable', 'personal information', 'full name', 'customer name', 'customer names', 'date of birth', 'dob', 'birthday', 'home address', 'postal address', 'passport', 'ssn', 'social security', 'national id', 'phone number', 'email address', 'phi', 'protected health information', 'health information', 'mrn', 'medical record number', 'insurance (?:id|number|member id)', 'icd-?10(?: code)?', 'patient (?:name|age|address|phone|dob)', 'patient data', 'medical record', 'health record', 'diagnos\\w*', "(?:customer|user|applicant|patient|member|client|player|account|buyer|student|claimant|policyholder|insured|payee|caller)(?:'s|s'|s)? (?:full )?(?:name|email|e-mail|phone|mobile|address|date of birth|ip)\\w*", 'kyc (?:payload|submission|data|documents?|details)', 'identif\\w+ (?:information|data)', 'personally identifying', '식별할 수 있는 정보', '개인 식별', '학번', 'student (?:number|id)', 'card (?:number|last ?4|fragments?)', 'billing (?:name|address)', 'ip address(?:es)?', 'gps', 'gps coordinates', 'coordinates', 'lat/lng', 'lat/lon', 'latitude', 'longitude', 'geolocation', 'precise location', 'device location', '위치 정보', '좌표', '집 주소', '자택 주소', 'email and phone', '개인정보', '실명', '성명', '생년월일', '여권', '주민등록', '전화번호', '휴대폰 번호', '계좌번호', '환자 정보', '진단', '(?:고객|회원|사용자|환자|신청자)\\s*(?:의\\s*)?(?:이름|주소|휴대폰|전화|이메일|계좌)'],
   secret: ['secret', 'secrets', 'api key', 'access tokens?', 'refresh tokens?', 'auth tokens?', 'bearer tokens?', 'api tokens?', 'jwts?', 'session tokens?', 'password', 'passwords', 'credential\\w*', '토큰', '비밀번호', '시크릿'],
   log: ['log', 'logs', 'logged', 'logging', 'logger', 'logs?', 'sentry', 'datadog', 'stdout', 'splunk', 'cloudwatch', 'log line', 'error tracker', 'crash report\\w*', 'crash dumps?', 'dumps?', '덤프', '로그', '로깅'],
   analytics: ['analytics', 'segment\\.(?:io|com)', 'segment track', 'mixpanel', 'amplitude', 'google analytics', 'tracking event', 'telemetry event', 'track call', 'segment identify', 'identify (?:call|traits)', 'event propert\\w*', 'third-party analytics', 'posthog', 'heap analytics', '이벤트 속성', '분석 이벤트', '애널리틱스'],
@@ -42,6 +42,7 @@ export const CONCEPTS = {
   hardcode: ['hard-?cod\\w*', 'hardcod\\w*', 'bake\\w* (?:it )?into', '#define', 'compile-time constant', '하드코딩'],
   feature_flag: ['feature flags?', 'flags?', 'toggles?', 'feature toggles?', 'kill switch', '플래그', '토글'],
   production: ['production', 'prod', 'prod-[\\w-]+', '운영', '프로덕션'],
+  genai: ['openai', 'chatgpt', 'gpt-?\\d?\\w*', 'llms?', 'hosted llm', 'large language models?', 'generative ai', 'gen ?ai', 'ai chatbot', 'chatbot', 'gemini', 'anthropic api', 'claude api', '생성형 ai', '외부 ai', '챗봇', '외부 llm'],
 };
 
 const COMPILED = Object.fromEntries(
@@ -161,7 +162,7 @@ function buildClauses(decision) {
         if (w) out.push(w);
         continue;
       }
-      const sinkM = part.match(/\b(?:not|never|no)\s+(?:in|on|to|into|via)\s+([^.;]+)/i) || part.match(/anywhere other than[^:]*:\s*not\s+(?:in|on)\s+([^.;]+)/i);
+      const sinkM = part.match(/\b(?:not|never|no)\s+(?:be\s+)?(?:(?:written|logged|sent|stored|put|included|recorded|copied|shown|pasted)\s+)?(?:in|on|to|into|via)\s+([^.;]+)/i) || part.match(/anywhere other than[^:]*:\s*not\s+(?:in|on)\s+([^.;]+)/i);
       const sinks = sinkM ? sinkM[1].split(/,\s*|\s+(?:or|and|nor)\s+/).map((x) => x.trim()).filter((x) => x.length >= 2 && x.length <= 30) : [];
       out.push({ text: part.trim().replace(/[.\s]+$/, ''), kind, scope, inherited, required, same: SAME.test(part), count: countOf(part), defs, list: /,|\bor\b/.test(part.slice(cut)), sinks });
       if (kind === 'require') {
@@ -184,12 +185,17 @@ function buildClauses(decision) {
     if (gateway && named.length) out.push({ text: via[0].trim(), kind: 'via', gateway, named, scope: [], required: [] });
   }
   for (const lim of limits(source)) out.push(lim);
+  for (const mn of minimums(source)) out.push(mn);
+  const un = untilRule(source);
+  if (un) out.push(un);
   const fw = freezeWindow(source);
   if (fw) out.push(fw);
-  const region = source.match(/\bonly in ([a-z]{2}-[a-z]+-\d)\b/i);
+  const region = source.match(/\bonly in ([a-z]{2}-[a-z]+-\d)\b/i) || source.match(/\bonly in (?:the )?[^.]{0,30}?\(([a-z]{2}-[a-z]+-\d)\)/i) || source.match(/\b([a-z]{2}-[a-z]+-\d)\)?\s*에만/i);
   if (region) {
-    const subject = (source.slice(0, region.index).match(/\b([A-Z]{2,})\b(?=[^.]*$)/) || [])[1] || null;
-    out.push({ text: (sentences(source).find((x) => x.includes(region[0])) || region[0]).replace(/[.\s]+$/, ''), kind: 'region', region: region[1].toLowerCase(), subject, scope: [], required: [] });
+    const before = source.slice(0, region.index);
+    const geo = GEO.find((g) => g.re.test(sentences(before).pop() || before));
+    const subject = geo ? null : (before.match(/\b([A-Z]{2,})\b(?=[^.]*$)/) || [])[1] || null;
+    out.push({ text: (sentences(source).find((x) => x.includes(region[0])) || region[0]).replace(/[.\s]+$/, ''), kind: 'region', region: region[1].toLowerCase(), subject, geo: geo ? geo.key : null, scope: [], required: [] });
   }
   if (SEPARATE_RELEASE.test(source)) {
     out.push({ text: (sentences(source).find((x) => SEPARATE_RELEASE.test(x)) || '').replace(/[.\s]+$/, ''), kind: 'separate', scope: [], required: [] });
@@ -198,22 +204,24 @@ function buildClauses(decision) {
 }
 
 const VIA = /\b(?:go(?:es)?|is sent|are sent|sent|routed|must go|flows?) through (?:the )?`?([a-z][\w-]*-(?:svc|service|gateway|api|proxy))`?|\bonly (?:via|through) (?:the )?([a-z][\w-]*-(?:svc|service|gateway|api|proxy))|\bother services call ([a-z][\w-]*-(?:svc|service|gateway|api|proxy))/i;
-const sinkCount = (part) => (part.match(/\b(?:not|never|no)\s+(?:in|on|to|into|via)\s+[^.;]+/i) ? 1 : 0);
+const sinkCount = (part) => (part.match(/\b(?:not|never|no)\s+(?:be\s+)?(?:(?:written|logged|sent|stored|put|included|recorded|copied|shown|pasted)\s+)?(?:in|on|to|into|via)\s+[^.;]+/i) ? 1 : 0);
 function sinkIn(sink, s) {
   const words = new Set(tokens(s).map(wstem));
   const sw = tokens(sink).filter((t) => !SKIP_WORDS.test(t)).map(wstem);
   // "error tables" also covers "the sync_failures table": the head noun is enough.
-  return sw.length > 0 && (sw.every((w) => words.has(w)) || words.has(sw[sw.length - 1]));
+  // A vague head noun ("metric names", "analytics events") needs the whole phrase.
+  const vague = /^(name|names|label|labels|field|fields|data|event|events|value|values|report|reports)$/i.test(tokens(sink).pop() || '');
+  return sw.length > 0 && (sw.every((w) => words.has(w)) || (!vague && words.has(sw[sw.length - 1])));
 }
 
 // "Interactive query timeouts cannot exceed 60 seconds", "No customer data may be kept longer than 30 days",
 // "채팅 원문은 최대 30일까지만 보관한다": a number with a unit and the words it applies to.
 const UNIT = { s: 1, sec: 1, secs: 1, second: 1, seconds: 1, 초: 1, m: 60, min: 60, mins: 60, minute: 60, minutes: 60, 분: 60, h: 3600, hr: 3600, hrs: 3600, hour: 3600, hours: 3600, 시간: 3600, d: 86400, day: 86400, days: 86400, 일: 86400, week: 604800, weeks: 604800, 주: 604800, month: 2592000, months: 2592000, 개월: 2592000, 달: 2592000, year: 31536000, years: 31536000, 년: 31536000 };
 const QTY = /(\d+(?:\.\d+)?)\s*(seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|months?|years?|초|분|시간|일|주|개월|달|년)(?![A-Za-z])/gi;
-const WORDNUM = { a: 1, one: 1, two: 2, three: 3, six: 6, twelve: 12 };
+const WORDNUM = { a: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, ten: 10, twelve: 12 };
 function quantities(text) {
   const out = [];
-  const t = text.replace(/\b(a|one|two|three|six|twelve)\s+(year|month|week|day)s?\b/gi, (m0, n, u) => `${WORDNUM[n.toLowerCase()]} ${u}s`);
+  const t = text.replace(/\b(a|one|two|three|four|five|six|seven|eight|ten|twelve)\s+(year|month|week|day)s?\b/gi, (m0, n, u) => `${WORDNUM[n.toLowerCase()]} ${u}s`);
   for (const m of t.matchAll(QTY)) out.push({ secs: parseFloat(m[1]) * UNIT[m[2].toLowerCase()], index: m.index });
   if (/indefinitely|forever|영구|무기한/i.test(t)) out.push({ secs: Infinity, index: t.search(/indefinitely|forever|영구|무기한/i) });
   return out;
@@ -255,9 +263,42 @@ function limits(source) {
   return out;
 }
 
+// Whose data a residency rule is about ("Korean customers' claim data stays in ap-northeast-2").
+const GEO = [
+  { key: 'kr', re: /\bkorea\w*|한국|국내|서울|\bseoul\b/i },
+  { key: 'eu', re: /\beu\b|\beurope\w*|\bgdpr\b|유럽/i },
+  { key: 'jp', re: /\bjapan\w*|일본/i },
+];
+// "Claim files are retained for a minimum of seven years after the claim closes": deleting sooner breaks it.
+const MIN_WORDS = /\b(?:retained|kept|stored|held|preserved)\s+(?:for\s+)?(?:a\s+)?(?:minimum of|at least|no less than|not less than)\b|최소\s*[^.]{0,10}?(?:보관|보존)|이상\s*(?:보관|보존)/i;
+const DELETE_VERB = /\b(delet\w*|purg\w*|expir\w*|eras\w*|destroy\w*|remov\w*|hard-delete\w*|lifecycle)\b|삭제|파기|만료|폐기/i;
+function minimums(source) {
+  const out = [];
+  for (const sent of sentences(source)) {
+    if (!MIN_WORDS.test(sent)) continue;
+    const q = quantities(sent)[0];
+    if (!q || !Number.isFinite(q.secs)) continue;
+    const body = sent.replace(MIN_WORDS, ' ').replace(QTY, ' ');
+    const groups = tokens(body)
+      .filter((t) => t.length >= 4 && !SKIP_WORDS.test(t) && !/^\d/.test(t) && !GENERIC.test(t) && !LIMIT_NOISE.test(t) && !/^(minimum|years?|after|closes?|closed)$/i.test(t))
+      .map((t) => [...new Set(gloss([t]).map(wstem))]);
+    if (groups.length) out.push({ text: sent.replace(/[.\s]+$/, ''), kind: 'minimum', min: q.secs, groups, scope: [], required: [] });
+  }
+  return out;
+}
+// "We do not release a payment to any payee until the payee has passed OFAC screening": doing it first breaks it.
+const UNTIL = /\b(?:do not|don't|never|must not|may not|cannot|will not|won't)\s+([a-z]+)\b([^.]*?)\buntil\b([^.]+)/i;
+function untilRule(source) {
+  const m = source.match(UNTIL);
+  if (!m) return null;
+  const action = [...new Set(gloss([m[1], ...tokens(m[2])]).filter((t) => t.length >= 4 && !SKIP_WORDS.test(t)).map(wstem))];
+  const cond = [...new Set(tokens(m[3]).filter((t) => t.length >= 4 && !SKIP_WORDS.test(t) && !GENERIC.test(t) && !/^(has|have|passed|been|completed?)$/i.test(t)).map(wstem))];
+  if (!action.length || cond.length < 1) return null;
+  return { text: (sentences(source).find((x) => x.includes(m[0].slice(0, 30))) || m[0]).replace(/[.\s]+$/, ''), kind: 'until', action, cond, scope: [], required: [] };
+}
 const DEFERRED = /\b(later|next (?:week|sprint|patch|release)|after(?:wards)?|follow-up|will post|tomorrow)\b|다음 주|다음 패치|나중에|이후|정기 패치노트/i;
 const UMBRELLA = /^(?:aws|amazon|google|microsoft|azure|apache|cloud|api|sdk|the|our)$/i;
-const STRICT_OMIT = /\b(without|skip\w*|omit\w*|bypass\w*|no need for|no need to|not needed|no [\w-]+(?: [\w-]+)? (?:needed|required)|leave out|not required|optional|can follow|follow later|later|next sprint|after (?:launch|ga|release)|not yet|no [\w-]+(?: [\w-]+)? (?:yet|planned)|asynchronously|afterwards|in the background|after the fact|retroactiv\w*|unthrottled|no throttling|not configured|unset|for (?:the )?mvp|for now)\b|생략|배치로 몰아서|나중에 일괄|미설정|미적용|없이|없이|건너뛰|빼고|이후|나중에|다음 스프린트/i;
+const STRICT_OMIT = /\bno (?:[\w-]+ )?(?:sign-?offs?|approvals?|screening|verification|review)\b|\b(without|skip\w*|omit\w*|bypass\w*|no need for|no need to|not needed|no [\w-]+(?: [\w-]+)? (?:needed|required)|leave out|not required|optional|can follow|follow later|later|next sprint|after (?:launch|ga|release)|not yet|no [\w-]+(?: [\w-]+)? (?:yet|planned)|asynchronously|afterwards|in the background|after the fact|retroactiv\w*|unthrottled|no throttling|not configured|unset|for (?:the )?mvp|for now)\b|생략|배치로 몰아서|나중에 일괄|미설정|미적용|없이|없이|건너뛰|빼고|이후|나중에|다음 스프린트/i;
 const SEPARATE_RELEASE = /\b(?:later|separate|subsequent|next|following) (?:release|deploy|deployment|migration)\b|별도 (?:배포|릴리스)|다음 배포/i;
 const SAME_RELEASE = /\b(?:(?:in )?the same (?:release|deploy|deployment|pr|migration|change)|in one (?:go|migration|deploy|release|pr)|at the same time|together with|alongside)\b|한 번에|함께 배포|같이 배포|동시에/i;
 
@@ -376,7 +417,7 @@ function wordClause(rawPart, modal, title = '') {
   return { text: rawPart.trim().replace(/[.\s]+$/, ''), kind: 'forbid-words', actors, objects, verbs, scope: [], required: [], condition, koObject, koObjectEn, nounRule, head };
 }
 
-const SYN = { predi: ['filte', 'condi', 'where', 'scope', 'scopi'], filte: ['predi', 'condi'], valid: ['verif', 'check'], rate: ['throt'], limit: ['throt'], featu: ['flag', 'toggl'], flag: ['toggl', 'featu'] };
+const SYN = { appro: ['sign'], sign: ['appro'], predi: ['filte', 'condi', 'where', 'scope', 'scopi'], filte: ['predi', 'condi'], valid: ['verif', 'check'], rate: ['throt'], limit: ['throt'], featu: ['flag', 'toggl'], flag: ['toggl', 'featu'] };
 const withSyn = (stems) => [...new Set(stems.flatMap((w) => [w, ...(SYN[w] || [])]))];
 
 function requireWords(part, modal, title = '') {
@@ -403,7 +444,7 @@ const GENERIC = /^(after|before|first|then|each|every|other|some|time|times|way|
 // Small Korean -> English engineering glossary, so a Korean ticket can match an English rule and back.
 const KO_EN = {
   토큰: 'token', 저장: 'store', 로그: 'log', 이메일: 'email', 판매자: 'seller', 구매자: 'buyer', 리뷰: 'review', 수정: 'edit',
-  가격: 'price', 정산: 'payout', 지급: 'pay', 배송: 'shipment', 주소: 'address', 전화번호: 'phone', 이름: 'name', 사용자: 'user',
+  가격: 'price', 정산: 'payout', 배송: 'shipment', 주소: 'address', 전화번호: 'phone', 이름: 'name', 사용자: 'user',
   고객: 'customer', 운영자: 'ops', 관리자: 'admin', 배포: 'deploy', 승인: 'approval', 검토: 'review', 삭제: 'delete', 숨김: 'hide',
   공유: 'share', 노출: 'show', 포함: 'include', 비밀번호: 'password', 인증서: 'certificate', 결제: 'payment', 환불: 'refund',
   주문: 'order', 상품: 'product', 재고: 'inventory', 이벤트: 'event', 알림: 'notification', 메일: 'email', 문자: 'sms', 테스트: 'test',
@@ -412,7 +453,7 @@ const KO_EN = {
   학생: 'student', 출석: 'attendance', 학번: 'student number',   대시보드: 'dashboard', 인터랙티브: 'interactive', 쿼리: 'query', 타임아웃: 'timeout', 데이터: 'data', 해지: 'cancellation', 보관: 'retention',
   접속: 'access', 조건: 'predicate', 스냅샷: 'snapshot', 백업: 'backup', 커넥터: 'connector', 테넌트: 'tenant', 부하: 'load', 보안: 'security',
   플레이어: 'player', 메시지: 'message', 원문: 'raw', 섀도: 'shadow', 모드: 'mode', 레이트: 'rate', 리밋: 'limit', 확률: 'rate',
-  영수증: 'receipt', 검증: 'validation', 크래시: 'crash', 덤프: 'dump', 실명: 'name', 공지: 'notice', 엔드포인트: 'endpoint', 매치: 'match', 랭킹: 'leaderboard', 채팅: 'chat', 아이템: 'item', 치트: 'cheat', 성적: 'grade',
+  영수증: 'receipt', 준비금: 'reserve', 감독자: 'supervisor', 청구: 'claim', 수취인: 'payee', 계좌: 'account', 확인: 'verification', 지급: 'payment', 검증: 'validation', 크래시: 'crash', 덤프: 'dump', 실명: 'name', 공지: 'notice', 엔드포인트: 'endpoint', 매치: 'match', 랭킹: 'leaderboard', 채팅: 'chat', 아이템: 'item', 치트: 'cheat', 성적: 'grade',
 };
 function gloss(words) {
   const out = [];
@@ -521,10 +562,33 @@ export function policyViolation(workText, decision) {
       }
       continue;
     }
+    if (c.kind === 'minimum') {
+      const ws = new Set(gloss(tokens(workText)).map(wstem));
+      const hits = c.groups.filter((g) => g.some((w) => ws.has(w))).length;
+      if (hits < Math.min(2, c.groups.length)) continue;
+      for (const s of work) {
+        if (!DELETE_VERB.test(s) || NEGATED.test(s.slice(0, DELETE_VERB.exec(s).index))) continue;
+        if (/\b(staging|test|synthetic|fake|dummy|sandbox|demo)\b|테스트|스테이징|합성/i.test(s)) continue;
+        const q = quantities(s).find((x) => x.secs < c.min);
+        const now = /\b(immediately|permanently|right away|on request)\b|즉시|영구/i.test(s);
+        if (q || now) return { s, clause: c, why: `The decision sets a minimum retention: "${c.text}".` };
+      }
+      continue;
+    }
+    if (c.kind === 'until') {
+      for (const s of work) {
+        const ws = new Set(gloss(tokens(s)).map(wstem));
+        if (!c.action.some((w) => ws.has(w)) || !c.cond.some((w) => ws.has(w))) continue;
+        // The condition is pushed after the action, skipped, or explicitly not awaited.
+        const late = /\b(afterwards|after the fact|later|in the background|asynchronously|before (?:any |the )?[\w-]+ (?:verification|screening|check|review)s?|without waiting|regardless of)\b|전에도|전에 먼저|나중에|이후에|없이/i.test(s);
+        if (late && !NEGATED.test(s.split(/,|;/)[0].slice(0, 12))) return { s, clause: c, why: `The decision requires this first: "${c.text}".` };
+      }
+      continue;
+    }
     if (c.kind === 'region') {
       for (const s of work) {
         const other = (s.match(/\b[a-z]{2}-[a-z]+-\d\b/gi) || []).some((r) => r.toLowerCase() !== c.region);
-        const subj = !c.subject || new RegExp(`\\b${c.subject}\\b`).test(workText);
+        const subj = (!c.subject || new RegExp(`\\b${c.subject}\\b`).test(workText)) && (!c.geo || GEO.find((g) => g.key === c.geo).re.test(workText));
         if (other && subj && !NEGATED.test(s) && !/\b(aggregat\w*|anonymi[sz]\w*|counts only|counters only)\b|집계/i.test(workText)) return { s, clause: c, why: `The decision keeps this in ${c.region}: "${c.text}".` };
       }
       continue;

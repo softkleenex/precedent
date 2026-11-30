@@ -30,7 +30,7 @@ Built entirely on Forge — UI Kit, KVS, product events, `rovo:agent`, `rovo:ski
 
 ## Measured
 
-`eval/` holds **frozen held-out sets** written by an agent that never saw the rule code (a new company and domain each time), scored once: on the latest (property & casualty insurance claims, 89 tickets) v2.6 reaches **precision 0.91, recall 0.23**: when it flags a conflict it is right 9 times in 10, and conflicts it cannot judge come back as related decisions — `node eval/run_heldout.mjs eval/heldout4`. The previous held-out set (travel booking) went from P 0.72 / R 0.39 to P 1.00 / R 0.44 after it became development data. On 741 development tickets across nine domains it holds precision 1.000 on eight. Conflicts the rules can't judge come back as *related decisions* for the calling agent. Details in [`eval/RESULTS.md`](eval/RESULTS.md).
+`eval/` holds **frozen held-out sets** written by an agent that never saw the rule code (a new company and domain each time), scored once: on the latest (hospital pharmacy software, 93 tickets) v2.7 reaches **precision 0.79, recall 0.54** (v2.6 on the same set: 0.79 / 0.51) — `node eval/run_heldout.mjs eval/heldout5`. Earlier sets: insurance claims 0.91 / 0.23 (v2.6), travel booking 0.72 / 0.39 (v2.5). On 741 development tickets across nine domains it holds precision 1.000. Conflicts the rules can't judge come back as *related decisions* for the calling agent. Details in [`eval/RESULTS.md`](eval/RESULTS.md).
 
 ## Architecture
 

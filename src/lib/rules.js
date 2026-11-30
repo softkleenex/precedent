@@ -113,7 +113,7 @@ function phraseHit(rawPhrase, rawSentence) {
   // "Bugsnag SDKs to the apps" rejects Bugsnag itself: drop the generic tail so "the Bugsnag Android SDK" matches.
   rawPhrase = rawPhrase.replace(/^([A-Z][A-Za-z0-9.]+)\s+(?:SDKs?|libraries|library|clients?|agents?|plugins?|integrations?|tools?|platform)\b.*$/, '$1');
   // "Apache Druid" is Druid: umbrella vendor words don't distinguish options.
-  const phrase = glossed(rawPhrase).replace(/\b(?:Apache|Amazon|AWS|Google Cloud|Microsoft|Azure)\s+(?=[A-Z])/g, '');
+  const phrase = glossed(rawPhrase).replace(/\b(?:Apache|Amazon|AWS|Google Cloud|Microsoft|Azure)\s+(?=[A-Z])/g, '').replace(/\bGoogle\s+(?=[A-Z]\w*\s+[A-Z])/g, '');
   const sentence = glossed(rawSentence);
   // "PostgreSQL full-text search" is about a use of PostgreSQL: its product name alone is not enough.
   for (const p of mentionedTechs(phrase).length ? [] : productTokens(phrase)) {
@@ -207,7 +207,7 @@ function aboutRemoving(summary, best, chosen) {
 }
 
 // Bump when rule behaviour changes so cached issue checks are recomputed.
-export const RULES_VERSION = 6;
+export const RULES_VERSION = 7;
 
 // What part of the system a decision or a piece of work is about. A firmware language rule says nothing
 // about backend services, and a backend rule says nothing about the docs site.
