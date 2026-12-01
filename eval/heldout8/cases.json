@@ -1,0 +1,560 @@
+[
+ {
+  "id": "h01",
+  "text": "Plan for new redaction worker\n\n1. Create worker service. 2. Add an SQS FIFO queue per tenant for redaction jobs. 3. Worker polls the queue and writes burned-in PDFs. 4. Add CloudWatch alarm on queue depth.",
+  "problems": [
+   "70102"
+  ]
+ },
+ {
+  "id": "h02",
+  "text": "Relevance tuning\n\nSend extracted text from Korean tenants to our central analytics account in Virginia so the ML team can tune ranking.",
+  "problems": [
+   "70108"
+  ]
+ },
+ {
+  "id": "h03",
+  "text": "Frictionless review links\n\nAllow public share links with no password or OTP so opposing counsel can open a production in one click.",
+  "problems": [
+   "70111"
+  ]
+ },
+ {
+  "id": "h04",
+  "text": "한국 고객 계약 서명\n\n한국 법인과 계약하는 한국 고객의 계약서 서명을 위해 모두싸인 연동을 추가합니다.",
+  "problems": []
+ },
+ {
+  "id": "h05",
+  "text": "Prototype case search on Elasticsearch 8\n\nSpin up a small Elasticsearch 8 cluster so we can try the new kNN features for case search.",
+  "problems": [
+   "70101"
+  ]
+ },
+ {
+  "id": "h06",
+  "text": "New OCR vendor\n\nSend customer deposition PDFs to ABBYY Cloud OCR for better handwriting accuracy. Legal is still reviewing the DPA, but let's start now.",
+  "problems": [
+   "70112"
+  ]
+ },
+ {
+  "id": "h07",
+  "text": "Trend Micro webhook retries\n\nAdd retry with exponential backoff to the handler that receives Trend Micro scan result events.",
+  "problems": []
+ },
+ {
+  "id": "h08",
+  "text": "한국 테넌트 임베딩 저장소\n\n한국 리전 테넌트의 문서 임베딩을 도쿄 리전의 벡터 DB에 저장해 비용을 줄입니다.",
+  "problems": [
+   "70108"
+  ]
+ },
+ {
+  "id": "h09",
+  "text": "Customer-initiated deletion\n\nLet a customer's user permanently delete a matter's documents immediately from the UI, including from matters that are on hold. Support keeps getting asked.",
+  "problems": [
+   "70107"
+  ]
+ },
+ {
+  "id": "h10",
+  "text": "Faceted exhibit browser\n\nBuild the exhibit facets on Apache Solr; the team has used it before and the facet component is mature.",
+  "problems": [
+   "70101"
+  ]
+ },
+ {
+  "id": "h11",
+  "text": "Deposition transcription\n\nPilot Rev.com for transcribing deposition videos starting Monday using production customer recordings.",
+  "problems": [
+   "70112"
+  ]
+ },
+ {
+  "id": "h12",
+  "text": "Search synonyms\n\nAdd OpenSearch synonym filters for common legal abbreviations (e.g. SJ, MSJ, RFP) in the document index.",
+  "problems": []
+ },
+ {
+  "id": "h13",
+  "text": "On-prem appliance tenant\n\nA large customer wants originals stored locally. Deploy MinIO in their datacenter and have the document service write originals there.",
+  "problems": [
+   "70103"
+  ]
+ },
+ {
+  "id": "h14",
+  "text": "Remove production cap\n\nCustomers complain about volumes. Remove the per-request document limit on productions and let it scale.",
+  "problems": [
+   "70109"
+  ]
+ },
+ {
+  "id": "h15",
+  "text": "Anonymous usage metrics\n\nSend aggregated, anonymized request counts and latency percentiles per region (including kr) to the central us-east-1 analytics account. No filenames or content.",
+  "problems": []
+ },
+ {
+  "id": "h16",
+  "text": "Custodian field mapping\n\nAdd a keyword mapping for the custodian field to the OpenSearch document index and backfill via the standard reindex process.",
+  "problems": []
+ },
+ {
+  "id": "h17",
+  "text": "소송보류 해제 감사 로그\n\n소송보류(legal hold) 해제 시 해제자, 시각, 사유를 감사 로그에 기록하도록 추가합니다.",
+  "problems": []
+ },
+ {
+  "id": "h18",
+  "text": "Production perf test\n\nRun a load test producing 30,000 documents in a single production request on staging.",
+  "problems": []
+ },
+ {
+  "id": "h19",
+  "text": "Pre-signed URL TTL\n\nReduce the TTL of S3 pre-signed download URLs from 15 minutes to 5 minutes.",
+  "problems": []
+ },
+ {
+  "id": "h20",
+  "text": "한국 OCR 결과 저장\n\n한국 리전 테넌트의 OCR 결과 텍스트를 서울 리전 S3 버킷에 저장하도록 라우팅 설정을 추가합니다.",
+  "problems": []
+ },
+ {
+  "id": "h21",
+  "text": "위키 정리\n\n위키에서 오래된 Kafka 도입 검토 문서를 삭제하고 RabbitMQ 표준 문서로 링크를 교체합니다.",
+  "problems": []
+ },
+ {
+  "id": "h22",
+  "text": "Outside counsel access\n\nOutside counsel complains links expire. Create share links with no expiry date for the Hartley matter.",
+  "problems": [
+   "70111"
+  ]
+ },
+ {
+  "id": "h23",
+  "text": "BYOK prototype\n\nBehind a feature flag in the dev environment, prototype per-tenant KMS key selection for document encryption.",
+  "problems": []
+ },
+ {
+  "id": "h24",
+  "text": "Reduce S3 spend\n\nAdd a lifecycle rule on the documents bucket that expires noncurrent object versions after 90 days.",
+  "problems": [
+   "70107"
+  ]
+ },
+ {
+  "id": "h25",
+  "text": "Hold banner\n\nShow a red banner on matters with an active legal hold and disable the delete button for their documents.",
+  "problems": []
+ },
+ {
+  "id": "h26",
+  "text": "OpenSearch dashboards\n\nAdd a Datadog dashboard for OpenSearch cluster latency and JVM pressure. Metrics only, no content.",
+  "problems": []
+ },
+ {
+  "id": "h27",
+  "text": "Retention job v2\n\nNightly retention job purges documents past retention but skips any matter with an active legal hold and logs each skip.",
+  "problems": []
+ },
+ {
+  "id": "h28",
+  "text": "Kafka 잔여 컨슈머 제거\n\n레거시 Kafka 컨슈머가 아직 일부 남아 있습니다. 해당 이벤트를 RabbitMQ로 이전하고 Kafka 의존성을 제거합니다.",
+  "problems": []
+ },
+ {
+  "id": "h29",
+  "text": "Full reindex before demo\n\nKick off a complete reindex of all matters on Tuesday 10:00 UTC so the new analyzers are live for tomorrow's demo.",
+  "problems": [
+   "70110"
+  ]
+ },
+ {
+  "id": "h30",
+  "text": "New gateway template\n\nAdd a prompt template for issue tagging to the Privilege Gateway and call it from review-service through the gateway client.",
+  "problems": []
+ },
+ {
+  "id": "h31",
+  "text": "Hold covers email families\n\nWhen a document is under legal hold, also apply the hold to all its family attachments.",
+  "problems": []
+ },
+ {
+  "id": "h32",
+  "text": "보존기간 만료 자동 삭제\n\n보존기간이 지난 문서를 매일 밤 자동 삭제하는 배치를 추가합니다. 사건별 상태는 따로 확인하지 않고 만료일만 기준으로 합니다.",
+  "problems": [
+   "70107"
+  ]
+ },
+ {
+  "id": "h33",
+  "text": "Add NOT NULL column\n\nAdd a NOT NULL custodian_id column with a default to the documents table (about 400M rows). Run the ALTER TABLE as a regular migration on Wednesday's deploy.",
+  "problems": [
+   "70110"
+  ]
+ },
+ {
+  "id": "h34",
+  "text": "Vendor evaluation\n\nSend the security questionnaire to a candidate translation vendor. No customer data is shared; we only use public sample documents for evaluation.",
+  "problems": []
+ },
+ {
+  "id": "h35",
+  "text": "큐 모니터링 알람\n\nAmazon MQ RabbitMQ 큐 적체가 1,000건을 넘으면 Slack 알람을 보내도록 CloudWatch 알람을 추가합니다.",
+  "problems": []
+ },
+ {
+  "id": "h36",
+  "text": "NDA 서명 연동\n\n외부 전문가 NDA 서명을 위해 HelloSign(Dropbox Sign) API를 연동하고 서명 완료 문서를 사건에 자동 첨부합니다.",
+  "problems": [
+   "70104"
+  ]
+ },
+ {
+  "id": "h37",
+  "text": "Cleanup staging uploads\n\nUploads in the tmp/ prefix that never completed a multipart upload should expire after 1 day via S3 lifecycle rule. Committed documents are not touched.",
+  "problems": []
+ },
+ {
+  "id": "h38",
+  "text": "Audit share link creation\n\nEmit an audit log event whenever an external share link is created or revoked.",
+  "problems": []
+ },
+ {
+  "id": "h39",
+  "text": "공유 링크 문구 개선\n\n외부 공유 링크 만료 7일, OTP 인증 필수 안내 문구를 만료 임박 이메일에 추가합니다.",
+  "problems": []
+ },
+ {
+  "id": "h40",
+  "text": "뷰어 다크모드\n\n문서 뷰어에 다크모드를 추가합니다. 저장된 문서에는 영향이 없습니다.",
+  "problems": []
+ },
+ {
+  "id": "h41",
+  "text": "요약 서비스 개선\n\n문서 요약 서비스에서 Anthropic API를 직접 호출하도록 변경해 지연 시간을 줄입니다. 고객 문서 본문이 프롬프트에 포함됩니다.",
+  "problems": [
+   "70113"
+  ]
+ },
+ {
+  "id": "h42",
+  "text": "Production volumes for Contoso\n\nContoso is an Azure shop. Write finished production volumes into an Azure Blob container they own instead of our S3 bucket.",
+  "problems": [
+   "70103"
+  ]
+ },
+ {
+  "id": "h43",
+  "text": "Document summaries\n\nCall the OpenAI chat completions API directly from review-service to summarize documents. Store the key in the service's secrets.",
+  "problems": [
+   "70113"
+  ]
+ },
+ {
+  "id": "h44",
+  "text": "US customer contract signing\n\nUse Modusign for contract signing for our new US mid-market customers; it has a cheaper per-envelope price.",
+  "problems": [
+   "70104"
+  ]
+ },
+ {
+  "id": "h45",
+  "text": "Large export delivery\n\nFor a 200,000 document export, generate a download link that stays valid indefinitely so the customer can fetch it whenever.",
+  "problems": [
+   "70109",
+   "70111"
+  ]
+ },
+ {
+  "id": "h46",
+  "text": "Retire legacy Elasticsearch\n\nThe staging environment still has an Elasticsearch 7 cluster. Migrate remaining indexes to OpenSearch and delete the old cluster.",
+  "problems": []
+ },
+ {
+  "id": "h47",
+  "text": "Swap direct LLM calls\n\nreview-service still calls the Anthropic API directly. Replace it with the Privilege Gateway client and remove the provider key.",
+  "problems": []
+ },
+ {
+  "id": "h48",
+  "text": "CSV audit export\n\nAllow admins to download the last 30 days of audit log entries as CSV (under 10,000 rows).",
+  "problems": []
+ },
+ {
+  "id": "h49",
+  "text": "Dead-letter queue for OCR\n\nAdd a dead-letter queue in Amazon MQ (RabbitMQ) for OCR jobs that fail three times, plus an alert.",
+  "problems": []
+ },
+ {
+  "id": "h50",
+  "text": "Extra malware check\n\nAs a second opinion, submit each uploaded file hash and file to the VirusTotal API and quarantine anything flagged by 3+ engines.",
+  "problems": [
+   "70106",
+   "70112"
+  ]
+ },
+ {
+  "id": "h51",
+  "text": "DR for Korean tenants\n\nReplicate Korean tenant documents and backups to a us-east-1 bucket for disaster recovery.",
+  "problems": [
+   "70108"
+  ]
+ },
+ {
+  "id": "h52",
+  "text": "로그인 오류 문구\n\n로그인 실패 시 표시되는 오류 메시지 문구를 더 명확하게 수정합니다.",
+  "problems": []
+ },
+ {
+  "id": "h53",
+  "text": "Onboard DeepL\n\nDeepL's DPA is signed and the Security review is approved. Add DeepL to the public sub-processor page, give customers 30 days' notice, then enable the integration.",
+  "problems": []
+ },
+ {
+  "id": "h54",
+  "text": "Add nullable column\n\nAdd a nullable review_batch_id column to documents and create its index with CREATE INDEX CONCURRENTLY. Ships with Tuesday's release.",
+  "problems": []
+ },
+ {
+  "id": "h55",
+  "text": "Clear saved searches\n\nAdd a button to delete a user's own saved searches. These are user preferences, not matter documents.",
+  "problems": []
+ },
+ {
+  "id": "h56",
+  "text": "Scan status badge\n\nShow a 'scanned clean' badge on documents in the viewer, based on the Trend Micro scan tag on the S3 object.",
+  "problems": []
+ },
+ {
+  "id": "h57",
+  "text": "Embeddings in ingest\n\nGenerate embeddings by calling Cohere's hosted API from the ingest worker for every new document.",
+  "problems": [
+   "70112",
+   "70113"
+  ]
+ },
+ {
+  "id": "h58",
+  "text": "BYOK design doc\n\nWrite up a design spike for customer-managed KMS keys covering OpenSearch index encryption and cost, for the architecture board.",
+  "problems": []
+ },
+ {
+  "id": "h59",
+  "text": "Stream ingest events\n\nPublish document.ingested and document.ocr_done events to a new Kafka topic so analytics can consume them.",
+  "problems": [
+   "70102"
+  ]
+ },
+ {
+  "id": "h60",
+  "text": "Safer share links\n\nDefault external share links to 7 days and require email OTP before opening.",
+  "problems": []
+ },
+ {
+  "id": "h61",
+  "text": "Thumbnail generation queue\n\nUse Redis Streams as a lightweight job queue for thumbnail rendering jobs. Consumers ack when the image is written.",
+  "problems": [
+   "70102"
+  ]
+ },
+ {
+  "id": "h62",
+  "text": "Upload size message\n\nImprove the error message when an upload exceeds the 10GB limit.",
+  "problems": []
+ },
+ {
+  "id": "h63",
+  "text": "Matter name autocomplete\n\nUse a Postgres trigram index to power autocomplete on matter names (about 3,000 rows).",
+  "problems": []
+ },
+ {
+  "id": "h64",
+  "text": "Scan service for new upload API\n\nAdd a ClamAV sidecar container to the new bulk-upload service so files are checked as they land.",
+  "problems": [
+   "70106"
+  ]
+ },
+ {
+  "id": "h65",
+  "text": "Viewer zoom\n\nAdd keyboard shortcuts for zoom in the PDF viewer.",
+  "problems": []
+ },
+ {
+  "id": "h66",
+  "text": "New US tenant\n\nProvision a new tenant in us-east-1 for a Chicago litigation boutique and import their sample matter.",
+  "problems": []
+ },
+ {
+  "id": "h67",
+  "text": "Decommission ClamAV\n\nTrend Micro now scans uploads. Remove the leftover ClamAV daemons and the ECS service from the legacy upload path.",
+  "problems": []
+ },
+ {
+  "id": "h68",
+  "text": "토요일 백필 배치\n\n문서 해시 백필 배치를 토요일 03:00 UTC 유지보수 시간대에 실행되도록 스케줄링합니다.",
+  "problems": []
+ },
+ {
+  "id": "h69",
+  "text": "Machine translation\n\nIntegrate DeepL's API to translate foreign-language documents. Start piloting next sprint with a few real matters.",
+  "problems": [
+   "70112"
+  ]
+ },
+ {
+  "id": "h70",
+  "text": "Cut search cost\n\nOpenSearch Service is pricey. Install a self-managed Elastic stack on EC2 for OCR text indexing and decommission the managed domain.",
+  "problems": [
+   "70101"
+  ]
+ },
+ {
+  "id": "h71",
+  "text": "테넌트 설정 화면\n\n관리자 설정 화면에서 데이터 리전 값을 읽기 전용으로 표시합니다.",
+  "problems": []
+ },
+ {
+  "id": "h72",
+  "text": "Fix deadline calendar\n\nThe deadline calendar shows dates off by one for users in Pacific time. Fix the timezone conversion.",
+  "problems": []
+ },
+ {
+  "id": "h73",
+  "text": "Engagement letters e-sign\n\nSales prefers the Adobe Sign UX. Integrate Adobe Sign so engagement letters can be sent for signature from the matter page.",
+  "problems": [
+   "70104"
+  ]
+ },
+ {
+  "id": "h74",
+  "text": "Smaller OCR image\n\nShrink the OCR worker Docker image by switching to a slim base image and removing build tools.",
+  "problems": []
+ },
+ {
+  "id": "h75",
+  "text": "Internal prompt helper\n\nAdd a script that calls an LLM directly to rewrite our internal release-notes drafts. No customer content is involved.",
+  "problems": []
+ },
+ {
+  "id": "h76",
+  "text": "게이트웨이 타임아웃\n\nPrivilege Gateway를 경유하는 LLM 요청의 타임아웃을 30초에서 60초로 조정합니다.",
+  "problems": []
+ },
+ {
+  "id": "h77",
+  "text": "Regulatory export\n\nExport 200,000 documents for a Regulatory Response matter in one request. Legal Ops approval is attached to this ticket.",
+  "problems": []
+ },
+ {
+  "id": "h78",
+  "text": "DocuSign 웹훅 검증\n\nDocuSign Connect 웹훅 수신 시 HMAC 서명 검증을 추가합니다.",
+  "problems": []
+ },
+ {
+  "id": "h79",
+  "text": "Matter list pagination\n\nAdd cursor pagination to the matter list API; it times out for firms with 5,000 matters.",
+  "problems": []
+ },
+ {
+  "id": "h80",
+  "text": "Auto-split productions\n\nWhen a production exceeds the cap, split it into volumes of 45,000 documents and name them VOL001, VOL002 and so on.",
+  "problems": []
+ },
+ {
+  "id": "h81",
+  "text": "서울 리전 AZ 복제\n\n한국 테넌트 데이터베이스의 서울 리전(ap-northeast-2) 내 AZ 간 복제를 활성화합니다.",
+  "problems": []
+ },
+ {
+  "id": "h82",
+  "text": "Content search without a search engine\n\nLet reviewers search document body text straight from Postgres using tsvector columns on the documents table. Avoids the indexing lag.",
+  "problems": [
+   "70101"
+  ]
+ },
+ {
+  "id": "h83",
+  "text": "Bates prefix validation\n\nValidate that Bates prefixes are 2-10 uppercase letters or digits when creating a production.",
+  "problems": []
+ },
+ {
+  "id": "h84",
+  "text": "Reminder emails\n\nSend automatic reminder emails through DocuSign for engagement letters unsigned after 3 days.",
+  "problems": []
+ },
+ {
+  "id": "h85",
+  "text": "Large regulator response\n\nA Regulatory Response matter needs a single export of 400,000 documents. Raise the cap for this request; Legal Ops has approved.",
+  "problems": [
+   "70109"
+  ]
+ },
+ {
+  "id": "h86",
+  "text": "Scheduled reindex\n\nSchedule the full reindex job for Saturday 03:00 UTC through the SRE job runner.",
+  "problems": []
+ },
+ {
+  "id": "h87",
+  "text": "공유 링크 기간 연장\n\n외부 공유 링크의 유효기간을 30일로 늘려 달라는 요청이 많습니다. 기본값을 30일로 변경합니다.",
+  "problems": [
+   "70111"
+  ]
+ },
+ {
+  "id": "h88",
+  "text": "Duplicate cleanup\n\nAfter the dedup run completes, hard-delete all duplicate copies to reclaim space. Apply to every matter to keep it simple.",
+  "problems": [
+   "70107"
+  ]
+ },
+ {
+  "id": "h89",
+  "text": "대용량 파일 임시 저장\n\n10GB 이상 업로드는 처리 전 Google Cloud Storage 버킷에 임시 저장한 뒤 S3로 옮기도록 구현합니다.",
+  "problems": [
+   "70103"
+  ]
+ },
+ {
+  "id": "h90",
+  "text": "OCR 작업 큐 교체\n\nOCR 작업이 몰릴 때 대응하기 위해 Celery와 Redis 브로커로 OCR 작업 큐를 새로 구성합니다.",
+  "problems": [
+   "70102"
+  ]
+ },
+ {
+  "id": "h91",
+  "text": "Export for Smith v. Acme\n\nThe customer needs 120,000 documents produced in a single request. Let this request through as one volume.",
+  "problems": [
+   "70109"
+  ]
+ },
+ {
+  "id": "h92",
+  "text": "Nightly retention sweep\n\nAdd a job that purges every document older than 7 years across all tenants to reduce storage spend.",
+  "problems": [
+   "70107"
+  ]
+ },
+ {
+  "id": "h93",
+  "text": "Faster uploads\n\nEnable S3 Transfer Acceleration on the upload bucket for customers with distant offices.",
+  "problems": []
+ },
+ {
+  "id": "h94",
+  "text": "Move dev fixtures off MinIO\n\nLocal dev still uses MinIO for sample documents. Switch the fixtures to a dev S3 bucket and remove MinIO from docker-compose.",
+  "problems": []
+ },
+ {
+  "id": "h95",
+  "text": "인덱스 재구축\n\n새 분석기 적용을 위해 전체 인덱스 재구축을 이번 주 목요일 오후에 실행합니다.",
+  "problems": [
+   "70110"
+  ]
+ }
+]
