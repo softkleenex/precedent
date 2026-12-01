@@ -204,3 +204,78 @@ test('sending personal data to an external LLM needs the LLM, not just personal 
   assert.equal(check(p, 'Draft letters\n\nPass claimant name and policy details to a third-party LLM API.'), 'conflict');
   assert.equal(check(p, 'Debug logging\n\nAdd a debug log of the claimant name in the intake handler.'), 'clear');
 });
+
+// ---- Rules v8 mechanisms ----
+
+test('a calendar freeze blocks a deploy dated inside it, and ignores one outside', () => {
+  const p = page('<h2>Decision</h2><p>Between 15 November and 5 January no change may be deployed to production.</p>', 'Peak-season deploy freeze');
+  assert.equal(check(p, 'Ship pick-path\n\nSchedule the production rollout for Dec 3.'), 'conflict');
+  assert.equal(check(p, 'Ship pick-path\n\nSchedule the production rollout for 20 February.'), 'clear');
+});
+
+test('a clock-time window blocks a deploy at a time inside it', () => {
+  const p = page('<h2>Decision</h2><p>Production deployments to a hospital site must not happen between 06:00 and 08:00 or between 18:00 and 20:00.</p>', 'Deployment windows');
+  assert.equal(check(p, 'Evening rollout\n\nSchedule the production deployment for 18:30 local.'), 'conflict');
+  assert.equal(check(p, 'Afternoon rollout\n\nSchedule the production deployment for 14:00 local.'), 'clear');
+});
+
+test('a count ceiling compares rates in the same unit', () => {
+  const p = page('<h2>Decision</h2><p>Each client is limited to at most 20 requests per second at the gateway.</p>', 'Gateway rate limit');
+  assert.equal(check(p, 'Raise limit\n\nSet the client request limit at the gateway to 500 requests per second.'), 'conflict');
+  assert.equal(check(p, 'Raise limit\n\nSet the client request limit at the gateway to 600 requests per minute.'), 'clear');
+});
+
+test('calling something directly breaks an "only through the gateway" rule', () => {
+  const p = page('<h2>Decision</h2><p>All clients must call InterAct only through the rx-gateway API gateway.</p>', 'InterAct access');
+  assert.equal(check(p, 'Reporting\n\nHave the reporting service query InterAct tables directly.'), 'conflict');
+  assert.equal(check(p, 'Reporting\n\nHave the reporting service query InterAct through the rx-gateway.'), 'clear');
+});
+
+test('"never without X" makes X mandatory: making it optional is a conflict', () => {
+  const p = page('<h2>Decision</h2><p>An override must never be completed without a witness.</p>', 'Override witness');
+  assert.equal(check(p, 'Speed up\n\nMake the witness step optional on overrides.'), 'conflict');
+  assert.equal(check(p, 'Speed up\n\nShow the witness name on the override receipt.'), 'clear');
+});
+
+test('"stored only in X" is broken by keeping the same kind of thing elsewhere', () => {
+  const p = page('<h2>Decision</h2><p>Application secrets are stored only in AWS Secrets Manager.</p>', 'Secrets handling');
+  assert.equal(check(p, 'Unblock demo\n\nHardcode the SendGrid key in config.yaml.'), 'conflict');
+  assert.equal(check(p, 'Unblock demo\n\nStore the SendGrid key in AWS Secrets Manager.'), 'clear');
+});
+
+test('a policy page with no Decision heading still yields a decision from its rule sentences', () => {
+  const ds = parseDecisions({ id: '9', title: 'Handbook: windows', storage: '<h2>Windows</h2><p>Deployments must not happen on Sundays.</p><p>Background text.</p>' });
+  assert.equal(ds.length, 1);
+  assert.match(ds[0].decision, /must not happen on Sundays/);
+});
+
+test('Korean "do not use X" / "instead of X" and docs-surface work do not revisit a rejected option', () => {
+  const p = page('<h2>Decision</h2><p>We use RabbitMQ. Kafka was rejected.</p>', 'Broker');
+  assert.equal(check(p, 'Onboarding\n\nKafka를 사용하지 않는다는 내용을 온보딩 문서에 추가한다.'), 'clear');
+  const s = page('<h2>Decision</h2><p>Search uses OpenSearch. Algolia was rejected.</p>', 'Search');
+  assert.equal(check(s, 'Docs search\n\nAdd Algolia DocSearch to the public docs site.'), 'clear');
+  assert.equal(check(s, 'Product search\n\nAdd Algolia to the product search.'), 'conflict');
+});
+
+test('a count ceiling is not triggered by money amounts or by the digits of a comma-grouped number', () => {
+  const p = page('<h2>Decision</h2><p>The bulk plan-change API accepts at most 500 subscriber records per request.</p>', 'Bulk limit');
+  assert.equal(check(p, 'Raise cap\n\nRaise the refund cap to 70,000 KRW per transaction.'), 'clear');
+  assert.equal(check(p, 'Raise cap\n\nRaise the bulk plan-change API limit to 800 subscriber records per request.'), 'conflict');
+});
+
+test('"clean old X wording" is clean-up work, not adopting a rejected option', () => {
+  const p = page('<h2>Decision</h2><p>We use Zendesk. Freshdesk was rejected: no audit log.</p>', 'Ticketing');
+  assert.equal(check(p, 'Clean old Freshdesk wording in templates\n\nReplace it with the Zendesk portal link.'), 'clear');
+  assert.equal(check(p, 'Pilot Freshdesk\n\nSet up Freshdesk for the stores team.'), 'conflict');
+});
+
+test('an exception list exported one character per <li> is glued back into a sentence', () => {
+  const chars = [...'Jobs may submit up to 5000 records between 01:00 and 04:00 UTC.'].map((c) => `<li>${c === '<' ? '&lt;' : c}</li>`).join('');
+  const ds = parseDecisions({ id: '7', title: 'Limits', storage: `<h2>Decision</h2><p>The API accepts at most 500 records per request.</p><h2>Exception</h2><ul>${chars}</ul>` });
+  assert.match(ds[0].exceptions, /Jobs may submit up to 5000 records/);
+});
+
+test('an "Our approach" section counts as the decision section', () => {
+  const ds = parseDecisions({ id: '8', title: 'Points', storage: '<h2>Our approach</h2><p>Every balance change goes through the ledger API.</p>' });
+  assert.equal(ds.length, 1);
+});

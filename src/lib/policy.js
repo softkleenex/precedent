@@ -22,7 +22,7 @@ export const CONCEPTS = {
   cache: ['cache', 'cached', 'caching', 'memoize', 'ttl', 'cdn', 'redis', 'memcached', 'elasticache', '캐시', '캐싱'],
   balance: ['balance', 'balances', 'available funds', '잔액', '잔고', '남은 금액'],
   money: ['payout', 'payouts', 'refund', 'refunds', 'transfer', 'transfers', 'payment', 'payments', 'charge', 'charges', 'disburse\\w*', 'withdraw\\w*', 'moves? money', 'money', '송금', '환불', '이체', '결제', '출금', '지급'],
-  endpoint: ['endpoint', 'endpoints', 'api', 'apis', 'route', 'POST', 'PUT', 'handler', '엔드포인트'],
+  endpoint: ['endpoint', 'endpoints', 'api(?!\\s+(?:keys?|tokens?|secrets?|credentials?))', 'apis', 'route', 'POST', 'PUT', 'handler', '엔드포인트'],
   retry: ['retry', 'retries', 'retried', 'retrying', 'resend', 'send (?:it |the request )?again', 're-?submit\\w*', 'auto-retry', '재시도', '다시 보내', '재전송'],
   idempotency: ['idempotency', 'idempotency-key', 'idempotent', 'idempotency key', 'request id', 'request-id', 'dedup\\w* key', '멱등', '요청 id'],
   approval: ['approval', 'approvals', 'approve', 'approved', 'approver', 'review', 'reviews', 'reviewed', 'reviewer', 'sign-?off', 'self-merge\\w*', 'auto-merge\\w*', '승인', '리뷰', '검토자'],
@@ -200,7 +200,10 @@ function buildClauses(decision) {
   if (SEPARATE_RELEASE.test(source)) {
     out.push({ text: (sentences(source).find((x) => SEPARATE_RELEASE.test(x)) || '').replace(/[.\s]+$/, ''), kind: 'separate', scope: [], required: [] });
   }
-  return out;
+  const extra = [calendarFreeze(source), clockFreeze(source), ...countLimits(source), ...routeRules(source), ...withoutRules(source), ...onlyInRules(source)].filter(Boolean);
+  // A sentence that is a calendar / clock window is judged by that window, not by the generic "production + deploy" concepts.
+  const windowed = new Set(extra.filter((c) => c.kind === 'cfreeze' || c.kind === 'tfreeze').map((c) => c.text));
+  return [...out.filter((c) => !(c.kind === 'forbid' && windowed.has(c.text))), ...extra];
 }
 
 const VIA = /\b(?:go(?:es)?|is sent|are sent|sent|routed|must go|flows?) through (?:the )?`?([a-z][\w-]*-(?:svc|service|gateway|api|proxy))`?|\bonly (?:via|through) (?:the )?([a-z][\w-]*-(?:svc|service|gateway|api|proxy))|\bother services call ([a-z][\w-]*-(?:svc|service|gateway|api|proxy))/i;
@@ -227,7 +230,7 @@ function quantities(text) {
   return out;
 }
 const LIMIT_NOISE = /^(kept|keep|longer|more|than|exceed|after|before|least|maximum|max|only|regardless|same|plan|plans|tier|tiers|있다|없다|초과할|동일하다|관계없이)$/i;
-const MAX_WORDS = /\b(?:kept|retained|stored|held)\s+(?:for\s+)?(?:longer|more) than\b|\b(?:cannot|can't|may not|must not|must never|never|not)\s+(?:be\s+)?(?:exceed|longer than|more than|kept longer than|go above|be kept longer than)\b|\b(?:at most|no more than|no longer than|up to|maximum(?: of)?|max\.?)\b|초과할 수 없|넘을 수 없|최대|이하|까지만/i;
+const MAX_WORDS = /\b(?:kept|retained|stored|held)\s+(?:for\s+)?(?:longer|more) than\b|\b(?:cannot|can't|may not|must not|must never|never|not)\s+(?:be\s+)?(?:exceed|longer than|more than|kept longer than|go above|be kept longer than)\b|\b(?:at most|no more than|no longer than|up to|maximum(?: of)?|max\.?)\b|초과할 수 없|초과하여|초과해|넘을 수 없|최대|이하|까지만/i;
 // "No live-event config changes go out between Friday 18:00 and Monday 10:00 KST": days fully inside the window.
 const DAYS = [/\b(sun(?:day)?)\b|일요일/i, /\b(mon(?:day)?)\b|월요일/i, /\b(tue(?:sday)?)\b|화요일/i, /\b(wed(?:nesday)?)\b|수요일/i, /\b(thu(?:rsday)?)\b|목요일/i, /\b(fri(?:day)?)\b|금요일/i, /\b(sat(?:urday)?)\b|토요일/i];
 const DAYNAME = 'sunday|monday|tuesday|wednesday|thursday|friday|saturday';
@@ -417,6 +420,120 @@ function wordClause(rawPart, modal, title = '') {
   return { text: rawPart.trim().replace(/[.\s]+$/, ''), kind: 'forbid-words', actors, objects, verbs, scope: [], required: [], condition, koObject, koObjectEn, nounRule, head };
 }
 
+
+// ---------------------------------------------------------------------------------------------
+// Extra general mechanisms (added in rules v8). Each one reads a plain-language rule shape and
+// looks for the ticket doing exactly what the rule forbids. They are deliberately narrow.
+// ---------------------------------------------------------------------------------------------
+
+// Something that goes out to production ("deploy", "roll out", "release", "배포").
+const DEPLOY_VERB = /\b(deploy\w*|roll(?:ing|ed|s)?\s?out|rollout|releas\w*|ship\w*|push\w*|go(?:es)? live|cut ?over)\b|배포|출시|릴리스|반영|롤아웃/i;
+const BAN_WORDS = /\b(no|not|never|freeze|frozen|blocked|prohibited|forbidden)\b|금지|동결|안 된다|않는다|불가/i;
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+
+/** All calendar dates written in a text as { month, day, at } ("15 November", "Dec 3", "2026-12-03", "12월 3일"). */
+function datesIn(text) {
+  const out = [];
+  const mon = (w) => MONTHS.indexOf(w.slice(0, 3).toLowerCase()) + 1;
+  const names = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
+  for (const m of text.matchAll(new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+${names}\\b`, 'gi'))) out.push({ month: mon(m[2]), day: +m[1], at: m.index });
+  for (const m of text.matchAll(new RegExp(`\\b${names}\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b`, 'gi'))) out.push({ month: mon(m[1]), day: +m[2], at: m.index });
+  for (const m of text.matchAll(/\b\d{4}-(\d{2})-(\d{2})\b/g)) out.push({ month: +m[1], day: +m[2], at: m.index });
+  for (const m of text.matchAll(/(\d{1,2})월\s*(\d{1,2})일/g)) out.push({ month: +m[1], day: +m[2], at: m.index });
+  return out;
+}
+const dayOfYear = (d) => d.month * 40 + d.day;
+
+/** "Between 15 November and 5 January no change may be deployed to production": a calendar freeze (any year). */
+function calendarFreeze(source) {
+  for (const sent of sentences(source)) {
+    if (!BAN_WORDS.test(sent) || !/\bbetween\b|부터|~|에서/i.test(sent)) continue;
+    const ds = datesIn(sent);
+    if (ds.length !== 2 || !DEPLOY_VERB.test(sent)) continue;
+    return { text: sent.replace(/[.\s]+$/, ''), kind: 'cfreeze', from: dayOfYear(ds[0]), to: dayOfYear(ds[1]), scope: [], required: [] };
+  }
+  return null;
+}
+
+/** "Production deployments must not happen between 06:00 and 08:00 or between 18:00 and 20:00": clock windows. */
+function clockFreeze(source) {
+  for (const sent of sentences(source)) {
+    if (!BAN_WORDS.test(sent) || !DEPLOY_VERB.test(sent)) continue;
+    const windows = [...sent.matchAll(/(\d{1,2}):(\d{2})\s*(?:and|to|until|-|–|~|부터)\s*(\d{1,2}):(\d{2})/g)].map((m) => [+m[1] + +m[2] / 60, +m[3] + +m[4] / 60]);
+    if (windows.length) return { text: sent.replace(/[.\s]+$/, ''), kind: 'tfreeze', windows, scope: [], required: [] };
+  }
+  return null;
+}
+
+// "at most 20 requests per second", "최대 500건을 넘을 수 없다": a plain count ceiling (not a duration).
+const COUNT_MAX = /\b(?:at most|no more than|maximum(?: of)?|max\.?|up to|cannot exceed|must not exceed|not exceed|limited to at most|limit of)\s+(\d[\d,]*)\b|최대\s*(\d[\d,]*)|(\d[\d,]*)\s*(?:건|개|명|회)?\s*(?:을|를)?\s*(?:넘을 수 없|초과할 수 없|이하)/i;
+function countLimits(source) {
+  const out = [];
+  for (const sent of sentences(source)) {
+    const m = COUNT_MAX.exec(sent);
+    if (!m) continue;
+    const n = +(m[1] || m[2] || m[3]).replace(/,/g, '');
+    // A duration ("at most 30 days") is the time-limit mechanism's job.
+    const after = sent.slice(m.index + m[0].length, m.index + m[0].length + 14);
+    if (new RegExp(`^\\s*${QTY.source}`, 'i').test(after) || quantities(sent).length && !/(request|건|개|명|회|item|record|entr|queue|message|retr)/i.test(sent)) continue;
+    const body = sent.replace(COUNT_MAX, ' ');
+    const groups = tokens(body)
+      .filter((t) => t.length >= 3 && !SKIP_WORDS.test(t) && !/^\d/.test(t) && !GENERIC.test(t) && !LIMIT_NOISE.test(t) && !/^(each|client|clients|limited|limit|number|higher|limits|granted)$/i.test(t))
+      .map((t) => [...new Set(gloss([t]).map(wstem))]);
+    // "20 requests per second": the ceiling is a rate, so a ticket written per minute has to be converted.
+    const per = /\bper\s+(second|minute|hour)\b|\/\s*(s|min|h)\b|초당|분당|시간당/i.exec(sent);
+    const perSecs = per ? ({ second: 1, s: 1, 초당: 1, minute: 60, min: 60, 분당: 60, hour: 3600, h: 3600, 시간당: 3600 })[(per[1] || per[2] || per[0]).toLowerCase()] || null : null;
+    if (groups.length >= 2) out.push({ text: sent.replace(/[.\s]+$/, ''), kind: 'countlimit', max: n, perSecs, groups, scope: [], required: [] });
+  }
+  return out;
+}
+
+// "All clients must call InterAct only through the rx-gateway", "모든 서비스는 … egress 프록시를 통해서만 호출합니다".
+const ROUTE_SRC = /\b(?:only|solely|exclusively)\s+(?:through|via|by way of|using)\s+(?:the\s+)?([\w-]+(?:\s+[\w-]+){0,3})|(?:통해서만|경유해서만|거쳐서만|통해야|경유해야|경유합니다|경유한다)/i;
+const BYPASS = /\b(directly|straight (?:from|to|at)|bypass\w*|skip(?:ping)? the (?:proxy|gateway)|hit the \S+ \S*\s*directly)\b|직접|우회|바로/i;
+const CALL_VERB = /\b(call\w*|hit|hits|access\w*|quer\w*|read\w*|writ\w*|connect\w*|reach\w*|invok\w*|request\w*|fetch\w*|poll\w*|let\b[^.]{0,20}\b(?:talk|go))\b|호출|접속|조회|연결|읽|쓰/i;
+function routeRules(source) {
+  const out = [];
+  for (const sent of sentences(source)) {
+    const m = ROUTE_SRC.exec(sent);
+    if (!m || !/\b(proxy|gateway|broker|mesh|bus|facade|api|service|svc)\b|프록시|게이트웨이/i.test(sent)) continue;
+    // The "route" is the proxy/gateway noun itself plus every distinctive word of the rule sentence.
+    const words = [...new Set(tokens(sent).filter((t) => t.length >= 5 && !SKIP_WORDS.test(t) && !GENERIC.test(t) && !/^(only|through|every|clients?|services?|solely|calls?|must|covers?|allowed|directly|prohibited)$/i.test(t)).map(wstem))];
+    if (words.length >= 2) out.push({ text: sent.replace(/[.\s]+$/, ''), kind: 'route', words, scope: [], required: [] });
+  }
+  return out;
+}
+
+// "an override must never be completed without a witness", "no shipment may be dispatched without sign-off":
+// the thing after "without" is mandatory, so a ticket that makes it optional or skips it breaks the rule.
+function withoutRules(source) {
+  const out = [];
+  for (const sent of sentences(source)) {
+    if (!/\b(?:never|must not|may not|cannot|can't|no\b)/i.test(sent)) continue;
+    for (const m of sent.matchAll(/\bwithout\s+(?:an?\s+|the\s+|any\s+|prior\s+)?((?:[a-z-]+\s+){0,1}[a-z-]{4,})/gi)) {
+      const ws = m[1].split(/\s+/).filter((w) => !SKIP_WORDS.test(w) && !GENERIC.test(w));
+      const head = [...new Set(ws.map((w) => wstem(w.toLowerCase())))];
+      if (!head.length) continue;
+      out.push({ text: sent.replace(/[.\s]+$/, ''), kind: 'require-words', required: withSyn(head), head: withSyn(head), actors: [], scope: [], strictNoun: true });
+    }
+  }
+  return out;
+}
+
+// "Application secrets are stored only in AWS Secrets Manager": storing the same kind of thing anywhere else breaks it.
+const STORE_VERB = /\b(stor\w*|put|putting|commit\w*|check(?:ing)?\s+(?:it\s+)?in|hard-?cod\w*|drop\w*|writ\w*|sav\w*|keep\w*|embed\w*|bak\w*|paste\w*|include\w*|placing|place)\b|저장|하드코딩|커밋|넣/i;
+const SECRETISH = /\b(keys?|tokens?|passwords?|secrets?|credentials?)\b|\.env\b|비밀번호|토큰|시크릿/i;
+function onlyInRules(source) {
+  const out = [];
+  for (const sent of sentences(source)) {
+    const m = /\b(?:stored|kept|held|saved|managed|read|persisted|written)\s+only\s+(?:in|on|inside|within|at)\s+([^.;,:]+)/i.exec(sent);
+    if (!m) continue;
+    const place = tokens(m[1]).filter((t) => t.length >= 4 && !SKIP_WORDS.test(t) && !/^(read|runtime|time)$/i.test(t)).map(wstem);
+    const subject = [...conceptsIn(sent.slice(0, m.index)).keys()];
+    if (place.length && subject.length) out.push({ text: sent.replace(/[.\s]+$/, ''), kind: 'onlyin', place, subject, scope: [], required: [] });
+  }
+  return out;
+}
 const SYN = { appro: ['sign'], sign: ['appro'], predi: ['filte', 'condi', 'where', 'scope', 'scopi'], filte: ['predi', 'condi'], valid: ['verif', 'check'], rate: ['throt'], limit: ['throt'], featu: ['flag', 'toggl'], flag: ['toggl', 'featu'] };
 const withSyn = (stems) => [...new Set(stems.flatMap((w) => [w, ...(SYN[w] || [])]))];
 
@@ -435,7 +552,7 @@ function requireWords(part, modal, title = '') {
     const first = (seg.match(/[A-Za-z][\w-]*/g) || []).find((w) => !SKIP_WORDS.test(w) && !/^(a|an|the)$/i.test(w));
     const named = first && /^[A-Z][\w-]*[a-z]/.test(first) ? [first.toLowerCase()] : [];
     const pool = named.length ? named.slice(0, 1) : tokens(seg).filter((t) => !SKIP_WORDS.test(t) && !GENERIC.test(t));
-    return content(pool).filter((w) => !beforeStems.has(w)).slice(0, 2);
+    return content(pool).filter((w) => !beforeStems.has(w)).slice(0, 1);
   }).flat();
   return { text: part.trim().replace(/[.\s]+$/, ''), kind: 'require-words', required: withSyn(required), head: withSyn(heads.length ? heads : required.slice(0, 2)), actors, scope: [] };
 }
@@ -527,7 +644,8 @@ export function policyViolation(workText, decision) {
         if (!om) continue;
         // The skipped thing must be named right next to "skip"/"without".
         const around = gloss(tokens(s.slice(Math.max(0, om.index - 30), om.index + om[0].length + 40)));
-        const hitReq = (c.head || c.required).some((w) => around.some((t) => wstem(t) === w));
+        // The subject of the rule ("cabinet firmware") is not the thing that must not be skipped.
+        const hitReq = (c.head || c.required).filter((w) => !c.actors.includes(w) || c.strictNoun).some((w) => around.some((t) => wstem(t) === w));
         const workStems = new Set(gloss(tokens(workText)).map(wstem));
         const actorHits = c.actors.filter((w) => workStems.has(w)).length;
         const hitScope = !c.actors.length || actorHits >= (c.actors.length >= 6 ? 2 : 1);
@@ -549,6 +667,67 @@ export function policyViolation(workText, decision) {
         const hour = tm ? Number(tm[tm.length - 2]) + Number(tm[tm.length - 1]) / 60 : null; // day regex has its own group
         const onEdge = hour !== null && ((day === c.startDay && c.startHour !== null && hour >= c.startHour) || (day === c.endDay && c.endHour !== null && hour < c.endHour));
         if (c.days.includes(day) || onEdge) return { s, clause: c, why: `The decision freezes changes in this window: "${c.text}".` };
+      }
+      continue;
+    }
+    if (c.kind === 'onlyin') {
+      for (const s of work) {
+        if (!STORE_VERB.test(s) || NEGATED.test(s) || COMPLY.test(s) || /\b(?:remov\w*|migrat\w*|mov\w*|rotat\w*)\b|이관|제거/i.test(s)) continue;
+        const here = conceptsIn(s);
+        // The thing being stored comes right after the verb ("Hardcode SendGrid key in config.yaml", "Store carrier API token in ...").
+        const verbAt = STORE_VERB.exec(s).index;
+        const objectAt = [...c.subject.filter((k) => here.has(k)).map((k) => here.get(k).index), ...(c.subject.includes('secret') && SECRETISH.test(s) ? [SECRETISH.exec(s).index] : [])];
+        if (!objectAt.some((at) => at >= verbAt && at - verbAt <= 45)) continue;
+        // Naming the mandated place ("in Secrets Manager") means the work complies.
+        const ws = new Set(tokens(s).map(wstem));
+        if (c.place.some((w) => ws.has(w))) continue;
+        if (!/\b(?:in|into|to|inside|within|at|on)\b\s+\S+|에\s|에서/i.test(s)) continue;
+        return { s, clause: c, why: `The decision says where this must live: "${c.text}".` };
+      }
+      continue;
+    }
+    if (c.kind === 'cfreeze') {
+      for (const s of work) {
+        if (!DEPLOY_VERB.test(s) || NEGATED.test(s) || /\broll(?:ing)?\s*back|rollback|revert|롤백|되돌/i.test(s)) continue;
+        const hit = datesIn(s).find((d) => (c.from <= c.to ? dayOfYear(d) >= c.from && dayOfYear(d) <= c.to : dayOfYear(d) >= c.from || dayOfYear(d) <= c.to));
+        if (hit) return { s, clause: c, why: `The decision freezes deployments in this period: "${c.text}".` };
+      }
+      continue;
+    }
+    if (c.kind === 'tfreeze') {
+      for (const s of work) {
+        if (!DEPLOY_VERB.test(s) || NEGATED.test(s) || /\broll(?:ing)?\s*back|rollback|revert|롤백|되돌/i.test(s)) continue;
+        const inside = [...s.matchAll(/\b(\d{1,2}):(\d{2})\b/g)].some((m) => c.windows.some(([a, b]) => +m[1] + +m[2] / 60 >= a && +m[1] + +m[2] / 60 < b));
+        if (inside) return { s, clause: c, why: `The decision blocks deployments at this time of day: "${c.text}".` };
+      }
+      continue;
+    }
+    if (c.kind === 'countlimit') {
+      for (const s of work) {
+        // A number bigger than the ceiling, in a sentence about the same thing, that asks to raise or set it.
+        const nums = [...s.matchAll(/(?<![\w.:$€£₩-])(\d{1,3}(?:,\d{3})+|\d+)(?![\w.:%-]|,\d|\s*(?:seconds?|minutes?|hours?|days?|%|초|분|시간|일|krw|usd|eur|gbp|jpy|won|dollars?|euros?|원|달러|엔))/gi)].map((m) => {
+          // Convert "1,000 requests per minute" to the rule's own unit before comparing.
+          const per = /^\s*(?:\w+\s+){0,2}(?:per|\/)\s*(second|minute|hour|s|min|h)\b/i.exec(s.slice(m.index + m[0].length));
+          const secs = per ? ({ second: 1, s: 1, minute: 60, min: 60, hour: 3600, h: 3600 })[per[1].toLowerCase()] : null;
+          const v = +m[1].replace(/,/g, '');
+          return c.perSecs && secs ? (v / secs) * c.perSecs : v;
+        });
+        if (!nums.some((n) => n > c.max)) continue;
+        const ws = new Set(gloss(tokens(s)).map(wstem));
+        const hits = c.groups.filter((g) => g.some((w) => ws.has(w))).length;
+        if (hits < Math.min(2, c.groups.length)) continue;
+        if (!/\b(rais\w*|increas\w*|bump\w*|set\w*|allow\w*|lift\w*|remov\w*|raise|expand\w*|cap|limit|up to|to)\b|늘|올|상향|변경|허용/i.test(s) || NEGATED.test(s)) continue;
+        return { s, clause: c, why: `The decision sets a ceiling of ${c.max}: "${c.text}".` };
+      }
+      continue;
+    }
+    if (c.kind === 'route') {
+      for (const s of work) {
+        if (!BYPASS.test(s) || !CALL_VERB.test(s) || NEGATED.test(s) || /\b(?:remov\w*|migrat\w*|replac\w*|instead)\b|이관/i.test(s)) continue;
+        const ws = new Set(gloss(tokens(s)).map(wstem));
+        // The ticket talks about the same thing the rule routes (shares a distinctive word, or names the proxy/gateway).
+        const shared = c.words.filter((w) => ws.has(w)).length;
+        if (shared >= 1) return { s, clause: c, why: `The decision routes this through a mandated path: "${c.text}".` };
       }
       continue;
     }
@@ -638,7 +817,9 @@ export function policyViolation(workText, decision) {
         const main = s.split(/\b(?:so that|so|because|since|to avoid)\b|위해|때문/i)[0];
         // "never exported to spreadsheets" is not violated by importing a CSV.
         const backwards = /\b(export|send|share|upload|push|write)\w*/i.test(c.text) && /\b(import\w*|re-?import\w*|ingest\w*|read\w* from|load\w* from)\b/i.test(s) && !/\b(export|send|share|upload|push)\w*/i.test(s);
-        if (needed.length >= 2 && covered && !COMPLY.test(main) && !backwards) {
+        // "VP approved the hotfix in writing" says the approval the rule asks for exists.
+        const approved = needed.includes('approval') && /\b(?:approved|signed[- ]off|approval (?:was )?(?:granted|given|obtained))\b/i.test(s) && !OMIT.test(s);
+        if (needed.length >= 2 && covered && !COMPLY.test(main) && !backwards && !approved) {
           return { s, clause: c, why: `This decision forbids it: "${c.text}".` };
         }
         continue;
