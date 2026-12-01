@@ -1,0 +1,92 @@
+[
+ {
+  "id": "710001",
+  "title": "ADR-101: Apache Kafka for usage event (CDR) ingestion",
+  "createdAt": "2026-11-24",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-01-15 &middot; <strong>Owners:</strong> Billing Platform</p><h2>Context</h2><p>Mediation emits tens of millions of usage records per hour and rating needs replay after rating-rule fixes.</p><h2>Decision</h2><p>All usage events and CDRs flow from mediation to rating through Apache Kafka (managed MSK). No other broker or direct service-to-service push is used for usage records.</p><h2>Alternatives considered</h2><ul><li>RabbitMQ: rejected, no durable replay and throughput ceiling at peak.</li><li>AWS Kinesis: rejected, shard limits and retention cost at our volume.</li></ul>"
+ },
+ {
+  "id": "710002",
+  "title": "ADR-102: Aurora PostgreSQL for the billing ledger and balances",
+  "createdAt": "2026-11-24",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-01-29 &middot; <strong>Owners:</strong> Billing Platform</p><h2>Context</h2><p>Balances and charges need ACID transactions and finance reporting joins.</p><h2>Decision</h2><p>Aurora PostgreSQL is the only store for ledger entries, prepaid balances and invoices. No NoSQL store holds balance or charge data.</p><h2>Alternatives considered</h2><ul><li>Oracle Database: rejected, licensing cost.</li><li>Cassandra: rejected, no multi-row transactions for balance deductions.</li></ul>"
+ },
+ {
+  "id": "710003",
+  "title": "ADR-103: Temporal for dunning and other long-running workflows",
+  "createdAt": "2026-11-24",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-02-10 &middot; <strong>Owners:</strong> Billing Platform</p><h2>Context</h2><p>Dunning, suspension and reinstatement flows run for up to 60 days and must survive deploys.</p><h2>Decision</h2><p>Long-running billing workflows (dunning, suspension grace, reinstatement) are implemented as Temporal workflows.</p><h2>Alternatives considered</h2><ul><li>Camunda: rejected, BPMN modelling overhead and separate runtime.</li><li>AWS Step Functions: rejected, execution history limits and vendor lock-in.</li></ul>"
+ },
+ {
+  "id": "710004",
+  "title": "ADR-104: 고객 상담 티켓 시스템으로 Zendesk 사용",
+  "createdAt": "2026-11-24",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-02-24 &middot; <strong>Owners:</strong> Billing Platform</p><h2>Context</h2><p>콜센터와 매장 상담원이 하나의 티켓 시스템을 사용해야 하며 청구 시스템과 API 연동이 필요하다.</p><h2>Decision</h2><p>모든 고객 상담 티켓은 Zendesk에서 관리한다. 별도의 티켓 도구를 병행 운영하지 않는다.</p><h2>검토한 대안</h2><ul><li>Salesforce Service Cloud: 라이선스 비용과 구축 기간 때문에 거절.</li><li>Freshdesk: 대용량 청구 연동과 감사 로그 기능 부족으로 거절.</li></ul>"
+ },
+ {
+  "id": "710005",
+  "title": "ADR-105: WeasyPrint for invoice PDF rendering",
+  "createdAt": "2026-11-24",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-03-05 &middot; <strong>Owners:</strong> Billing Platform</p><h2>Context</h2><p>Invoices are rendered from HTML templates and must support Hangul fonts.</p><h2>Decision</h2><p>Invoice and statement PDFs are rendered with WeasyPrint from HTML/CSS templates.</p><h2>Alternatives considered</h2><ul><li>wkhtmltopdf: rejected, unmaintained and WebKit security issues.</li><li>Apache FOP: rejected, XSL-FO templates are hard for the team to maintain.</li></ul>"
+ },
+ {
+  "id": "710006",
+  "title": "ADR-106: Twilio for SMS and OTP delivery",
+  "createdAt": "2026-11-24",
+  "storage": "<p><strong>Status:</strong> Superseded by ADR-107 (page 710007) &middot; <strong>Date:</strong> 2025-06-02 &middot; <strong>Owners:</strong> Billing Platform</p><h2>Context</h2><p>We needed one SMS provider for OTP and bill-ready notices.</p><h2>Decision</h2><p>Twilio was the SMS gateway for OTP and notification messages. This decision no longer applies; see ADR-107.</p>"
+ },
+ {
+  "id": "710007",
+  "title": "ADR-107: Infobip for SMS and OTP delivery (replaces Twilio)",
+  "createdAt": "2026-11-24",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-04-08 &middot; <strong>Owners:</strong> Billing Platform</p><h2>Context</h2><p>Twilio delivery rates and cost in Korea and Southeast Asia were poor.</p><h2>Decision</h2><p>All SMS and OTP traffic is sent through Infobip. Twilio is no longer used for any new integration.</p><h2>Alternatives considered</h2><ul><li>Twilio: rejected, see ADR-106 history.</li><li>Vonage: rejected, no local sender-ID registration support.</li></ul>"
+ },
+ {
+  "id": "710008",
+  "title": "ADR-108: Rate limits on the bulk plan-change API",
+  "createdAt": "2026-11-24",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-04-20 &middot; <strong>Owners:</strong> Billing Platform</p><h2>Context</h2><p>Bulk plan changes from partner retailers overloaded rating twice.</p><h2>Decision</h2><p>The bulk plan-change API accepts at most 500 subscriber records per request, and each partner is limited to 60 requests per minute.</p><h2>Exception</h2><ul><li>J</li><li>o</li><li>b</li><li>s</li><li> </li><li>r</li><li>u</li><li>n</li><li> </li><li>b</li><li>y</li><li> </li><li>t</li><li>h</li><li>e</li><li> </li><li><</li><li>c</li><li>o</li><li>d</li><li>e</li><li>></li><li>m</li><li>i</li><li>g</li><li>r</li><li>a</li><li>t</li><li>i</li><li>o</li><li>n</li><li>-</li><li>s</li><li>v</li><li>c</li><li><</li><li>/</li><li>c</li><li>o</li><li>d</li><li>e</li><li>></li><li> </li><li>s</li><li>e</li><li>r</li><li>v</li><li>i</li><li>c</li><li>e</li><li> </li><li>a</li><li>c</li><li>c</li><li>o</li><li>u</li><li>n</li><li>t</li><li> </li><li>b</li><li>e</li><li>t</li><li>w</li><li>e</li><li>e</li><li>n</li><li> </li><li>0</li><li>1</li><li>:</li><li>0</li><li>0</li><li> </li><li>a</li><li>n</li><li>d</li><li> </li><li>0</li><li>4</li><li>:</li><li>0</li><li>0</li><li> </li><li>U</li><li>T</li><li>C</li><li> </li><li>m</li><li>a</li><li>y</li><li> </li><li>s</li><li>u</li><li>b</li><li>m</li><li>i</li><li>t</li><li> </li><li>u</li><li>p</li><li> </li><li>t</li><li>o</li><li> </li><li>5</li><li>0</li><li>0</li><li>0</li><li> </li><li>r</li><li>e</li><li>c</li><li>o</li><li>r</li><li>d</li><li>s</li><li> </li><li>p</li><li>e</li><li>r</li><li> </li><li>r</li><li>e</li><li>q</li><li>u</li><li>e</li><li>s</li><li>t</li><li>.</li></ul>"
+ },
+ {
+  "id": "710009",
+  "title": "ADR-109: 가입자 데이터 국내 보관 (데이터 레지던시)",
+  "createdAt": "2026-11-24",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-05-06 &middot; <strong>Owners:</strong> Billing Platform</p><h2>Context</h2><p>개인정보보호법과 통신 규제에 따라 가입자 데이터는 국내에 있어야 한다.</p><h2>Decision</h2><p>가입자 개인식별정보와 CDR 원본 데이터는 서울 리전(ap-northeast-2) 밖으로 복제하거나 전송하지 않는다.</p><h2>예외</h2><ul><li>익</li><li>명</li><li>화</li><li> </li><li>및</li><li> </li><li>집</li><li>계</li><li>된</li><li> </li><li>통</li><li>계</li><li> </li><li>데</li><li>이</li><li>터</li><li>는</li><li> </li><li>싱</li><li>가</li><li>포</li><li>르</li><li> </li><li>리</li><li>전</li><li>의</li><li> </li><li>분</li><li>석</li><li> </li><li>환</li><li>경</li><li>으</li><li>로</li><li> </li><li>전</li><li>송</li><li>할</li><li> </li><li>수</li><li> </li><li>있</li><li>다</li><li>.</li></ul>"
+ },
+ {
+  "id": "710010",
+  "title": "ADR-110: CDR retention and call-content policy",
+  "createdAt": "2026-11-24",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-05-19 &middot; <strong>Owners:</strong> Billing Platform</p><h2>Context</h2><p>Regulation requires 12 months of CDR availability; storing longer increases breach risk.</p><h2>Decision</h2><p>Raw CDRs are deleted 13 months after creation. The content of calls or messages is never stored by billing or care systems; only metadata is kept.</p><h2>Exception</h2><ul><li>R</li><li>e</li><li>c</li><li>o</li><li>r</li><li>d</li><li>s</li><li> </li><li>u</li><li>n</li><li>d</li><li>e</li><li>r</li><li> </li><li>a</li><li> </li><li>l</li><li>e</li><li>g</li><li>a</li><li>l</li><li> </li><li>h</li><li>o</li><li>l</li><li>d</li><li> </li><li>m</li><li>a</li><li>y</li><li> </li><li>b</li><li>e</li><li> </li><li>k</li><li>e</li><li>p</li><li>t</li><li> </li><li>u</li><li>p</li><li> </li><li>t</li><li>o</li><li> </li><li>3</li><li>6</li><li> </li><li>m</li><li>o</li><li>n</li><li>t</li><li>h</li><li>s</li><li>,</li><li> </li><li>b</li><li>u</li><li>t</li><li> </li><li>o</li><li>n</li><li>l</li><li>y</li><li> </li><li>w</li><li>h</li><li>e</li><li>n</li><li> </li><li>a</li><li> </li><li>L</li><li>e</li><li>g</li><li>a</li><li>l</li><li>-</li><li>a</li><li>p</li><li>p</li><li>r</li><li>o</li><li>v</li><li>e</li><li>d</li><li> </li><li>t</li><li>i</li><li>c</li><li>k</li><li>e</li><li>t</li><li> </li><li>i</li><li>s</li><li> </li><li>l</li><li>i</li><li>n</li><li>k</li><li>e</li><li>d</li><li> </li><li>t</li><li>o</li><li> </li><li>t</li><li>h</li><li>e</li><li> </li><li>h</li><li>o</li><li>l</li><li>d</li><li>.</li></ul>"
+ },
+ {
+  "id": "710011",
+  "title": "ADR-111: Two-person approval for tariff and rate-table changes",
+  "createdAt": "2026-11-24",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-06-03 &middot; <strong>Owners:</strong> Billing Platform</p><h2>Context</h2><p>A mistyped rate once over-billed 40,000 subscribers.</p><h2>Decision</h2><p>Every change to tariff or rate tables needs two approvers, one of them from Finance, and must ship through the rating-config pipeline. Direct edits to production rate tables are prohibited.</p><h2>Exception</h2><ul><li>A</li><li>n</li><li> </li><li>e</li><li>m</li><li>e</li><li>r</li><li>g</li><li>e</li><li>n</li><li>c</li><li>y</li><li> </li><li>f</li><li>i</li><li>x</li><li> </li><li>m</li><li>a</li><li>y</li><li> </li><li>u</li><li>s</li><li>e</li><li> </li><li>o</li><li>n</li><li>e</li><li> </li><li>a</li><li>p</li><li>p</li><li>r</li><li>o</li><li>v</li><li>e</li><li>r</li><li> </li><li>i</li><li>f</li><li> </li><li>t</li><li>h</li><li>e</li><li> </li><li>i</li><li>n</li><li>c</li><li>i</li><li>d</li><li>e</li><li>n</li><li>t</li><li> </li><li>c</li><li>o</li><li>m</li><li>m</li><li>a</li><li>n</li><li>d</li><li>e</li><li>r</li><li> </li><li>a</li><li>p</li><li>p</li><li>r</li><li>o</li><li>v</li><li>e</li><li>s</li><li> </li><li>i</li><li>t</li><li>,</li><li> </li><li>w</li><li>i</li><li>t</li><li>h</li><li> </li><li>a</li><li> </li><li>r</li><li>e</li><li>t</li><li>r</li><li>o</li><li>s</li><li>p</li><li>e</li><li>c</li><li>t</li><li>i</li><li>v</li><li>e</li><li> </li><li>r</li><li>e</li><li>v</li><li>i</li><li>e</li><li>w</li><li> </li><li>w</li><li>i</li><li>t</li><li>h</li><li>i</li><li>n</li><li> </li><li>2</li><li>4</li><li> </li><li>h</li><li>o</li><li>u</li><li>r</li><li>s</li><li>.</li></ul>"
+ },
+ {
+  "id": "710012",
+  "title": "ADR-112: 환불 승인 한도",
+  "createdAt": "2026-11-24",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-06-17 &middot; <strong>Owners:</strong> Billing Platform</p><h2>Context</h2><p>상담원 재량 환불로 인한 손실이 반복되었다.</p><h2>Decision</h2><p>건당 50,000원을 초과하는 환불은 반드시 팀장 승인이 필요하다. 자동 환불 API는 건당 50,000원 이하만 처리한다.</p>"
+ },
+ {
+  "id": "710013",
+  "title": "ADR-113: Routing and handling of billing-dispute tickets",
+  "createdAt": "2026-11-24",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-07-01 &middot; <strong>Owners:</strong> Billing Platform</p><h2>Context</h2><p>Dispute tickets were stuck in general queues and auto-closed.</p><h2>Decision</h2><p>Tickets tagged billing-dispute must be routed to the Tier-2 Billing Disputes queue within 15 minutes of creation and must never be auto-closed by automation.</p>"
+ },
+ {
+  "id": "710014",
+  "title": "ADR-114: Daily incremental billing instead of monthly bill runs",
+  "createdAt": "2026-11-24",
+  "storage": "<p><strong>Status:</strong> Proposed (not yet accepted) &middot; <strong>Date:</strong> 2026-09-09 &middot; <strong>Owners:</strong> Billing Platform</p><h2>Context</h2><p>Monthly batch runs create a heavy peak and delayed bills.</p><h2>Decision</h2><p>Proposal: move to daily incremental rating and invoicing. Under review by Finance and Engineering; no decision has been made and current monthly bill runs remain in force.</p>"
+ },
+ {
+  "id": "710015",
+  "title": "ADR-115: Production freeze during the monthly bill run",
+  "createdAt": "2026-11-24",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-09-23 &middot; <strong>Owners:</strong> Billing Platform</p><h2>Context</h2><p>Deploys during bill runs caused a failed run in March.</p><h2>Decision</h2><p>No production deployments to billing-core or the rating service from 22:00 UTC on the last day of the month until 06:00 UTC on the 3rd.</p><h2>Exception</h2><ul><li>S</li><li>e</li><li>c</li><li>u</li><li>r</li><li>i</li><li>t</li><li>y</li><li> </li><li>h</li><li>o</li><li>t</li><li>f</li><li>i</li><li>x</li><li>e</li><li>s</li><li> </li><li>m</li><li>a</li><li>y</li><li> </li><li>b</li><li>e</li><li> </li><li>d</li><li>e</li><li>p</li><li>l</li><li>o</li><li>y</li><li>e</li><li>d</li><li> </li><li>i</li><li>n</li><li> </li><li>t</li><li>h</li><li>e</li><li> </li><li>w</li><li>i</li><li>n</li><li>d</li><li>o</li><li>w</li><li> </li><li>w</li><li>i</li><li>t</li><li>h</li><li> </li><li>o</li><li>n</li><li>-</li><li>c</li><li>a</li><li>l</li><li>l</li><li> </li><li>d</li><li>i</li><li>r</li><li>e</li><li>c</li><li>t</li><li>o</li><li>r</li><li> </li><li>s</li><li>i</li><li>g</li><li>n</li><li>-</li><li>o</li><li>f</li><li>f</li><li>.</li></ul>"
+ }
+]
