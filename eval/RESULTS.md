@@ -5,6 +5,7 @@ A benchmark written by the person who writes the rules mostly measures fit. So e
 
 | Frozen set (scored once) | earlier versions (deployed then) | **v2.7 (current)** |
 |---|---|---|
+| **v7: telecom billing & customer care, 91 tickets, 15 pages** | — (v8 candidate: P 0.840 / R 0.488, not shipped) | **P 0.952 / R 0.465 (F1 0.63)** |
 | **v6: cold-chain logistics, 89 tickets, 14 pages** | v2.5 / v2.6: P 0.882 / R 0.375 | **P 0.882 / R 0.375 (F1 0.53)** — no change |
 | **v5: hospital pharmacy software, 93 tickets, 14 pages** | v2.6: P 0.786 / R 0.512 (F1 0.62) | **P 0.793 / R 0.535 (F1 0.64)** |
 | v4: P&C insurance claims, 89 tickets, 14 pages | v2.5 / v2.6: P 0.909 / R 0.227 | (now development data: P 1.000 / R 0.773) |
