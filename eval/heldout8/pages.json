@@ -1,0 +1,86 @@
+[
+{
+"id": "70101",
+"title": "ADR-011: Document search runs on Amazon OpenSearch Service",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-01-20 &middot; <strong>Owners:</strong> Search team</p><h2>Context</h2><p>Reviewers run boolean, proximity and fielded queries over tens of millions of documents per matter. We need a managed engine so the team does not patch cluster nodes.</p><h2>Decision</h2><p>All full-text and fielded document search uses Amazon OpenSearch Service. We will not run Elasticsearch (licence terms and no managed offer that fits our AWS-only footprint) or Apache Solr (too much operational care for a four-person team).</p><h2>Notes</h2><p>PostgreSQL full-text search is fine for tiny lookups such as matter names or custodian names (under about 10,000 rows) but not for document content.</p>"
+},
+{
+"id": "70102",
+"title": "ADR-012: 비동기 문서 처리는 RabbitMQ로 통일",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>상태:</strong> 승인됨 &middot; <strong>결정일:</strong> 2026-02-03</p><h2>배경</h2><p>OCR, 텍스트 추출, 썸네일 생성, 인덱싱 등 문서 수집(ingest) 파이프라인은 작업 순서 보장과 재시도 제어가 필요합니다.</p><h2>결정</h2><p>모든 비동기 작업 큐는 Amazon MQ for RabbitMQ를 사용합니다. Kafka는 클러스터 운영 부담 때문에, Redis 기반 브로커(Celery+Redis 포함)는 장애 시 작업 유실 위험 때문에 채택하지 않기로 했습니다. 신규 서비스에서 다른 메시지 브로커나 큐 서비스를 도입하지 않습니다.</p>"
+},
+{
+"id": "70103",
+"title": "Storage standard: S3 for all document binaries",
+"createdAt": "2026-11-24",
+"storage": "<ul><li><strong>Status:</strong> Accepted (2026-03-11)</li><li><strong>Owner:</strong> Infrastructure</li></ul><h2>Rule</h2><p>Original files, renditions and production volumes live in Amazon S3 with SSE-KMS encryption. No self-hosted object storage (MinIO, Ceph) and no other cloud's blob service (Azure Blob Storage, Google Cloud Storage), even for temporary staging.</p><h2>Why</h2><p>One bucket policy model, one audit trail, and Object Lock is already approved by our auditors.</p>"
+},
+{
+"id": "70104",
+"title": "ADR-013: 전자서명 연동 (DocuSign)",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>상태:</strong> 승인됨 · 2026-03-25</p><h2>결정</h2><p>고객 위임계약서, 비밀유지계약서(NDA) 등 모든 전자서명은 DocuSign eSignature API를 통해 처리합니다. Adobe Sign과 Dropbox Sign(구 HelloSign)은 검토 후 거부했습니다. 이미 DocuSign의 감사 인증서를 저희 감사 로그와 연동해 두었기 때문입니다.</p><h2>예외</h2><p>한국 법인(Lexara Korea)과 체결하는 한국 고객 계약에 한해 모두싸인(Modusign) 사용을 허용합니다. 국내 전자서명 요건 때문이며, 그 외 고객에는 적용되지 않습니다.</p>"
+},
+{
+"id": "70105",
+"title": "ADR-007: Upload malware scanning with ClamAV",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>Status:</strong> <strong>Superseded</strong> by ADR-014 (Trend Micro Cloud One File Storage Security) &middot; Originally accepted 2025-04-02</p><h2>Original decision</h2><p>Uploaded files were scanned by a pool of ClamAV daemons running on ECS before being released to reviewers.</p><h2>Why superseded</h2><p>Signature updates lagged and the daemon fleet needed constant care. The ClamAV fleet is being retired; see ADR-014 for the current approach.</p>"
+},
+{
+"id": "70106",
+"title": "Security sync 2026-06-09 — notes",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>Attendees:</strong> Security, Platform, Ingest</p><h2>Discussion</h2><ul><li>ClamAV lag caused two missed detections in Q1.</li><li>Quick comparison of vendors.</li></ul><h2>Decisions</h2><ul><li>ADR-014, Accepted: every file uploaded to our S3 buckets is scanned by Trend Micro Cloud One File Storage Security before it is visible to customers. We will not use self-hosted ClamAV for any new or existing pipeline, and we will not submit customer files to public scanning services such as VirusTotal because that discloses client documents.</li></ul><h2>Action items</h2><ul><li>Ingest: remove ClamAV daemons by end of Q3.</li></ul>"
+},
+{
+"id": "70107",
+"title": "Retention policy: legal holds always win",
+"createdAt": "2026-11-24",
+"storage": "<h2>Policy (accepted 2026-04-14)</h2><p>A document that belongs to a matter with an <em>active legal hold</em> must never be deleted, purged, overwritten, or expired by any retention rule, deduplication job, storage lifecycle rule, or customer self-service request. This includes older object versions and derived text.</p><p>The only way to remove held content is a hold release recorded by the customer's matter administrator in the audit log; engineering never bypasses a hold.</p><h2>Applies to</h2><p>All regions, all tenants.</p>"
+},
+{
+"id": "70108",
+"title": "데이터 레지던시: 한국 리전 테넌트",
+"createdAt": "2026-11-24",
+"storage": "<h2>정책 (2026-05-02 승인)</h2><p>데이터 리전이 <code>kr</code>인 테넌트의 문서 원본, 추출 텍스트, 임베딩(벡터), 백업은 AWS 서울 리전(ap-northeast-2) 밖으로 저장·복제·전송할 수 없습니다. 재해복구(DR)용 복제도 서울 리전 내 가용영역(AZ) 간으로만 구성합니다.</p><h2>예외</h2><p>문서 내용이나 파일명이 전혀 포함되지 않은, 익명화·집계된 사용량 지표(요청 수, 처리 시간 등)는 중앙 분석 환경(us-east-1)으로 보낼 수 있습니다.</p>"
+},
+{
+"id": "70109",
+"title": "Production export size limit",
+"createdAt": "2026-11-24",
+"storage": "<p><em>Decided at the Review Platform design forum, 2026-05-20.</em></p><p>A single production (Bates-stamped export) request is capped at <strong>50,000 documents</strong>. Larger productions are split automatically into numbered volumes, each of 50,000 documents or fewer. The cap protects the rendering fleet from starving interactive review.</p><p><strong>Exception:</strong> matters flagged <em>Regulatory Response</em> may request up to 250,000 documents in one request after Legal Ops approval. The exception does not apply to any other matter type.</p>"
+},
+{
+"id": "70110",
+"title": "Operations: heavy-job maintenance window",
+"createdAt": "2026-11-24",
+"storage": "<table><tbody><tr><th>Rule</th><td>Reindexing, bulk backfills, and schema migrations that take a table lock longer than 60 seconds run only in the weekly maintenance window: Saturday 02:00-06:00 UTC.</td></tr><tr><th>Rationale</th><td>Customers file court deadlines on weekdays; heavy jobs slow review.</td></tr><tr><th>Not covered</th><td>Online, non-locking changes (for example nullable columns, CREATE INDEX CONCURRENTLY) may ship any day.</td></tr><tr><th>Accepted</th><td>2026-06-02, SRE</td></tr></tbody></table>"
+},
+{
+"id": "70111",
+"title": "외부 공유 링크 보안 기준",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>상태:</strong> 승인 (2026-06-23) · <strong>담당:</strong> 보안팀</p><p>외부 변호사나 상대방 측에 제공하는 문서 공유 링크는 유효기간이 최대 14일이며, 영구 링크는 만들 수 없습니다. 모든 외부 공유 링크는 비밀번호 또는 이메일 OTP 인증을 반드시 요구해야 합니다. 인증 없는 공개 링크는 허용하지 않습니다.</p>"
+},
+{
+"id": "70112",
+"title": "Third-party processing: DPA and review first",
+"createdAt": "2026-11-24",
+"storage": "<h2>Policy</h2><p>Before any customer document content or metadata is sent to a new third-party service (OCR, translation, transcription, analytics, LLM, anything), three things must be complete: a Data Processing Agreement signed by Legal, a security review signed off by the Security team, and the vendor listed on the public sub-processor page with 30 days' notice to customers.</p><p>Pilots with production data count. Synthetic or public data may be used for evaluation before approval.</p><p><em>Effective 2026-02-17.</em></p>"
+},
+{
+"id": "70113",
+"title": "FAQ: How do we call LLMs?",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>Q: Can a service call an LLM provider directly?</strong></p><p>A: No. Any request that carries customer content to a large language model must be routed through the Privilege Gateway, which redacts privileged and personal data, enforces zero-retention terms, and logs the call. Services must not hold provider API keys or call provider endpoints themselves.</p><p><strong>Q: What about prompts with no customer content?</strong></p><p>A: Those can go direct, e.g. internal tooling prompts.</p><p><em>Decision recorded 2026-07-08, Applied AI.</em></p>"
+},
+{
+"id": "70114",
+"title": "RFC-021: Customer-managed encryption keys (BYOK)",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>Status:</strong> Proposed &mdash; under review, <strong>not accepted</strong> &middot; Draft 2026-10-27</p><h2>Proposal</h2><p>Offer each tenant the option to supply its own AWS KMS key to encrypt documents at rest. Revocation of the key would render the tenant's data unreadable.</p><h2>Open questions</h2><ul><li>Impact on OpenSearch indexes and thumbnails.</li><li>Cost per tenant key.</li></ul><p>No engineering work is committed until the architecture board accepts this RFC.</p>"
+}
+]
