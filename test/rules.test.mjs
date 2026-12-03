@@ -204,3 +204,29 @@ test('sending personal data to an external LLM needs the LLM, not just personal 
   assert.equal(check(p, 'Draft letters\n\nPass claimant name and policy details to a third-party LLM API.'), 'conflict');
   assert.equal(check(p, 'Debug logging\n\nAdd a debug log of the claimant name in the intake handler.'), 'clear');
 });
+
+test('a policy page with no "Decision" heading still yields a decision from its normative sentences', () => {
+  const p = {
+    id: '30',
+    title: 'Export size limits',
+    storage: '<p>Status: Approved</p><p>A single export request is capped at 50,000 documents. Larger exports must be split into batches.</p><h2>Why</h2><p>The queue must stay responsive.</p>',
+  };
+  const ds = parseDecisions(p);
+  assert.equal(ds.length, 1);
+  assert.match(ds[0].body, /capped at 50,000/);
+  assert.doesNotMatch(ds[0].body, /responsive/); // the "Why" section is not part of the rule
+});
+
+test('a proposed page without a Decision heading does not become a decision', () => {
+  const p = { id: '31', title: 'RFC: freeze Fridays', storage: '<p>Status: Proposed</p><h2>Proposal</h2><p>We propose that deployments must not happen on Fridays.</p>' };
+  assert.equal(parseDecisions(p).length, 0);
+});
+
+test('a daily clock-time window blocks work scheduled inside it and allows work outside it', () => {
+  const p = page(
+    '<h2>Decision</h2><p>Production deployments to a hospital site must not happen between 06:00 and 08:00 or between 18:00 and 20:00 local time.</p>',
+    'ADR-40: Deployment windows'
+  );
+  assert.equal(check(p, 'Nightly deploy\n\nSchedule the production deploy for 07:00 local time.'), 'conflict');
+  assert.equal(check(p, 'Afternoon deploy\n\nSchedule the production deploy for 14:00 local time.'), 'clear');
+});

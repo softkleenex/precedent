@@ -265,7 +265,8 @@ export function ruleCheck(workText, decisions) {
     const nonTechRejected = (d.alternativesRejected || []).filter((r) => techsIn(r).length === 0 || narrowUse(r));
     // Prohibitions stated in the decision itself ("balances are never cached", "PII must never be written to logs").
     const forbidden = sentences(d.decision.replace(/;/g, '.'))
-      .filter((x) => /\b(never|must not|must never|is not|are not)\b/i.test(x) && techsIn(x).length === 0)
+      // Clock-time windows ("must not happen between 06:00 and 08:00") are judged by the time check in policy.js.
+      .filter((x) => /\b(never|must not|must never|is not|are not)\b/i.test(x) && techsIn(x).length === 0 && !/\d{1,2}:\d{2}\s*(?:and|to|-|–|~)\s*\d{1,2}:\d{2}/.test(x))
       .map((x) => x.replace(/^.*?\b(?=\w+\s+(?:is|are|must)\s+(?:never|not))/i, ''));
 
     let best = null;

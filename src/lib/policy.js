@@ -114,6 +114,8 @@ function buildClauses(decision) {
       const key = part.toLowerCase().trim();
       if (seen.has(key)) continue;
       seen.add(key);
+      // A daily clock-time window is judged by its own 'clock' clause, not by word overlap.
+      if (/\d{1,2}:\d{2}\s*(?:and|to|-|–|~|부터)\s*\d{1,2}:\d{2}/.test(part)) continue;
       const neg = NEG_MODAL.exec(part);
       const imp = !neg && !POS_MODAL.test(part) ? IMPLICIT.exec(part) : null;
       let pos = POS_MODAL.exec(part) || (imp ? { index: imp.index + imp[0].length - imp[1].length, 0: imp[1] } : null);
@@ -190,6 +192,8 @@ function buildClauses(decision) {
   if (un) out.push(un);
   const fw = freezeWindow(source);
   if (fw) out.push(fw);
+  const cw = clockWindows(source);
+  if (cw) out.push(cw);
   const region = source.match(/\bonly in ([a-z]{2}-[a-z]+-\d)\b/i) || source.match(/\bonly in (?:the )?[^.]{0,30}?\(([a-z]{2}-[a-z]+-\d)\)/i) || source.match(/\b([a-z]{2}-[a-z]+-\d)\)?\s*에만/i);
   if (region) {
     const before = source.slice(0, region.index);
@@ -245,6 +249,23 @@ function freezeWindow(source) {
   };
   const edges = { startDay: idx(m[1]), startHour: hourAt(m[1]), endDay: idx(m[2]), endHour: hourAt(m[2]) };
   return { text: (sentences(source).find((x) => x.includes(m[0])) || m[0]).replace(/[.\s]+$/, ''), kind: 'freeze', days, ...edges, scope: [], required: [] };
+}
+
+// "must not happen between 06:00 and 08:00 or between 18:00 and 20:00", "02:00~04:00에는 배포할 수 없다":
+// daily clock-time windows during which something is forbidden. Windows may wrap past midnight.
+export function clockWindows(source) {
+  const forbidding = /\b(no|not|never|must not|may not|blocked|frozen|freeze|forbidden|prohibited)\b|금지|없다|없습니다|않는다|않습니다|불가/i;
+  const wins = [];
+  let text = '';
+  for (const sent of sentences(source)) {
+    if (!forbidding.test(sent)) continue;
+    const re = new RegExp(`(?:between\\s+)?(\\d{1,2}):(\\d{2})\\s*(?:and|to|-|–|~|부터)\\s*(\\d{1,2}):(\\d{2})`, 'gi');
+    for (const m of sent.matchAll(re)) {
+      wins.push({ from: Number(m[1]) + Number(m[2]) / 60, to: Number(m[3]) + Number(m[4]) / 60 });
+      text = text || sent.replace(/[.\s]+$/, '');
+    }
+  }
+  return wins.length ? { text, kind: 'clock', windows: wins, scope: [], required: [] } : null;
 }
 
 function limits(source) {
@@ -549,6 +570,17 @@ export function policyViolation(workText, decision) {
         const hour = tm ? Number(tm[tm.length - 2]) + Number(tm[tm.length - 1]) / 60 : null; // day regex has its own group
         const onEdge = hour !== null && ((day === c.startDay && c.startHour !== null && hour >= c.startHour) || (day === c.endDay && c.endHour !== null && hour < c.endHour));
         if (c.days.includes(day) || onEdge) return { s, clause: c, why: `The decision freezes changes in this window: "${c.text}".` };
+      }
+      continue;
+    }
+    if (c.kind === 'clock') {
+      for (const s of work) {
+        const verb = /\b(push\w*|deploy\w*|ship\w*|release\w*|schedul\w*|run|runs|start\w*|trigger\w*)\b|배포|예약|실행|시작/i.exec(s);
+        if (!verb || NEGATED.test(s)) continue;
+        // Hours written as 14:00, 7:30 or 22시; the work is inside a window when any stated time falls in it.
+        const times = [...s.matchAll(/\b(\d{1,2}):(\d{2})\b|(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분)?/g)].map((m) => (m[1] ? Number(m[1]) + Number(m[2]) / 60 : Number(m[3]) + (m[4] ? Number(m[4]) / 60 : 0)));
+        const inside = (h) => c.windows.some((w) => (w.from <= w.to ? h >= w.from && h < w.to : h >= w.from || h < w.to));
+        if (times.length && times.some(inside)) return { s, clause: c, why: `This work is scheduled inside a blocked time window: "${c.text}".` };
       }
       continue;
     }
