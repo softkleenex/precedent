@@ -1,0 +1,86 @@
+[
+ {
+  "id": "910101",
+  "title": "ADR-004: TimescaleDB for engine telemetry",
+  "createdAt": "2026-03-02",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-02-24</p><h2>Context</h2><p>Each aircraft streams engine and vibration readings (EGT, N1/N2, oil pressure) at 1 Hz. Reliability engineers need SQL joins against work orders and component serials.</p><h2>Decision</h2><p>All engine and airframe sensor telemetry is stored in TimescaleDB, running as an extension on our existing PostgreSQL cluster. We will not use InfluxDB (OSS or Cloud) or use Prometheus as a long-term store for sensor telemetry. Prometheus remains fine for service health metrics.</p><h2>Alternatives considered</h2><ul><li>InfluxDB - rejected: Flux/InfluxQL cannot join against relational component data.</li><li>Prometheus with Thanos - rejected: cardinality explodes with per-serial labels.</li><li>Amazon Timestream - rejected: cost at our ingest rate.</li></ul>"
+ },
+ {
+  "id": "910102",
+  "title": "ADR-006: 작업지시 이벤트 메시징은 RabbitMQ 사용",
+  "createdAt": "2026-03-10",
+  "storage": "<p><strong>상태:</strong> 승인됨 &middot; <strong>작성일:</strong> 2026-03-05</p><h2>배경</h2><p>작업지시(Work Order), 부품 불출, 정비사 서명 이벤트를 서비스 간에 전달해야 합니다. 이벤트 처리량은 초당 수백 건 수준이며, 순서 보장과 재시도가 중요합니다.</p><h2>결정</h2><p>서비스 간 내부 이벤트 메시징은 RabbitMQ(quorum queue)로 통일합니다. 내부 이벤트 버스로 Apache Kafka 또는 ActiveMQ를 새로 도입하지 않습니다.</p><h2>검토한 대안</h2><table><tbody><tr><th>대안</th><th>기각 사유</th></tr><tr><td>Apache Kafka</td><td>운영 복잡도가 높고 팀에 운영 경험이 없음</td></tr><tr><td>ActiveMQ Artemis</td><td>클러스터링 안정성 이슈</td></tr><tr><td>Amazon SQS</td><td>순서 보장과 라우팅 요구사항 미충족</td></tr></tbody></table><p>참고: 고객사가 자체 Kafka로 우리 웹훅을 구독하는 것은 이 결정의 범위가 아닙니다.</p>"
+ },
+ {
+  "id": "910103",
+  "title": "Identity provider: Keycloak, self-hosted",
+  "createdAt": "2026-03-18",
+  "storage": "<ac:structured-macro ac:name=\"info\"><ac:rich-text-body><p>Decision record &mdash; Accepted, Q1 2026</p></ac:rich-text-body></ac:structured-macro><h3>What we decided</h3><p>HangarLine authenticates all human users (technicians, planners, airline customer staff) through a self-hosted Keycloak realm per tenant. Hosted identity SaaS such as Auth0, Okta Customer Identity, or Firebase Authentication is not to be used as the primary login system for any HangarLine product.</p><h3>Why</h3><p>Several airline customers require that credentials never leave infrastructure we control, and we need SAML/OIDC brokering to their own IdPs.</p><h3>Note</h3><p>A customer's own Okta or Azure AD may be federated <em>into</em> Keycloak as an external identity provider; that is the supported pattern.</p>"
+ },
+ {
+  "id": "910104",
+  "title": "ADR-009 Release certificate PDFs with Apache PDFBox",
+  "createdAt": "2026-04-01",
+  "storage": "<p><strong>Status:</strong> Accepted</p><h2>Decision</h2><p>EASA Form 1 and FAA 8130-3 release certificates are rendered server-side using Apache PDFBox (Apache 2.0). Commercial or copyleft PDF libraries are excluded from the product: specifically iText and Aspose.PDF.</p><h2>Rationale</h2><ul><li>iText 7+ is AGPL; shipping it to on-prem customers would force source disclosure or a costly licence.</li><li>Aspose.PDF per-developer licensing was judged too expensive.</li><li>PDFBox lets us embed fonts and produce PDF/A-2b which regulators accept for archival.</li></ul>"
+ },
+ {
+  "id": "910105",
+  "title": "ADR-003: Offline tablet sync via Couchbase Mobile (Superseded)",
+  "createdAt": "2025-06-12",
+  "storage": "<p><strong>Status:</strong> <span style=\"color:red\">Superseded by ADR-011 (page 910106)</span> &middot; Originally accepted 2025-05-30</p><h2>Decision</h2><p>Flight-line tablets must synchronise using Couchbase Mobile (Couchbase Lite + Sync Gateway). No custom synchronisation or conflict-resolution code may be written; we rely on the vendor's replication protocol.</p><h2>Context</h2><p>At the time we had two engineers and needed offline task cards quickly.</p>"
+ },
+ {
+  "id": "910106",
+  "title": "ADR-011: Tablet offline storage and sync",
+  "createdAt": "2026-01-20",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; Supersedes ADR-003</p><h2>Decision</h2><p>Flight-line tablet apps persist data in encrypted SQLite (SQLCipher) and sync through our own sync service, which owns conflict resolution. We will not adopt Realm Device Sync, Firebase/Firestore offline persistence, or Couchbase Mobile.</p><h2>Why we moved on from Couchbase</h2><ul><li>Licence cost grew with device count.</li><li>Its generic last-writer-wins conflict handling is unsafe for signed task cards.</li><li>Realm Device Sync was end-of-lifed by MongoDB; Firestore lacks field-level conflict hooks.</li></ul>"
+ },
+ {
+  "id": "910107",
+  "title": "Proposal: four-eyes review for AD compliance edits",
+  "createdAt": "2026-10-08",
+  "storage": "<p><strong>Status:</strong> PROPOSED &mdash; not yet approved by the Quality Board (review scheduled Jan 2027)</p><h2>Proposal</h2><p>Any edit to an Airworthiness Directive (AD) compliance record would require a second authorised user to approve before the change takes effect. Until the Board approves, this is only a draft and is not binding.</p><h2>Open questions</h2><ul><li>How to handle emergency ADs?</li><li>Does the approver need Part-66 B1 licence?</li></ul>"
+ },
+ {
+  "id": "910108",
+  "title": "데이터 레지던시 정책: EU 고객 정비 기록",
+  "createdAt": "2026-05-14",
+  "storage": "<h1>EU 고객 데이터 저장 위치</h1><p>상태: 시행 중 / 담당: 보안·컴플라이언스 팀</p><h2>정책</h2><p>EU 소재 항공사 고객의 정비 기록(작업지시, 태스크카드, 부품 이력, 정비사 서명)은 AWS eu-central-1(프랑크푸르트) 리전에만 저장해야 하며, 백업과 복제본도 EU 리전 안에 있어야 합니다. 이 데이터를 EU 외부 리전이나 EU 외부에서 호스팅되는 SaaS에 복사하는 것을 금지합니다.</p><h2>예외</h2><p>고객 식별 정보를 제거하고 집계한 익명 플릿 분석 데이터(예: 기종별 평균 부품 교체 주기)는 us-east-1 분석 환경으로 전송할 수 있습니다.</p><p>미국 및 기타 지역 고객 데이터는 이 정책의 대상이 아닙니다.</p>"
+ },
+ {
+  "id": "910109",
+  "title": "Records retention: work orders and task cards",
+  "createdAt": "2026-02-02",
+  "storage": "<h2>Policy: Retention of maintenance records</h2><table><tbody><tr><th>Owner</th><td>Quality &amp; Compliance</td></tr><tr><th>Effective</th><td>2026-02-01</td></tr></tbody></table><p>Released work orders, signed task cards and release certificates must be retained for a minimum of seven (7) years from the date of release, mirroring Part-145 record-keeping obligations. No job, script, TTL index or manual action may hard-delete these records before that period ends. Archiving to cold storage is permitted as long as records remain retrievable within 24 hours.</p><h3>Exception</h3><p>Draft work orders that were never released may be purged 90 days after last edit.</p>"
+ },
+ {
+  "id": "910110",
+  "title": "Bulk parts import API: size and rate limits",
+  "createdAt": "2026-04-22",
+  "storage": "<p><em>Standard &mdash; Platform API team</em></p><ul><li>The bulk parts import endpoint accepts at most 500 line items per request.</li><li>Each tenant is limited to 60 requests per minute across all bulk endpoints.</li><li>These ceilings protect the shared inventory database during peak shift-change hours.</li></ul><h3>Exception</h3><p>Initial tenant onboarding migrations run through the internal Migration Tool may submit up to 5,000 items per request, provided the Platform lead has approved the migration window in advance. The rate limit still applies.</p>"
+ },
+ {
+  "id": "910111",
+  "title": "프로덕션 배포 금지 시간대 (플라이트라인 백엔드)",
+  "createdAt": "2026-06-03",
+  "storage": "<h2>배포 제한 정책</h2><p>플라이트라인 태블릿 백엔드(서비스명: flightline-api)는 평일(월~금) UTC 04:00~09:00 사이에 프로덕션 배포, 스키마 마이그레이션, 설정 변경을 해서는 안 됩니다. 이 시간대는 주요 고객사의 아침 출발편 정비가 집중되는 시간입니다.</p><h2>예외</h2><p>Sev-1 장애 핫픽스는 당직 엔지니어링 디렉터의 승인이 있으면 해당 시간대에도 배포할 수 있습니다.</p><p>웹 포털 등 다른 서비스에는 적용되지 않습니다.</p>"
+ },
+ {
+  "id": "910112",
+  "title": "Change control for the life-limited parts (LLP) calculator",
+  "createdAt": "2026-07-07",
+  "storage": "<h1>LLP calculator: change control</h1><p><strong>Rule:</strong> No code change to the life-limited-parts calculation module (<code>llp-engine</code>) may be merged without (1) written approval from the Quality Manager, who holds Part-145 authority, and (2) a green run of the 200-case golden regression suite attached to the pull request.</p><p>This covers the calculation, rounding and cycle-counting logic. UI text, styling and documentation in neighbouring packages are not covered.</p><p>Rationale: an incorrect remaining-life figure can lead to a part flying beyond its certified limit.</p>"
+ },
+ {
+  "id": "910113",
+  "title": "Routing airworthiness-related customer reports",
+  "createdAt": "2026-08-19",
+  "storage": "<h2>Support routing rule</h2><p>Any customer-reported defect that could affect airworthiness (wrong life-limit data, missing AD, incorrect release certificate content) must be escalated to the SAFE Jira project within 1 hour of triage. These reports must never be resolved by general support or placed in the public product backlog, and must not be closed by Zendesk macros.</p><p>Ordinary bugs and feature requests continue to use the normal SUP and PUB queues.</p>"
+ },
+ {
+  "id": "910114",
+  "title": "로그 및 오류 추적에서 개인정보 제외",
+  "createdAt": "2026-09-09",
+  "storage": "<h2>정책</h2><p>정비사 면허번호, 승무원 정보, 개인 연락처 등 개인식별정보(PII)는 애플리케이션 로그에 기록하거나 Sentry SaaS, Datadog 등 외부 SaaS 오류 추적/로그 서비스로 전송해서는 안 됩니다. 사용자 식별이 필요하면 해시 처리된 내부 사용자 ID만 사용하십시오.</p><h2>배경</h2><p>고객 계약서에 개인정보의 제3자 전송 금지 조항이 포함되어 있습니다. 자체 호스팅 환경 내부에서 운영되는 도구는 이 정책의 제한 대상이 아닙니다.</p>"
+ }
+]

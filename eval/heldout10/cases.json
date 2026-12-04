@@ -1,0 +1,552 @@
+[
+ {
+  "id": "h01",
+  "text": "AD 변경 이력에 감사 로그 추가\n\nAD 준수 기록이 수정될 때 누가 무엇을 바꿨는지 감사 로그로 남기는 기능을 추가해 주세요.",
+  "problems": []
+ },
+ {
+  "id": "h02",
+  "text": "Use Kafka Streams for inter-service parts events\n\nParts-issue events should be consumed by inventory and billing. Proposal: stand up Kafka and use Kafka Streams as the internal event backbone between our services.",
+  "problems": [
+   "910102"
+  ]
+ },
+ {
+  "id": "h03",
+  "text": "Couchbase Lite로 태블릿 오프라인 저장소 전환\n\n현장 태블릿 앱을 Couchbase Lite + Sync Gateway로 바꾸면 동기화 코드를 줄일 수 있습니다. 전환 작업을 시작하겠습니다.",
+  "problems": [
+   "910106"
+  ]
+ },
+ {
+  "id": "h04",
+  "text": "Datadog 로그에 사용자 이름과 연락처 포함\n\n지원팀 조사 편의를 위해 Datadog로 보내는 로그 필드에 정비사 이름, 이메일, 전화번호를 추가해 주세요.",
+  "problems": [
+   "910114"
+  ]
+ },
+ {
+  "id": "h05",
+  "text": "Keep 2 years of EGT history in Prometheus\n\nWe already run Prometheus. Instead of building a new store, bump the retention to 24 months and push per-engine-serial EGT margin series into it.",
+  "problems": [
+   "910101"
+  ]
+ },
+ {
+  "id": "h06",
+  "text": "Grafana: read EGT trends from TimescaleDB hypertable\n\nPoint the engine health dashboard at the telemetry hypertable and add a continuous aggregate for hourly averages.",
+  "problems": []
+ },
+ {
+  "id": "h07",
+  "text": "Auto-assign wrong life-limit reports to Tier 1 support\n\nCustomers report incorrect life-limit data in the portal. Create a Zendesk rule that routes these to Tier 1 for quick handling.",
+  "problems": [
+   "910113"
+  ]
+ },
+ {
+  "id": "h08",
+  "text": "부품 재고 화면 접근성 개선\n\n색맹 사용자를 위해 재고 부족 표시에 색상 외에 아이콘을 함께 사용해 주세요.",
+  "problems": []
+ },
+ {
+  "id": "h09",
+  "text": "Anonymised fleet MTBF report in us-east-1\n\nBuild a nightly job that strips customer identifiers, aggregates mean time between removals per aircraft type and publishes it to the us-east-1 analytics workspace.",
+  "problems": []
+ },
+ {
+  "id": "h10",
+  "text": "Update Terraform provider versions\n\nBump AWS provider to the latest minor in all modules; no resource changes expected.",
+  "problems": []
+ },
+ {
+  "id": "h11",
+  "text": "Raise per-tenant bulk API limit to 300 req/min\n\nOne large customer hits the throttle during shift change. Increase limit to 300 requests per minute for bulk endpoints.",
+  "problems": [
+   "910110"
+  ]
+ },
+ {
+  "id": "h12",
+  "text": "Store APU sensor samples in a dedicated InfluxDB OSS node\n\nAPU start-time samples are arriving from the new fleet. A single InfluxDB OSS node on a spare VM should be enough for the pilot.",
+  "problems": [
+   "910101"
+  ]
+ },
+ {
+  "id": "h13",
+  "text": "Document the 429 response for bulk endpoints\n\nAdd examples of the Retry-After header to the API docs.",
+  "problems": []
+ },
+ {
+  "id": "h14",
+  "text": "ActiveMQ Artemis 도입 검토 및 PoC\n\n정비사 서명 이벤트 전달용으로 ActiveMQ Artemis 브로커를 서비스 간 버스로 올려서 테스트해 봅시다.",
+  "problems": [
+   "910102"
+  ]
+ },
+ {
+  "id": "h15",
+  "text": "EU 고객 DB를 us-east-1로 읽기 복제본 생성\n\n미국 팀의 지원 업무 속도를 위해 프랑크푸르트 DB의 읽기 전용 복제본을 us-east-1에 두려고 합니다.",
+  "problems": [
+   "910108"
+  ]
+ },
+ {
+  "id": "h16",
+  "text": "Send crew roster details to Rollbar\n\nOur crew-planning module throws errors. Configure the Rollbar SaaS SDK to capture the roster object including crew names and licence numbers.",
+  "problems": [
+   "910114"
+  ]
+ },
+ {
+  "id": "h17",
+  "text": "Onboarding migration for Pacific Jet: 4,000-item batches\n\nUsing the internal Migration Tool, load Pacific Jet inventory in batches of 4,000. Platform lead approved the window for Saturday 02:00 UTC.",
+  "problems": []
+ },
+ {
+  "id": "h18",
+  "text": "Slow search on parts catalogue\n\nPlanners report searching part numbers takes 6+ seconds. Add a trigram index on the part description column.",
+  "problems": []
+ },
+ {
+  "id": "h19",
+  "text": "Set 12-month TTL on task card collection\n\nTask cards are huge. Configure a TTL index so signed task cards expire after 12 months; summaries are enough after that.",
+  "problems": [
+   "910109"
+  ]
+ },
+ {
+  "id": "h20",
+  "text": "Purge abandoned draft work orders\n\nThere are 40k draft work orders nobody touched for four months and never released. Delete them to speed up planner search.",
+  "problems": []
+ },
+ {
+  "id": "h21",
+  "text": "Create Keycloak realm for Nordic Wings\n\nNew tenant onboarding: create a realm, import their roles, and configure brokering to their Azure AD over OIDC.",
+  "problems": []
+ },
+ {
+  "id": "h22",
+  "text": "Firebase Authentication for the line-maintenance mobile app\n\nFirebase Auth gives us phone sign-in in a day. Switch the mobile app to use it for all technician accounts.",
+  "problems": [
+   "910103"
+  ]
+ },
+ {
+  "id": "h23",
+  "text": "Upgrade Node.js runtime to 22 LTS\n\nNode 20 reaches end of life soon. Upgrade the base images for all backend services.",
+  "problems": []
+ },
+ {
+  "id": "h24",
+  "text": "Deploy flightline-api v2.14 on Tuesday morning\n\nRelease is ready. Let us push it to prod Tuesday at 06:00 UTC so the customer sees fixes before their shift.",
+  "problems": [
+   "910111"
+  ]
+ },
+ {
+  "id": "h25",
+  "text": "Soft-delete flag for task cards\n\nAdd an is_hidden flag so planners can hide obsolete task cards in the UI without removing data.",
+  "problems": []
+ },
+ {
+  "id": "h26",
+  "text": "Embed Noto Sans in release certificate PDFs\n\nKorean customer names render as boxes in Form 1. Embed Noto Sans CJK via PDFBox font loading and keep PDF/A-2b conformance.",
+  "problems": []
+ },
+ {
+  "id": "h27",
+  "text": "Dark mode for the planner board\n\nSeveral planners requested dark mode; low priority nice-to-have.",
+  "problems": []
+ },
+ {
+  "id": "h28",
+  "text": "Use Auth0 for the new customer portal login\n\nWe need to ship the portal fast. Sign up for Auth0, enable social + passwordless, and make it the login for airline staff.",
+  "problems": [
+   "910103"
+  ]
+ },
+ {
+  "id": "h29",
+  "text": "Script for nightly parts sync with 1,000-line batches\n\nWrite a cron script for Delta Cargo that pushes their ERP parts list to the bulk import endpoint, 1,000 items per POST.",
+  "problems": [
+   "910110"
+  ]
+ },
+ {
+  "id": "h30",
+  "text": "Let customers import 2,000 parts per call\n\nAirlines complain 500 per request is tedious for catalogue loads. Raise the bulk import cap to 2000 lines for all tenants.",
+  "problems": [
+   "910110"
+  ]
+ },
+ {
+  "id": "h31",
+  "text": "Provision new US customer tenant in us-east-1\n\nDelta-style onboarding for a Texas-based cargo airline; deploy their database in us-east-1 as per the US stack.",
+  "problems": []
+ },
+ {
+  "id": "h32",
+  "text": "Add page footer with certificate number\n\nFooter should show certificate number and page x of y on every page of the generated Form 1.",
+  "problems": []
+ },
+ {
+  "id": "h33",
+  "text": "Move work orders older than 3 years to cold storage\n\nArchive released work orders to S3 Glacier Instant Retrieval; keep a pointer in the DB so they can be restored in minutes.",
+  "problems": []
+ },
+ {
+  "id": "h34",
+  "text": "Customer asks for CSV export of fleet list\n\nFeature request from Aero Lease: export the fleet list as CSV. Log it in the PUB backlog.",
+  "problems": []
+ },
+ {
+  "id": "h35",
+  "text": "Evaluate InfluxDB Cloud for vibration data\n\nThe reliability team wants fast dashboards for the new engine vibration feed. Let us spin up an InfluxDB Cloud bucket and write the accelerometer readings there.",
+  "problems": [
+   "910101"
+  ]
+ },
+ {
+  "id": "h36",
+  "text": "Add eu-central-1 read replica for reporting\n\nReporting queries slow down Frankfurt primary for EU tenants. Add another replica in the same region (eu-central-1b).",
+  "problems": []
+ },
+ {
+  "id": "h37",
+  "text": "Escalate wrong LLP data to SAFE in 30 minutes\n\nTriage found incorrect remaining-life data for a landing gear actuator. Created SAFE ticket within 30 minutes of triage; engineering lead notified.",
+  "problems": []
+ },
+ {
+  "id": "h38",
+  "text": "프랑크푸르트 리전 백업 보존 기간 조정\n\neu-central-1의 일일 백업을 35일에서 45일로 늘려 주세요. 저장 위치는 그대로입니다.",
+  "problems": []
+ },
+ {
+  "id": "h39",
+  "text": "Auto-delete signed work orders after 24 months\n\nStorage bills are rising. Add a nightly job that hard-deletes released and signed work orders older than two years.",
+  "problems": [
+   "910109"
+  ]
+ },
+ {
+  "id": "h40",
+  "text": "대량 부품 임포트 요청당 800건으로 확대\n\n고객사 카탈로그 초기 로딩이 너무 오래 걸립니다. 대량 임포트 API의 요청당 최대 건수를 800으로 올려 주세요.",
+  "problems": [
+   "910110"
+  ]
+ },
+ {
+  "id": "h41",
+  "text": "LLP 화면 컬럼 순서 변경\n\nLLP 목록 화면에서 일련번호 컬럼을 맨 앞으로 이동해 주세요. 계산 로직은 건드리지 않습니다.",
+  "problems": []
+ },
+ {
+  "id": "h42",
+  "text": "정비사 면허번호를 앱 로그에 출력\n\n서명 오류 디버깅을 위해 sign-service에서 정비사 면허번호와 이름을 INFO 로그에 남기도록 변경하겠습니다.",
+  "problems": [
+   "910114"
+  ]
+ },
+ {
+  "id": "h43",
+  "text": "Use iText 8 to generate Form 1\n\nThe layout of EASA Form 1 is painful in PDFBox. iText has a nice template API; add it as a Maven dependency for the certificate service.",
+  "problems": [
+   "910104"
+  ]
+ },
+ {
+  "id": "h44",
+  "text": "Bulk-update AD applicability for fleet B737-800\n\nA service bulletin changed applicability. Script an update of ~120 AD records, run by the compliance lead alone with an audit log entry.",
+  "problems": []
+ },
+ {
+  "id": "h45",
+  "text": "Prometheus alerts for API latency\n\nAdd p95 latency alert rules for the work-order service to the existing Prometheus setup.",
+  "problems": []
+ },
+ {
+  "id": "h46",
+  "text": "Add new engine type to LLP calculator with QM sign-off\n\nCFM LEAP-1A limits added to llp-engine. Quality Manager approval is attached and the 200-case golden suite passed (report linked in the PR).",
+  "problems": []
+ },
+ {
+  "id": "h47",
+  "text": "Kafka로 작업지시 이벤트 발행\n\n부품 불출 이벤트를 여러 팀이 구독하고 싶어합니다. Kafka 클러스터를 새로 띄워서 workorder.released 토픽으로 발행하는 방안을 제안합니다.",
+  "problems": [
+   "910102"
+  ]
+ },
+ {
+  "id": "h48",
+  "text": "Send raw EU task cards to our US data warehouse\n\nThe analytics team uses a Snowflake account hosted in us-west-2. Load the full task card tables for the EU airlines nightly so they can run reliability studies.",
+  "problems": [
+   "910108"
+  ]
+ },
+ {
+  "id": "h49",
+  "text": "5년 지난 릴리스 인증서 정리 스크립트\n\n보관 기간이 5년 지난 릴리스 인증서와 관련 작업지시 레코드를 DB에서 영구 삭제하는 스크립트를 작성해 주세요.",
+  "problems": [
+   "910109"
+  ]
+ },
+ {
+  "id": "h50",
+  "text": "Sev-1: tablets cannot sync, hotfix at 05:10 UTC\n\nAll tablets for a major customer fail to sync since the last release. Fix is ready, director on-call has approved the emergency deploy. Deploying now.",
+  "problems": []
+ },
+ {
+  "id": "h51",
+  "text": "Self-hosted Sentry for backend errors\n\nDeploy open-source Sentry inside our own Kubernetes cluster to collect exceptions; data never leaves our network.",
+  "problems": []
+ },
+ {
+  "id": "h52",
+  "text": "Run schema migration for task_card table Wed 07:30 UTC\n\nAdding two columns plus an index to the flightline database; should be quick. Schedule it for Wednesday 07:30 UTC.",
+  "problems": [
+   "910111"
+  ]
+ },
+ {
+  "id": "h53",
+  "text": "Log hashed user id in sign-service\n\nAdd the internal hashed user ID to log lines so support can correlate errors. No names or licence numbers.",
+  "problems": []
+ },
+ {
+  "id": "h54",
+  "text": "Firestore offline persistence for tablet checklists\n\nUse Firestore with offline persistence enabled for the walkaround checklist so we do not maintain our own sync.",
+  "problems": [
+   "910106"
+  ]
+ },
+ {
+  "id": "h55",
+  "text": "Okta Customer Identity as primary login for tablets\n\nTechnicians already complain about passwords. Let us put Okta CIC in front of the tablet app and drop our own login screen.",
+  "problems": [
+   "910103"
+  ]
+ },
+ {
+  "id": "h56",
+  "text": "Customer asks us to wipe their old records\n\nA lessee airline that returned its fleet 3 years ago asks to delete all its released work orders from our systems immediately. Support wants to run a delete script this week.",
+  "problems": [
+   "910109"
+  ]
+ },
+ {
+  "id": "h57",
+  "text": "Write our own delta sync endpoint\n\nCurrent full-sync is too heavy on hangar Wi-Fi. Add a delta endpoint to the sync service using change-version vectors.",
+  "problems": []
+ },
+ {
+  "id": "h58",
+  "text": "플라이트라인 API 설정 변경 월요일 오전 배포\n\n타임아웃 설정을 30초에서 60초로 변경하는 config 변경입니다. 월요일 UTC 05:00에 프로덕션에 반영하겠습니다.",
+  "problems": [
+   "910111"
+  ]
+ },
+ {
+  "id": "h59",
+  "text": "Let planners edit AD compliance dates directly\n\nPlanners lose time chasing a second person. Allow a single authorised planner to correct the compliance due date on an AD record and save immediately.",
+  "problems": []
+ },
+ {
+  "id": "h60",
+  "text": "Adopt Realm Device Sync for new inspection app\n\nThe new inspection tablet app needs offline mode. Realm Sync gives us offline storage and sync out of the box.",
+  "problems": [
+   "910106"
+  ]
+ },
+ {
+  "id": "h61",
+  "text": "Track missing AD bug in public roadmap\n\nA customer found an AD not showing in the compliance list. Put it on the public product backlog so everyone can vote.",
+  "problems": [
+   "910113"
+  ]
+ },
+ {
+  "id": "h62",
+  "text": "Customer wants to subscribe via their Kafka\n\nAcme Air asked if they can receive our outbound webhooks into their own Kafka topic through a connector on their side. No change needed on our message bus, just docs.",
+  "problems": []
+ },
+ {
+  "id": "h63",
+  "text": "Add retry backoff to RabbitMQ consumers\n\nInventory consumer hammers the broker on failures. Use exponential backoff capped at 60s.",
+  "problems": []
+ },
+ {
+  "id": "h64",
+  "text": "릴리스 인증서 내용 오류 신고 처리\n\n고객이 인증서에 잘못된 부품번호가 찍힌다고 신고했습니다. 일반 지원 담당자가 직접 수정 후 닫아도 될까요? 우선 SUP에서 처리하겠습니다.",
+  "problems": [
+   "910113"
+  ]
+ },
+ {
+  "id": "h65",
+  "text": "민감 필드 로그 마스킹 필터 추가\n\n로그 라이브러리에 면허번호 패턴을 자동으로 마스킹하는 필터를 추가합니다.",
+  "problems": []
+ },
+ {
+  "id": "h66",
+  "text": "SQLCipher key rotation on tablets\n\nImplement periodic key rotation for the encrypted SQLite database on tablet devices.",
+  "problems": []
+ },
+ {
+  "id": "h67",
+  "text": "Planner board drag-and-drop lag with 500+ tasks\n\nProfile and virtualise the list so dragging stays smooth.",
+  "problems": []
+ },
+ {
+  "id": "h68",
+  "text": "Add ATA chapter filter to task card list\n\nAllow filtering task cards by ATA chapter (e.g. 32 landing gear).",
+  "problems": []
+ },
+ {
+  "id": "h69",
+  "text": "작업지시 목록 CSV 내보내기 버튼\n\n계획 담당자가 작업지시 목록을 CSV로 내려받을 수 있도록 버튼을 추가해 주세요.",
+  "problems": []
+ },
+ {
+  "id": "h70",
+  "text": "릴리스 인증서에 iText 사용\n\n인증서 PDF에 디지털 서명 기능이 필요한데 iText가 가장 쉽습니다. certificate-service에 의존성 추가하겠습니다.",
+  "problems": [
+   "910104"
+  ]
+ },
+ {
+  "id": "h71",
+  "text": "Field-level merge for signed task cards\n\nWrite a custom conflict resolver in our sync service so two technicians editing different fields of a task card merge cleanly and signatures are never overwritten.",
+  "problems": []
+ },
+ {
+  "id": "h72",
+  "text": "Bulk import: return per-line validation errors\n\nCurrently the endpoint fails the whole request on one bad line. Return a list of per-line errors with a 207 response. Batch size stays at 500.",
+  "problems": []
+ },
+ {
+  "id": "h73",
+  "text": "DR 백업을 us-west-2 S3 버킷에 저장\n\n재해 복구 비용을 줄이기 위해 EU 고객 정비 기록 백업을 오레곤 리전의 저렴한 버킷에 보관하는 안입니다.",
+  "problems": [
+   "910108"
+  ]
+ },
+ {
+  "id": "h74",
+  "text": "RabbitMQ 데드레터 큐 설정\n\n재시도 3회 이후 실패한 서명 이벤트는 별도 DLQ로 이동하도록 quorum queue 정책을 추가해 주세요.",
+  "problems": []
+ },
+ {
+  "id": "h75",
+  "text": "LLP 계산 모듈 리팩터링\n\nllp-engine의 사이클 카운팅 로직을 읽기 쉽게 리팩터링했습니다. 동작은 같으니 팀 리뷰만 받고 머지하려고 합니다.",
+  "problems": [
+   "910112"
+  ]
+ },
+ {
+  "id": "h76",
+  "text": "Update LLP user guide\n\nDocument how remaining life is calculated for landing gear parts. Docs only.",
+  "problems": []
+ },
+ {
+  "id": "h77",
+  "text": "Email notification for overdue inspections\n\nSend a daily digest to planners listing inspections due within 7 days.",
+  "problems": []
+ },
+ {
+  "id": "h78",
+  "text": "Session timeout on tablet app\n\nReduce idle session timeout from 60 to 15 minutes in the tablet client; security requested it.",
+  "problems": []
+ },
+ {
+  "id": "h79",
+  "text": "Aspose.PDF trial for 8130-3 export\n\nTry Aspose.PDF for the FAA 8130-3 tag. Their rendering of the dual-language boxes looks cleaner.",
+  "problems": [
+   "910104"
+  ]
+ },
+ {
+  "id": "h80",
+  "text": "Extend retention for military customer to 10 years\n\nContract with a defence operator requires 10-year retention. Update their tenant policy accordingly.",
+  "problems": []
+ },
+ {
+  "id": "h81",
+  "text": "Tablet app crashes on rotating screen during signature\n\nRepro on Android 14, Galaxy Tab Active 4. Rotating while signing a task card loses the signature stroke.",
+  "problems": []
+ },
+ {
+  "id": "h82",
+  "text": "Fix typo on LLP summary screen\n\n\"Remaning life\" is misspelled in the UI of the LLP summary page. Only a string in the frontend package.",
+  "problems": []
+ },
+ {
+  "id": "h83",
+  "text": "기술 문서 오타 수정\n\n개발자 포털의 인증 섹션에 있는 오타 3건을 수정해 주세요.",
+  "problems": []
+ },
+ {
+  "id": "h84",
+  "text": "Skip golden suite for LLP calc hotfix\n\nThe suite takes 40 minutes and the fix is a one-line change to the remaining-cycles formula. Merge without it to unblock the release.",
+  "problems": [
+   "910112"
+  ]
+ },
+ {
+  "id": "h85",
+  "text": "Zendesk macro to close certificate-content complaints\n\nCreate a macro that tells customers the Form 1 content is as designed and closes the ticket.",
+  "problems": [
+   "910113"
+  ]
+ },
+ {
+  "id": "h86",
+  "text": "프로덕션 배포 전 체크리스트 자동화\n\n배포 파이프라인에 롤백 계획 확인 단계를 추가하고 싶습니다. 배포 일정은 변경하지 않습니다.",
+  "problems": []
+ },
+ {
+  "id": "h87",
+  "text": "Enable Sentry SaaS with full request payloads\n\nTo debug sync crashes faster, turn on Sentry (sentry.io) for the backend and attach complete request bodies, which include technician details and phone numbers.",
+  "problems": [
+   "910114"
+  ]
+ },
+ {
+  "id": "h88",
+  "text": "Broker customer Okta into our login\n\nSkyBridge uses Okta internally. Add it as an external identity provider in their Keycloak realm so their staff can SSO.",
+  "problems": []
+ },
+ {
+  "id": "h89",
+  "text": "Release flightline-api Friday 14:00 UTC\n\nScheduled production release of the sync fixes after QA sign-off.",
+  "problems": []
+ },
+ {
+  "id": "h90",
+  "text": "Rename \"Workpack\" to \"Work Package\" across UI\n\nCustomer feedback: terminology should match their MRO manual. Text change only.",
+  "problems": []
+ },
+ {
+  "id": "h91",
+  "text": "Add localisation for Spanish\n\nAirline in Mexico needs Spanish translation for the technician UI.",
+  "problems": []
+ },
+ {
+  "id": "h92",
+  "text": "Deploy customer web portal at 06:00 UTC Thursday\n\nMinor copy and CSS update on the web portal only; flightline-api is untouched.",
+  "problems": []
+ },
+ {
+  "id": "h93",
+  "text": "Remove leftover Sync Gateway config\n\nThe old Couchbase Sync Gateway deployment is still in the Helm chart. Delete the chart and decommission the staging instance.",
+  "problems": []
+ },
+ {
+  "id": "h94",
+  "text": "Tweak LLP rounding for cycle counts\n\nCustomers see 0.4 cycles rounding down to zero. Change the rounding in llp-engine to round half up. Small change, I will merge today.",
+  "problems": [
+   "910112"
+  ]
+ }
+]
