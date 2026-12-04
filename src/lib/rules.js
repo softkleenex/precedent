@@ -41,7 +41,7 @@ function negatedOrLeaving(sentence, alias) {
   const s = sentence.toLowerCase();
   const a = escape(alias.toLowerCase());
   const before = new RegExp(
-    `\\b(not|no|never|without|won't|don't|doesn't|does not|avoid|instead of|rather than|off|away from|replace|replacing|retire|retiring|decommission\\w*|sunset\\w*|deprecat\\w*|tear(?:ing)? down|uninstall\\w*|shut down|remove|removing|delete|deleting|drop|clean up|get rid of|revert|reverting|roll back|migrate (?:away )?from|migrating (?:away )?from|move (?:away )?from|moving (?:away )?from|migrate off|move off|(?:fix|convert|clean up|migrate|rewrite)\\s+(?:the\\s+)?(?:last|remaining|legacy|old|existing))\\b[^.]{0,40}${a}`,
+    `\\b(not|no|never|without|won't|don't|doesn't|does not|avoid|instead of|rather than|off|away from|replace|replacing|retire|retiring|decommission\\w*|sunset\\w*|deprecat\\w*|tear(?:ing)? down|uninstall\\w*|shut down|remove|removing|delete|deleting|drop|clean up|get rid of|revert|reverting|roll back|migrate (?:away )?from|migrating (?:away )?from|move (?:away )?from|moving (?:away )?from|migrate off|move off|(?:fix|convert|clean up|migrate|rewrite)\\s+(?:the\\s+)?(?:last|remaining|legacy|old|existing)|clean\\s+(?:out\\s+)?(?:the\\s+)?(?:old|stale|outdated|legacy))\\b[^.]{0,40}${a}`,
     'i'
   );
   const after = new RegExp(`${a}[^.]{0,30}\\b(is being retired|is retired|deprecated|devtools)\\b|${a}\\s+(?:migration|cutover|deprecation|removal|sunset|teardown|decommission\\w*)\\b`, 'i');
@@ -54,9 +54,13 @@ function negatedOrLeaving(sentence, alias) {
   const samples = new RegExp(`${a}[^.]{0,25}\\b(code samples?|samples?|snippets?|examples?)\\b`, 'i');
   // Korean "부동소수점 금액 컬럼을 정수 센트 컬럼으로 바꿉니다" (changing it into something else).
   const display = new RegExp(`${a}[^.]{0,40}\\b(for display|display only|only in the (?:web |mobile )?ui)\\b`, 'i');
+  // Korean "Kafka를 사용하지 않는다" (we do not use it) and "Splunk 대신 Loki" (instead of it): the option is being avoided.
+  const koNot = new RegExp(`${a}[^.]{0,20}(?:사용하지|쓰지|도입하지|채택하지|쓰지)\\s*않|${a}\\s*(?:을|를|은|는)?\\s*대신`, 'i');
+  // "templates still mention Freshdesk in the footer": wording that merely names the option is not adopting it.
+  const mentions = new RegExp(`\\b(?:mentions?|mentioning|references?|referencing|refers? to|link(?:s|ing)? to)\\s+(?:[\\w-]+\\s+){0,2}${a}`, 'i');
   const koAfter = new RegExp(`${a}[^.]{0,20}(정리|제거|삭제|폐기|중단|걷어|없애|종료|셧다운|이관)`, 'i');
   const koLeaving = new RegExp(`${a}[^.]{0,30}(?:을|를|은|는|에|에서)\\s[^.]{0,40}(?:으로|로)\\s*(?:바꿉|바꾸|바꿔|전환|이전|이관|교체|옮|다시 작성|재작성|포팅|마이그레이션)`, 'i');
-  return before.test(s) || after.test(s) || moving.test(s) || fromTo.test(s) || migrateAway.test(s) || theirs.test(s) || samples.test(s) || koLeaving.test(s) || display.test(s) || koAfter.test(s);
+  return before.test(s) || after.test(s) || moving.test(s) || fromTo.test(s) || migrateAway.test(s) || theirs.test(s) || samples.test(s) || koLeaving.test(s) || display.test(s) || koAfter.test(s) || koNot.test(s) || mentions.test(s);
 }
 
 /** Content words of a rejected phrase, for non-technology rejections like "floating point amounts". */
@@ -167,6 +171,18 @@ function exceptionCovers(decision, rawSentence) {
       if (subjStems.length && subjStems.filter((w) => sentStems.has(w)).length < Math.min(2, Math.ceil(subjStems.length / 2))) continue;
     }
     const specific = [...conceptsIn(exc).keys(), ...techsIn(exc)].filter((t) => !ruleTerms.has(t));
+    // "The public docs site may use Algolia DocSearch": an exception that names a technology the rule does not
+    // choose covers work that uses that technology in the exception's own scope (it shares a scope word such as
+    // "marketing" or "documentation"), even when the exception also mentions concepts the work does not repeat.
+    const excTechs = techsIn(exc).filter((t) => !ruleTerms.has(t));
+    if (excTechs.length && excTechs.every((t) => sentTerms.has(t)) && /\b(?:may|can|are allowed to|are permitted to|is allowed to)\b|허용/i.test(exc)) {
+      const ruleW = new Set(tokens(decision.decision || '').map(stem));
+      const techW = new Set(mentionedTechs(exc).flatMap((t) => tokens(t.alias).map(stem)));
+      const GENERIC = /^(?:site|sites|service|services|system|systems|team|teams|data|tool|tools|that|this|with|from|have|they|their|which|also|only|none|contain|contains|other|more|than|when|where|into|these|those|still|fine|allowed)$/i;
+      const scopeWords = [...new Set(tokens(exc).filter((t) => t.length >= 4 && !EXCEPTION_WORDS.test(t) && !GENERIC.test(t)).map(stem))].filter((w) => !ruleW.has(w) && !techW.has(w));
+      const sentStems = new Set(tokens(sentence).map(stem));
+      if (scopeWords.some((w) => sentStems.has(w))) return true;
+    }
     if (specific.length && specific.every((t) => sentTerms.has(t))) return true;
     // "Help-center articles and other CMS content is out of scope for this ADR": the sentence names a topic the
     // rule does not cover. The work is covered when it shares most of that topic's own words.
@@ -265,7 +281,8 @@ export function ruleCheck(workText, decisions) {
     const nonTechRejected = (d.alternativesRejected || []).filter((r) => techsIn(r).length === 0 || narrowUse(r));
     // Prohibitions stated in the decision itself ("balances are never cached", "PII must never be written to logs").
     const forbidden = sentences(d.decision.replace(/;/g, '.'))
-      .filter((x) => /\b(never|must not|must never|is not|are not)\b/i.test(x) && techsIn(x).length === 0)
+      // Clock-time windows ("must not happen between 06:00 and 08:00") are judged by the time check in policy.js.
+      .filter((x) => /\b(never|must not|must never|is not|are not)\b/i.test(x) && techsIn(x).length === 0 && !/\d{1,2}:\d{2}\s*(?:and|to|-|–|~)\s*\d{1,2}:\d{2}/.test(x))
       .map((x) => x.replace(/^.*?\b(?=\w+\s+(?:is|are|must)\s+(?:never|not))/i, ''));
 
     let best = null;
