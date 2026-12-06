@@ -204,3 +204,92 @@ test('sending personal data to an external LLM needs the LLM, not just personal 
   assert.equal(check(p, 'Draft letters\n\nPass claimant name and policy details to a third-party LLM API.'), 'conflict');
   assert.equal(check(p, 'Debug logging\n\nAdd a debug log of the claimant name in the intake handler.'), 'clear');
 });
+
+test('a policy page with no "Decision" heading still yields a decision from its normative sentences', () => {
+  const p = {
+    id: '30',
+    title: 'Export size limits',
+    storage: '<p>Status: Approved</p><p>A single export request is capped at 50,000 documents. Larger exports must be split into batches.</p><h2>Why</h2><p>The queue must stay responsive.</p>',
+  };
+  const ds = parseDecisions(p);
+  assert.equal(ds.length, 1);
+  assert.match(ds[0].body, /capped at 50,000/);
+  assert.doesNotMatch(ds[0].body, /responsive/); // the "Why" section is not part of the rule
+});
+
+test('a proposed page without a Decision heading does not become a decision', () => {
+  const p = { id: '31', title: 'RFC: freeze Fridays', storage: '<p>Status: Proposed</p><h2>Proposal</h2><p>We propose that deployments must not happen on Fridays.</p>' };
+  assert.equal(parseDecisions(p).length, 0);
+});
+
+test('a daily clock-time window blocks work scheduled inside it and allows work outside it', () => {
+  const p = page(
+    '<h2>Decision</h2><p>Production deployments to a hospital site must not happen between 06:00 and 08:00 or between 18:00 and 20:00 local time.</p>',
+    'ADR-40: Deployment windows'
+  );
+  assert.equal(check(p, 'Nightly deploy\n\nSchedule the production deploy for 07:00 local time.'), 'conflict');
+  assert.equal(check(p, 'Afternoon deploy\n\nSchedule the production deploy for 14:00 local time.'), 'clear');
+});
+
+// --- Cycle 20261204 mechanisms ---
+const searchAdr = page(
+  '<h2>Decision</h2><p>We use OpenSearch for drug catalog search.</p><h2>Alternatives</h2><ul><li>Algolia: rejected, hosted SaaS.</li></ul><h2>Exceptions</h2><p>The public marketing website and the public documentation site contain no PHI and may use Algolia DocSearch.</p>',
+  'ADR-50: Search engine'
+);
+test('an exception naming a technology covers work in its own scope, but not elsewhere', () => {
+  assert.equal(check(searchAdr, 'Add Algolia DocSearch to docs\n\nIntegrate Algolia DocSearch on the public documentation site.'), 'clear');
+  assert.equal(check(searchAdr, 'Add Algolia to the clinical console\n\nUse Algolia for the medication lookup screen.'), 'conflict');
+});
+
+test('Korean negation and "instead of" are not adoption', () => {
+  assert.equal(check(adr, 'Kafka를 사용하지 않는다는 문서 작성\n\n온보딩 문서에 Kafka를 사용하지 않는다고 적는다.'), 'clear');
+  assert.equal(check(adr, 'Kafka 대신 SQS로 이전\n\nKafka 대신 SQS를 사용한다.'), 'clear');
+});
+
+test('wording that merely mentions an option, or cleans old wording, is not adoption', () => {
+  assert.equal(check(adr, 'Clean old Kafka wording in templates\n\nA few templates still mention Kafka in the footer. Replace it with SQS.'), 'clear');
+});
+
+test('an approval rule gated by a duration threshold does not apply to work below it', () => {
+  const p = page(
+    '<h2>Decision</h2><p>Any run that keeps a single valve open for more than 4 continuous hours must be approved by a second authorised user before dispatch.</p>',
+    'ADR-51: Long valve runs'
+  );
+  assert.equal(check(p, 'Add 3-hour preset\n\nAdd a 3-hour run preset; no extra approval needed.'), 'clear');
+  assert.equal(check(p, 'Add 8-hour preset\n\nAdd an 8-hour run preset; no extra approval needed.'), 'conflict');
+});
+
+test('a prohibition qualified by "in any third-party X" rejects the pairing, not the bare noun', () => {
+  const [d] = parseDecisions(page('<h2>Decision</h2><p>Imagery is stored in our own buckets. We will not host grower imagery in any third-party imagery platform.</p>', 'ADR-52: Imagery'));
+  assert.ok(d.alternativesRejected.some((r) => /third-party/.test(r)));
+  assert.ok(!d.alternativesRejected.includes('grower imagery'));
+});
+
+test('a decision that only rejects technologies does not make them "the chosen" ones for their category', () => {
+  const p = page('<h2>Decision</h2><p>Flutter and React Native (including Expo) are rejected for the scanner app because of latency.</p>', 'ADR-53: Scanner client');
+  assert.equal(check(p, 'Redesign the confirm screen in Jetpack Compose\n\nRedesign the medication confirmation screen in Jetpack Compose.'), 'clear');
+  assert.equal(check(p, 'Rewrite scanner in Flutter\n\nRebuild the scan and confirm screens in Flutter for faster iteration.'), 'conflict');
+});
+
+test('a "<technology> for <subject>" category rule only applies to work about that subject', () => {
+  const p = page('<h2>Decision</h2><p>All engine sensor telemetry is stored in TimescaleDB on our PostgreSQL cluster. InfluxDB was rejected.</p>', 'ADR-54: TimescaleDB for engine telemetry');
+  assert.equal(check(p, 'Offline checklists with Firestore\n\nUse Firestore for the tablet walkaround checklist.'), 'clear');
+  assert.equal(check(p, 'Engine telemetry in Firestore\n\nStore the engine telemetry readings in Firestore.'), 'conflict');
+});
+
+test('a ticket that opens the thing in a tool the viewer already has is not adopting that tool', () => {
+  const p = page('<h2>Decision</h2><p>Maps are rendered with MapLibre. Google Maps was rejected.</p>', 'ADR-55: Map library');
+  assert.equal(check(p, 'Directions link\n\nAdd a link that opens the field coordinates in the Google Maps app.'), 'clear');
+  assert.equal(check(p, 'Use Google Maps on the field page\n\nRender the field page with Google Maps.'), 'conflict');
+});
+
+test('file-format acronyms in a rejected phrase are not product names', () => {
+  const p = page('<h2>Decision</h2><p>Rasters are stored as Cloud Optimized GeoTIFFs. Pre-rendered PNG/JPEG tile pyramids were rejected.</p>', 'ADR-56: Raster storage');
+  assert.equal(check(p, 'Add JPEG thumbnails to the list\n\nShow a small JPEG preview next to the name.'), 'clear');
+});
+
+test('a sentence that skips the protected condition complies with a "never delete" rule', () => {
+  const p = page('<h2>Decision</h2><p>A document that belongs to a matter with an active legal hold must never be deleted or purged by any retention job.</p>', 'ADR-57: Legal holds win');
+  assert.equal(check(p, 'Retention job v2\n\nNightly job purges documents past retention but skips any matter with an active legal hold.'), 'clear');
+  assert.equal(check(p, 'Retention job v2\n\nNightly job purges documents past retention, including matters with an active legal hold.'), 'conflict');
+});

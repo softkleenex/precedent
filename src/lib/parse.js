@@ -14,6 +14,10 @@ const CONSEQUENCES_HEADING = /^(consequences|implications|notes|결과|영향)/i
 const EXCEPTION_HEADING = /^(exceptions?|carve-?outs?|out of scope|exemptions?|예외|적용 제외)(?=[\s:：.]|$)/i;
 // Inside an exceptions section, a sentence that restates a prohibition or narrows the exception is not itself a carve-out.
 const NOT_A_CARVEOUT = /\b(?:must not|may not|must never|never|not allowed|(?:does|do|did) not (?:cover|apply)|doesn't (?:cover|apply)|no exception)\b|않는다|않습니다|금지|아니다/i;
+// Sentences that state an obligation, prohibition or limit (used when a page has no explicit "Decision" section).
+const NORMATIVE = /\b(?:must|must not|may not|shall|never|cannot|can't|not allowed|is capped|are capped|capped at|at most|no more than|at least|required|requires?|prohibited|forbidden|only)\b|반드시|해야|없습니다|않습니다|금지|최대|이상|이내|불가/i;
+// Background sections explain a rule but are not the rule.
+const RATIONALE_HEADING = /^(why|rationale|background|context|motivation|이유|배경)(?=[\s:：.]|$)/i;
 const DECISION_LINE = /^(decision|decided|agreed|결정)\s*[:：-]\s*/i;
 
 /** Split storage XHTML into a flat list of blocks: headings, paragraphs and list items. */
@@ -88,6 +92,14 @@ export function rejectedIn(text = '') {
   for (const re of listPatterns) {
     let m;
     while ((m = re.exec(text))) found.push(...trailingNames(m[1].replace(/\s*(?:와|과)\s*(?=[A-Za-z])/g, ' and ')));
+  }
+  // "We will not host grower imagery in any third-party imagery platform" rejects the pairing, not the imagery itself:
+  // keep the whole phrase so unrelated work about "imagery" is not flagged.
+  const qualified = [...text.matchAll(/\b(?:will not|won't|do not|don't|must not|never)\s+(?:introduce|use|store|add|run|host|keep|send|put|publish|upload)\s+([^.;,:]+?)\s+(in|on|with|via|to)\s+(any\s+[^.;,:]+)/gi)];
+  for (const q of qualified) {
+    const bare = q[1].trim();
+    for (let i = found.length - 1; i >= 0; i--) if (found[i] === bare) found.splice(i, 1);
+    found.push(`${bare} ${q[2]} ${q[3].trim()}`);
   }
   // "passwords or build our own login" -> ["passwords", "our own login"]
   return found
@@ -214,6 +226,22 @@ export function parseDecisions(page) {
     const clause = item.split(/;|,\s+(?:and|so|because)\b/)[0].replace(/[.;]$/, '');
     const title = clause.length > 70 ? `${clause.slice(0, 67).replace(/\s+\S*$/, '')}…` : clause;
     out.push(make(item, title.charAt(0).toUpperCase() + title.slice(1)));
+  }
+  // Fallback for pages that state their rule in plain prose with no "Decision" heading (policy pages, FAQs, handbooks):
+  // the normative sentences of an accepted page, outside Exceptions/Why/Notes sections, form the decision.
+  if (!out.length && pageStatus === 'accepted') {
+    const prose = [];
+    let sec = '';
+    for (const b of bs) {
+      if (b.type === 'h') {
+        sec = b.text;
+        continue;
+      }
+      if (EXCEPTION_HEADING.test(sec) || CONSEQUENCES_HEADING.test(sec) || ALTERNATIVES_HEADING.test(sec) || REVISIT_HEADING.test(sec) || RATIONALE_HEADING.test(sec)) continue;
+      if (/^(?:status|author|owner|policy owner|decided|last reviewed|상태|담당|Q\s*:)/i.test(b.text)) continue;
+      if (NORMATIVE.test(b.text)) prose.push(b.text.replace(/^A\s*:\s*/, ''));
+    }
+    if (prose.length) out.push(make(prose.join(' '), page.title.replace(/^(?:FAQ|Policy|Standard)\s*:\s*/i, '')));
   }
   return out;
 }
