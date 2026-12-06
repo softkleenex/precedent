@@ -5,6 +5,7 @@ A benchmark written by the person who writes the rules mostly measures fit. So e
 
 | Frozen set (scored once) | earlier versions (deployed then) | **v2.7 (current)** |
 |---|---|---|
+| **v10: aircraft maintenance software, 94 tickets, 14 pages** | — (candidate rules: same P 0.583 / R 0.175, not shipped) | **P 0.583 / R 0.175 (F1 0.27)** |
 | **v9: precision agriculture, 89 tickets, 14 pages** | — (candidate rules: same P 0.611 / R 0.275, not shipped) | **P 0.611 / R 0.275 (F1 0.38)** |
 | **v8: legal-tech e-discovery, 95 tickets, 14 pages** | — (candidate rules: same P 0.750 / R 0.140, not shipped) | **P 0.750 / R 0.140 (F1 0.24)** |
 | **v7: telecom billing & customer care, 91 tickets, 15 pages** | — (v8 candidate: P 0.840 / R 0.488, not shipped) | **P 0.952 / R 0.465 (F1 0.63)** |
