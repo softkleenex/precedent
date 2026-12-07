@@ -7,7 +7,7 @@ import { storageToText } from './text.js';
 import { mentionedTechs } from './tech.js';
 
 const DECISION_HEADING = /^(?:the\s+|our\s+)?(decision|decisions|outcome|resolution|policy|rule|rules|standard|standards|guideline|guidelines|requirement|requirements|결정|결정 사항|결론|정책|규칙|원칙|기준)(?=[\s:：.]|$)/i;
-const ALTERNATIVES_HEADING = /(alternative|options considered|considered|rejected|기각|대안)/i;
+const ALTERNATIVES_HEADING = /(alternative|options considered|considered|rejected|why not|other options|기각|대안)/i;
 const REVISIT_HEADING = /^(revisit|재검토)/i;
 const CONSEQUENCES_HEADING = /^(consequences|implications|notes|결과|영향)/i;
 // A section titled "Exceptions" / "Scope" / "예외" holds carve-outs even when its sentences use no modal word.
@@ -69,6 +69,19 @@ export function rejectedIn(text = '') {
   for (const re of patterns) {
     let m;
     while ((m = re.exec(text))) found.push(m[1].trim());
+  }
+  // Verb-first and label-style rejections of a single named option:
+  //   "We also rejected Prometheus as the long-term home", "Chargebee - rejected. Built for SaaS…",
+  //   "HiveMQ (hosted or enterprise): rejected on licence cost", "We looked at InfluxDB and rejected it".
+  const NAME_RE = '[A-Z][\\w.+/-]*(?:\\s+[A-Z0-9][\\w.+/-]*){0,2}';
+  const NOT_NAMES = /^(?:We|The|It|This|That|Both|All|Status|Decision|Rule|Why|They|Our|Option|Options)$/;
+  const nameFilter = (n) => !NOT_NAMES.test(n.split(/\s+/)[0]);
+  const verbFirst = new RegExp(`\\b(?:rejected|ruled out|turned down|passed on|dismissed)\\s+(${NAME_RE})`, 'g');
+  const labelStyle = new RegExp(`(${NAME_RE})\\s*(?:\\([^)]*\\))?\\s*[-–—:]\\s*(?:rejected|not chosen|ruled out|declined)\\b`, 'g');
+  const lookedAt = new RegExp(`\\b(?:looked at|considered|evaluated|compared|reviewed|tried|piloted)\\s+(${NAME_RE})\\s+and\\s+(?:rejected|ruled out|dismissed|turned down)\\b`, 'g');
+  for (const re of [verbFirst, labelStyle, lookedAt]) {
+    let m;
+    while ((m = re.exec(text))) if (nameFilter(m[1])) found.push(m[1].trim());
   }
   // Lists of named options turned down together: "Azure Blob Storage and Google Cloud Storage were considered and
   // rejected", "Shift Technology and FRISS were both evaluated and rejected", "We evaluated Camunda 8 and AWS Step
@@ -151,6 +164,8 @@ export function parseDecisions(page) {
       section = b.text;
       continue;
     }
+    // A paragraph that opens with "Exception: …" is a carve-out even when it sits under the decision heading.
+    if (!EXCEPTION_HEADING.test(section) && EXCEPTION_HEADING.test(b.text)) exceptionBlocks.push(b.text);
     if (EXCEPTION_HEADING.test(section) && b.type !== 'h') {
       exceptionBlocks.push(b.text);
     } else if (DECISION_LINE.test(b.text)) {
@@ -182,7 +197,7 @@ export function parseDecisions(page) {
   // Carve-outs only: "Internal tools may …", "… except vendored SDKs". A rule like "X is not allowed" is not an exception.
   const scopeSentences = (text) =>
     sentences(text)
-      .filter((s) => /\b(may|except|exception|unless|exempt|allowed|still|internal|out of scope|does not apply)\b|예외|허용/i.test(s))
+      .filter((s) => /\b(may|except|exception|unless|exempt|allowed|still|internal|out of scope|does not apply|remains? (?:fine|ok|okay|acceptable|allowed)|is (?:fine|ok|okay) (?:for|to))\b|예외|허용/i.test(s))
       // A prohibition ("No other service may integrate …", "X is not allowed") is the rule itself, not a carve-out.
       .filter((s) => !(/\b(not allowed|never allowed|may not|must not|never)\b/i.test(s) || /^\s*no\b/i.test(s) || /\bno\s+(?:new\s+)?\w+(?:\s+\w+)?\s+may\b/i.test(s) || /허용하지 않|허용되지 않|금지|불가/.test(s)) || /\b(except|unless)\b|예외/i.test(s))
       .map((s) => {

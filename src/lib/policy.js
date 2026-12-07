@@ -194,6 +194,8 @@ function buildClauses(decision) {
   if (fw) out.push(fw);
   const cw = clockWindows(source);
   if (cw) out.push(cw);
+  for (const ow of onlyWindows(source)) out.push(ow);
+  for (const mi of minIntervals(decision.title, source)) out.push(mi);
   const region = source.match(/\bonly in ([a-z]{2}-[a-z]+-\d)\b/i) || source.match(/\bonly in (?:the )?[^.]{0,30}?\(([a-z]{2}-[a-z]+-\d)\)/i) || source.match(/\b([a-z]{2}-[a-z]+-\d)\)?\s*에만/i);
   if (region) {
     const before = source.slice(0, region.index);
@@ -532,6 +534,95 @@ function belowGate(clauseText, workText) {
   return stated.length > 0 && stated.every((x) => x <= gateSecs);
 }
 
+// ---------------------------------------------------------------------------------------------
+// Positive time window: "firmware may only be pushed between 01:00 and 05:00 local time".
+// The mirror image of clockWindows(): work that schedules the same kind of change at a clock time
+// OUTSIDE the allowed window breaks the rule.
+// ---------------------------------------------------------------------------------------------
+const ONLY_WORDS = /\bonly\b|\bsolely\b|\bexclusively\b|에만|해서만|만\s*(?:가능|허용)/i;
+const ONLY_RANGE = /(\d{1,2}):(\d{2})\s*(?:and|to|-|–|~|부터|until)\s*(\d{1,2}):(\d{2})/i;
+// Clock times in work text: 14:00, 2pm, 2 PM, 14시.
+const CLOCK_TIME = /\b(\d{1,2}):(\d{2})\s*(am|pm)?\b|\b(\d{1,2})\s*(am|pm)\b|(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분)?/gi;
+export function clockTimesIn(text) {
+  const out = [];
+  for (const m of text.matchAll(CLOCK_TIME)) {
+    let h;
+    if (m[1] !== undefined) {
+      h = Number(m[1]) + Number(m[2]) / 60;
+      if (m[3]) h = (Number(m[1]) % 12) + (m[3].toLowerCase() === 'pm' ? 12 : 0) + Number(m[2]) / 60;
+    } else if (m[4] !== undefined) {
+      h = (Number(m[4]) % 12) + (m[5].toLowerCase() === 'pm' ? 12 : 0);
+    } else {
+      h = Number(m[6]) + (m[7] ? Number(m[7]) / 60 : 0);
+    }
+    out.push(h);
+  }
+  return out;
+}
+function onlyWindows(source) {
+  const out = [];
+  for (const sent of sentences(source)) {
+    // A sentence that forbids a window is handled by clockWindows(); exceptions describe other cases.
+    if (!ONLY_WORDS.test(sent) || /\b(no|not|never|must not|may not)\b\s+(?:\w+\s+){0,3}(?:between|from)\b/i.test(sent) || /\bexcept|unless|exception|예외/i.test(sent)) continue;
+    const m = ONLY_RANGE.exec(sent);
+    if (!m) continue;
+    const body = sent.replace(ONLY_RANGE, ' ');
+    const groups = tokens(body)
+      .filter((t) => t.length >= 4 && !SKIP_WORDS.test(t) && !/^\d/.test(t) && !GENERIC.test(t) && !LIMIT_NOISE.test(t) && !/^(between|local|time|pushed|building|window)$/i.test(t))
+      .map((t) => [...new Set(gloss([t]).map(wstem))]);
+    if (out.some((o) => o.text === sent.replace(/[.\s]+$/, ''))) continue;
+    out.push({
+      text: sent.replace(/[.\s]+$/, ''), kind: 'only-window', scope: [], required: [], groups,
+      window: { from: Number(m[1]) + Number(m[2]) / 60, to: Number(m[3]) + Number(m[4]) / 60 },
+    });
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Minimum interval: "meters are read at a minimum interval of 15 minutes", "no more often than once every
+// 30 seconds", "최소 15분 간격". Work that repeats the same action faster than that breaks the rule.
+// ---------------------------------------------------------------------------------------------
+const MIN_INTERVAL = /\b(?:minimum (?:\w+ )?interval of|no (?:more|faster|sooner) (?:often|frequently)? ?than(?: once)?(?: every)?|not (?:more )?(?:often|frequently) than(?: once)?(?: every)?|at most once (?:every|per|a)|at an interval of at least|at least (?:once )?every)\s+(\d+(?:\.\d+)?)\s*(seconds?|secs?|minutes?|mins?|hours?|hrs?)\b|최소\s*(\d+)\s*(초|분|시간)\s*(?:간격|이상)|(\d+)\s*(초|분|시간)\s*(?:이내|보다 (?:자주|짧은))[^.]{0,12}(?:하지|않)/i;
+function minIntervals(title, source) {
+  const out = [];
+  for (const sent of sentences(source)) {
+    const m = MIN_INTERVAL.exec(sent);
+    if (!m) continue;
+    const secs = m[1] ? parseFloat(m[1]) * UNIT[m[2].toLowerCase()] : m[3] ? parseFloat(m[3]) * UNIT[m[4]] : parseFloat(m[5]) * UNIT[m[6]];
+    if (!Number.isFinite(secs)) continue;
+    const body = `${title} ${sent.replace(MIN_INTERVAL, ' ')}`;
+    const groups = tokens(body)
+      .filter((t) => t.length >= 4 && !SKIP_WORDS.test(t) && !/^\d/.test(t) && !GENERIC.test(t) && !LIMIT_NOISE.test(t) && !/^(minimum|interval|often|frequently|every|once|than|dec-?\d*|adr-?\d*)$/i.test(t))
+      .map((t) => [...new Set(gloss([t]).map(wstem))]);
+    if (groups.length && !out.some((o) => o.text === sent.replace(/[.\s]+$/, ''))) out.push({ text: sent.replace(/[.\s]+$/, ''), kind: 'min-interval', min: secs, groups, scope: [], required: [] });
+  }
+  return out;
+}
+// How often work repeats something: "once per minute", "every 30 seconds", "매분", "5초마다".
+const RATE = /\b(?:once\s+(?:per|a|every)|every|each|per)\s+(\d+(?:\.\d+)?\s*)?(second|sec|minute|min|hour|hr)s?\b|(\d+(?:\.\d+)?)\s*(초|분|시간)\s*(?:마다|간격)|매\s*(초|분|시간)\b/gi;
+export function intervalsIn(text) {
+  const out = [];
+  for (const m of text.matchAll(RATE)) {
+    if (m[2]) out.push({ secs: (m[1] ? parseFloat(m[1]) : 1) * UNIT[m[2].toLowerCase()], index: m.index });
+    else if (m[4]) out.push({ secs: parseFloat(m[3]) * UNIT[m[4]], index: m.index });
+    else out.push({ secs: UNIT[m[5]], index: m.index });
+  }
+  return out;
+}
+
+// A carve-out written on the decision page ("a critical security patch may go out of window", "while a demand-response
+// event is active polling may be increased") covers work that shares at least two distinctive words with it.
+function coveredByException(decision, workText, ruleGroups = []) {
+  const exc = decision.exceptions || '';
+  if (!exc) return false;
+  const ws = new Set(gloss(tokens(workText)).map(wstem));
+  const words = [...new Set(tokens(exc).filter((t) => t.length >= 4 && !SKIP_WORDS.test(t) && !GENERIC.test(t) && !LIMIT_NOISE.test(t)).flatMap((t) => gloss([t]).map(wstem)))];
+  // Words that are the rule's own topic (firmware, controllers) say nothing about whether the carve-out applies.
+  const topic = new Set(ruleGroups.flat());
+  return words.filter((w) => !topic.has(w) && ws.has(w)).length >= 2;
+}
+
 export function policyViolation(workText, decision) {
   const clauses = policyClauses(decision);
   if (clauses.length === 0) return null;
@@ -595,6 +686,30 @@ export function policyViolation(workText, decision) {
         const times = [...s.matchAll(/\b(\d{1,2}):(\d{2})\b|(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분)?/g)].map((m) => (m[1] ? Number(m[1]) + Number(m[2]) / 60 : Number(m[3]) + (m[4] ? Number(m[4]) / 60 : 0)));
         const inside = (h) => c.windows.some((w) => (w.from <= w.to ? h >= w.from && h < w.to : h >= w.from || h < w.to));
         if (times.length && times.some(inside)) return { s, clause: c, why: `This work is scheduled inside a blocked time window: "${c.text}".` };
+      }
+      continue;
+    }
+    if (c.kind === 'only-window') {
+      if (coveredByException(decision, workText, c.groups)) continue;
+      const ws = new Set(gloss(tokens(workText)).map(wstem));
+      if (c.groups.filter((g) => g.some((w) => ws.has(w))).length < Math.min(2, c.groups.length)) continue;
+      for (const s of work) {
+        const verb = /\b(push\w*|deploy\w*|roll(?:ing)?\s*out|ship\w*|release\w*|schedul\w*|run|runs|start\w*|trigger\w*|apply|applies|upgrade\w*|install\w*)\b|배포|예약|실행|시작|적용|교체/i.exec(s);
+        if (!verb || NEGATED.test(s)) continue;
+        const times = clockTimesIn(s);
+        const w = c.window;
+        const inside = (h) => (w.from <= w.to ? h >= w.from && h < w.to : h >= w.from || h < w.to);
+        if (times.length && times.every((h) => !inside(h))) return { s, clause: c, why: `The decision only allows this inside a time window: "${c.text}".` };
+      }
+      continue;
+    }
+    if (c.kind === 'min-interval') {
+      if (coveredByException(decision, workText, c.groups)) continue;
+      const ws = new Set(gloss(tokens(workText)).map(wstem));
+      if (c.groups.filter((g) => g.some((w) => ws.has(w))).length < Math.min(2, c.groups.length)) continue;
+      for (const s of work) {
+        const fast = intervalsIn(s).find((r) => r.secs < c.min);
+        if (fast && !NEGATED.test(s.slice(0, fast.index)) && !/\b(?:push|webhook|event-?driven|change-of-value)\b/i.test(s)) return { s, clause: c, why: `The decision sets a minimum interval: "${c.text}".` };
       }
       continue;
     }

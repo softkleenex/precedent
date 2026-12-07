@@ -24,7 +24,8 @@ for (const c of cases) {
   const r = ruleCheck(c.text, decisions);
   const pred = new Set(r.findings.map((f) => f.decisionId.split(':')[0]));
   for (const a of c.acceptable || []) pred.delete(a);
-  const exp = new Set(c.problems);
+  // Labels may be bare page ids ("7101") or decision ids ("7101:1"); compare at page level either way.
+  const exp = new Set(c.problems.map((x) => String(x).split(':')[0]));
   const t = [...exp].filter((x) => pred.has(x)).length;
   tp += t; fp += pred.size - t; fn += exp.size - t;
   if ((exp.size > 0) === (pred.size > 0)) caseOk++;
