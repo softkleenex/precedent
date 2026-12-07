@@ -19,11 +19,23 @@ const ASKING = /\b(asks? for|asked for|is asking for|question about|asked (?:whe
 // A sentence that is itself a spike or discussion, not a feature that merely mentions comparing.
 const RESEARCH_SENTENCE = /^\W*(?:spike|research|investigate|evaluate|analy[sz]e|discuss|consider|compare)\b|\b(?:revisit|discussion|pricing quote|price comparison)\b|\b(?:should we|whether to|whether we|we can discuss|to be discussed|we looked at|we considered|we evaluated)\b|검토|조사|논의/i;
 // Words that make a sentence about removing or avoiding something rather than doing it.
-const AWAY = /\b(not|no|never|without|stop\w*|no longer|remove\w*|removing|delete\w*|deleting|drop\w*|retire\w*|replace\w*|clean(?:ing)? up|get rid of|away from|off the table|ruled out|decided against|not an option|revert\w*|roll(?:ing)? back|rollback|undo|mov\w* (?:\S+ ){0,3}off|scrub\w*|mask\w*|redact\w*|migrat(?:e|es|ed|ing)|decommission\w*|sunset\w*|deprecat\w*|tear\w* down|uninstall\w*|finish\w* (?:the )?\w+ (?:migration|move|cutover))\b|제거|정리|중단|폐기|없애|마스킹|이관|종료|셧다운|에서 .{0,20}(?:로|으로) (?:옮|이전|전환)/i;
+const AWAY = /\b(not|no|never|without|stop\w*|no longer|remove\w*|removing|delete\w*|deleting|drop\w*|retire\w*|replace\w*|clean(?:ing)? up|get rid of|away from|off the table|ruled out|decided against|not an option|revert\w*|roll(?:ing)? back|rollback|undo|mov\w* (?:\S+ ){0,3}off|scrub\w*|mask\w*|redact\w*|migrat(?:e|es|ed|ing)|decommission\w*|sunset\w*|deprecat\w*|tear\w* down|uninstall\w*|finish\w* (?:the )?\w+ (?:migration|move|cutover))\b|제거|정리|중단|폐기|없애|마스킹|이관|종료|셧다운|대신|에서 .{0,20}(?:로|으로) (?:옮|이전|전환)/i;
 const ADOPT = /\b(use|using|add|adding|set up|spin up|create|build|implement|move|switch|store|send|publish|write|deploy|run|cache|migrate to|replace \w+ with|prototype|expose|offer|bump|change)\b|도입|사용|저장|옮기|발행|추가|구현|바꿉|변경/i;
 
 // Routine upkeep of something that already exists ("rotate the Adyen API key") is not a new violation.
 const HOUSEKEEPING = /^\W*(?:rotate|renew)\b|\b(?:scheduled|quarterly|monthly|automatic|annual)\s+(?:\d+-day\s+)?(?:rotation|renewal)\b/i;
+
+// "purges documents past retention but skips any matter with an active legal hold": the sentence protects the very
+// condition the rule is about, so it complies with a "never delete X" rule instead of breaking it.
+const PROTECTS = /\b(?:skips?|skipping|excludes?|excluding|exempts?|exempting|leaves?\s+(?:\w+\s+)?alone|ignores?\s+(?:any|all|every)|honou?rs?|honou?ring|respects?|respecting)\b\s+(?:any|all|every|the|those)?\s*([^.;]{3,60})/i;
+function protectsCondition(d, sentence) {
+  const m = PROTECTS.exec(sentence);
+  if (!m) return false;
+  const norm = (t) => (t.length > 4 ? t.replace(/s$/, '') : t).slice(0, 6);
+  const rule = new Set(tokens(`${d.title} ${d.decision}`).map(norm));
+  const hit = [...new Set(tokens(m[1]).filter((t) => t.length >= 4).map(norm))].filter((w) => rule.has(w));
+  return hit.length >= 2;
+}
 
 /** A work sentence that names the kebab-case component the decision mandates ("supplier-gateway"). */
 function namesMandatedComponent(d, sentence) {
@@ -41,7 +53,7 @@ function negatedOrLeaving(sentence, alias) {
   const s = sentence.toLowerCase();
   const a = escape(alias.toLowerCase());
   const before = new RegExp(
-    `\\b(not|no|never|without|won't|don't|doesn't|does not|avoid|instead of|rather than|off|away from|replace|replacing|retire|retiring|decommission\\w*|sunset\\w*|deprecat\\w*|tear(?:ing)? down|uninstall\\w*|shut down|remove|removing|delete|deleting|drop|clean up|get rid of|revert|reverting|roll back|migrate (?:away )?from|migrating (?:away )?from|move (?:away )?from|moving (?:away )?from|migrate off|move off|(?:fix|convert|clean up|migrate|rewrite)\\s+(?:the\\s+)?(?:last|remaining|legacy|old|existing))\\b[^.]{0,40}${a}`,
+    `\\b(not|no|never|without|won't|don't|doesn't|does not|avoid|instead of|rather than|off|away from|replace|replacing|retire|retiring|decommission\\w*|sunset\\w*|deprecat\\w*|tear(?:ing)? down|uninstall\\w*|shut down|remove|removing|delete|deleting|drop|clean up|get rid of|revert|reverting|roll back|migrate (?:away )?from|migrating (?:away )?from|move (?:away )?from|moving (?:away )?from|migrate off|move off|(?:fix|convert|clean up|migrate|rewrite)\\s+(?:the\\s+)?(?:last|remaining|legacy|old|existing)|clean\\s+(?:out\\s+)?(?:the\\s+)?(?:old|stale|outdated|legacy))\\b[^.]{0,40}${a}`,
     'i'
   );
   const after = new RegExp(`${a}[^.]{0,30}\\b(is being retired|is retired|deprecated|devtools)\\b|${a}\\s+(?:migration|cutover|deprecation|removal|sunset|teardown|decommission\\w*)\\b`, 'i');
@@ -54,9 +66,16 @@ function negatedOrLeaving(sentence, alias) {
   const samples = new RegExp(`${a}[^.]{0,25}\\b(code samples?|samples?|snippets?|examples?)\\b`, 'i');
   // Korean "부동소수점 금액 컬럼을 정수 센트 컬럼으로 바꿉니다" (changing it into something else).
   const display = new RegExp(`${a}[^.]{0,40}\\b(for display|display only|only in the (?:web |mobile )?ui)\\b`, 'i');
+  // Korean "Kafka를 사용하지 않는다" (we do not use it) and "Splunk 대신 Loki" (instead of it): the option is being avoided.
+  const koNot = new RegExp(`${a}[^.]{0,20}(?:사용하지|쓰지|도입하지|채택하지|쓰지)\\s*않|${a}\\s*(?:을|를|은|는)?\\s*대신`, 'i');
+  // "templates still mention Freshdesk in the footer": wording that merely names the option is not adopting it.
+  const mentions = new RegExp(`\\b(?:mentions?|mentioning|references?|referencing|refers? to|link(?:s|ing)? to)\\s+(?:[\\w-]+\\s+){0,2}${a}`, 'i');
+  // "a link that opens the field in the Google Maps app", "so customers can open it in ArcGIS Pro":
+  // the option is the tool the viewer already has, not something we adopt.
+  const interop = new RegExp(`\\bopen(?:s|ed|ing)?\\b[^.]{0,60}\\b(?:in|with|using)\\s+(?:the\\s+)?${a}|\\b(?:customers?|users?|clients?|growers?)\\s+(?:who\\s+)?(?:are\\s+)?(?:using|use|on)\\s+${a}`, 'i');
   const koAfter = new RegExp(`${a}[^.]{0,20}(정리|제거|삭제|폐기|중단|걷어|없애|종료|셧다운|이관)`, 'i');
   const koLeaving = new RegExp(`${a}[^.]{0,30}(?:을|를|은|는|에|에서)\\s[^.]{0,40}(?:으로|로)\\s*(?:바꿉|바꾸|바꿔|전환|이전|이관|교체|옮|다시 작성|재작성|포팅|마이그레이션)`, 'i');
-  return before.test(s) || after.test(s) || moving.test(s) || fromTo.test(s) || migrateAway.test(s) || theirs.test(s) || samples.test(s) || koLeaving.test(s) || display.test(s) || koAfter.test(s);
+  return before.test(s) || after.test(s) || moving.test(s) || fromTo.test(s) || migrateAway.test(s) || theirs.test(s) || samples.test(s) || koLeaving.test(s) || display.test(s) || koAfter.test(s) || koNot.test(s) || mentions.test(s) || interop.test(s);
 }
 
 /** Content words of a rejected phrase, for non-technology rejections like "floating point amounts". */
@@ -82,7 +101,7 @@ const glossed = (s0) => s0.replace(/\b(?:in-house|our own|hand-rolled|homegrown|
 });
 
 // Product-like names inside a rejected phrase ("EMQX brokers") are enough on their own.
-const COMMON_ACRONYMS = new Set(['API', 'APIS', 'UI', 'SDK', 'SDKS', 'HTTP', 'HTTPS', 'JSON', 'SQL', 'AWS', 'GCP', 'CLI', 'PR', 'PRS', 'ID', 'IDS', 'URL', 'CI', 'CD', 'DB', 'OS', 'IP', 'TLS', 'PII', 'PHI', 'UTC', 'SAML', 'SSO', 'OIDC', 'OAUTH', 'JWT', 'REST', 'CSV', 'PDF', 'HTML', 'CSS', 'DNS', 'VPN', 'SMS', 'MFA', 'RBAC', 'ACL', 'KPI', 'SLA', 'ETL', 'GDPR', 'HIPAA', 'CRM', 'ERP', 'SCIM', 'GA', 'MVP', 'QA', 'EU', 'US', 'KST']);
+const COMMON_ACRONYMS = new Set(['API', 'APIS', 'UI', 'SDK', 'SDKS', 'HTTP', 'HTTPS', 'JSON', 'SQL', 'AWS', 'GCP', 'CLI', 'PR', 'PRS', 'ID', 'IDS', 'URL', 'CI', 'CD', 'DB', 'OS', 'IP', 'TLS', 'PII', 'PHI', 'UTC', 'SAML', 'SSO', 'OIDC', 'OAUTH', 'JWT', 'REST', 'CSV', 'PDF', 'HTML', 'CSS', 'DNS', 'VPN', 'SMS', 'MFA', 'RBAC', 'ACL', 'KPI', 'SLA', 'ETL', 'GDPR', 'HIPAA', 'CRM', 'ERP', 'SCIM', 'GA', 'MVP', 'QA', 'EU', 'US', 'KST', 'JPEG', 'JPG', 'PNG', 'GIF', 'SVG', 'XML', 'YAML', 'TIFF', 'WEBP', 'MP3', 'MP4', 'ZIP', 'TSV', 'XLSX']);
 function productTokens(phrase) {
   return (phrase.match(/[A-Za-z][A-Za-z0-9]*/g) || []).filter(
     (w) => ((/^[A-Z][A-Z0-9]{2,}$/.test(w) && !COMMON_ACRONYMS.has(w.toUpperCase())) || /^[A-Z]?[a-z]+[A-Z][A-Za-z]*$/.test(w))
@@ -93,7 +112,7 @@ function productTokens(phrase) {
  * subject only applies to work about that subject (a CS report cron job is not a connector sync). */
 function subjectOverlap(d, workText) {
   const m = (d.decision || '').match(/^\s*(?:every|each)\s+([^.]*?)\s+(?:is|are|run|runs|uses?|must|goes|go)\b/i) ||
-    (d.decision || '').match(/^\s*(?!we\b|our\b|all\b)([^.]*?)\s+(?:is|are)\s+(?:persisted|stored|written|served|kept|handled|processed|orchestrated|rendered|enqueued|built)\b/i);
+    (d.decision || '').match(/^\s*(?!we\b|our\b)(?:all\s+)?([^.]*?)\s+(?:is|are)\s+(?:persisted|stored|written|served|kept|handled|processed|orchestrated|rendered|enqueued|built)\b/i);
   if (!m) return true;
   const norm = (t) => (t.length > 4 ? t.replace(/s$/, '') : t);
   const subj = tokens(m[1]).filter((t) => t.length >= 4).map(norm);
@@ -135,6 +154,14 @@ function phraseHit(rawPhrase, rawSentence) {
   return words.includes(stems[0]) && hits >= Math.max(2, stems.length - (stems.length >= 4 ? 1 : 0));
 }
 
+// "Flutter and React Native are rejected for ScanSafe", "PII must not be sent to Datadog": no technology is chosen.
+const REJECTION_ONLY = /\b(?:are|is|were)\s+(?:rejected|banned|prohibited|forbidden|not allowed|not permitted|not accepted|ruled out)\b|\b(?:must not|must never|may not|shall not)\s+(?:be\s+)?(?:sent|written|stored|shared|logged|forwarded|exported|passed)\b|해서는 안|하면 안|금지/i;
+// Words that say the decision also picks something ("we use X", "stored in X", "통일한다").
+const CHOOSES = /\b(?:we use|use|uses|using|chosen|choose|standard|standardi[sz]e\w*|live in|lives in|stored in|run on|runs on|only via|only through)\b|사용|통일|채택|선택|표준/i;
+function isRejectionOnly(decisionText = '') {
+  return REJECTION_ONLY.test(decisionText) && !CHOOSES.test(decisionText);
+}
+
 /** Does the decision's exception text exempt this piece of work? */
 function exempted(decision, workText) {
   const exc = (decision.exceptions || '').toLowerCase();
@@ -167,6 +194,18 @@ function exceptionCovers(decision, rawSentence) {
       if (subjStems.length && subjStems.filter((w) => sentStems.has(w)).length < Math.min(2, Math.ceil(subjStems.length / 2))) continue;
     }
     const specific = [...conceptsIn(exc).keys(), ...techsIn(exc)].filter((t) => !ruleTerms.has(t));
+    // "The public docs site may use Algolia DocSearch": an exception that names a technology the rule does not
+    // choose covers work that uses that technology in the exception's own scope (it shares a scope word such as
+    // "marketing" or "documentation"), even when the exception also mentions concepts the work does not repeat.
+    const excTechs = techsIn(exc).filter((t) => !ruleTerms.has(t));
+    if (excTechs.length && excTechs.every((t) => sentTerms.has(t)) && /\b(?:may|can|are allowed to|are permitted to|is allowed to)\b|허용/i.test(exc)) {
+      const ruleW = new Set(tokens(decision.decision || '').map(stem));
+      const techW = new Set(mentionedTechs(exc).flatMap((t) => tokens(t.alias).map(stem)));
+      const GENERIC = /^(?:site|sites|service|services|system|systems|team|teams|data|tool|tools|that|this|with|from|have|they|their|which|also|only|none|contain|contains|other|more|than|when|where|into|these|those|still|fine|allowed)$/i;
+      const scopeWords = [...new Set(tokens(exc).filter((t) => t.length >= 4 && !EXCEPTION_WORDS.test(t) && !GENERIC.test(t)).map(stem))].filter((w) => !ruleW.has(w) && !techW.has(w));
+      const sentStems = new Set(tokens(sentence).map(stem));
+      if (scopeWords.some((w) => sentStems.has(w))) return true;
+    }
     if (specific.length && specific.every((t) => sentTerms.has(t))) return true;
     // "Help-center articles and other CMS content is out of scope for this ADR": the sentence names a topic the
     // rule does not cover. The work is covered when it shares most of that topic's own words.
@@ -207,7 +246,7 @@ function aboutRemoving(summary, best, chosen) {
 }
 
 // Bump when rule behaviour changes so cached issue checks are recomputed.
-export const RULES_VERSION = 7;
+export const RULES_VERSION = 8;
 
 // What part of the system a decision or a piece of work is about. A firmware language rule says nothing
 // about backend services, and a backend rule says nothing about the docs site.
@@ -260,12 +299,19 @@ export function ruleCheck(workText, decisions) {
     // "PostgreSQL full-text search" rejects a use of PostgreSQL, not PostgreSQL itself.
     const narrowUse = (r) => tokens(r.replace(new RegExp(mentionedTechs(r).map((t) => escape(t.alias)).join('|') || '$^', 'ig'), '')).filter((t) => t.length >= 4).length >= 2;
     const rejectedTechs = new Set((d.alternativesRejected || []).filter((r) => !narrowUse(r)).flatMap((r) => techsIn(r)));
-    const chosen = new Set((d.chosen && d.chosen.length ? d.chosen : techsIn(d.decision)).filter((t) => !rejectedTechs.has(t)));
+    // A tech the decision itself names as the thing to use is never "rejected" just because another rejected
+    // product shares its category alias (AWS IoT Core is MQTT-based, yet the decision chooses MQTT).
+    for (const t of d.chosen && d.chosen.length ? d.chosen : []) if (!rejectedText.toLowerCase().includes(String(t).toLowerCase())) rejectedTechs.delete(t);
+    // A decision that only forbids or rejects ("Flutter is rejected", "must not be sent to Datadog") chooses nothing,
+    // so the technologies it names must not be treated as the team's pick for their category.
+    if (isRejectionOnly(d.decision)) for (const t of techsIn(d.decision)) rejectedTechs.add(t);
+    const chosen = new Set((isRejectionOnly(d.decision) ? [] : d.chosen && d.chosen.length ? d.chosen : techsIn(d.decision)).filter((t) => !rejectedTechs.has(t)));
     const chosenCats = new Set(mentionedTechs(d.decision).filter((t) => chosen.has(t.name)).map((t) => t.category));
     const nonTechRejected = (d.alternativesRejected || []).filter((r) => techsIn(r).length === 0 || narrowUse(r));
     // Prohibitions stated in the decision itself ("balances are never cached", "PII must never be written to logs").
     const forbidden = sentences(d.decision.replace(/;/g, '.'))
-      .filter((x) => /\b(never|must not|must never|is not|are not)\b/i.test(x) && techsIn(x).length === 0)
+      // Clock-time windows ("must not happen between 06:00 and 08:00") are judged by the time check in policy.js.
+      .filter((x) => /\b(never|must not|must never|is not|are not)\b/i.test(x) && techsIn(x).length === 0 && !/\d{1,2}:\d{2}\s*(?:and|to|-|–|~)\s*\d{1,2}:\d{2}/.test(x))
       .map((x) => x.replace(/^.*?\b(?=\w+\s+(?:is|are|must)\s+(?:never|not))/i, ''));
 
     let best = null;
@@ -298,7 +344,7 @@ export function ruleCheck(workText, decisions) {
         for (const r of nonTechRejected) {
           const word = r.split(/\s+/).filter((w) => !/^(?:apache|amazon|aws|google|microsoft|azure)$/i.test(w));
           const pw = productTokens(r)[0] || word[0];
-          if (phraseHit(r, s) && (!AWAY.test(s) || (pw && adoptsViaReplace(s, pw))) && !outOfDomain(`${d.title} ${d.decision}`, s) && !(word.length === 1 && negatedOrLeaving(s, word[0])) && !viaChosen(d, s)) {
+          if (phraseHit(r, s) && (!AWAY.test(s) || (pw && adoptsViaReplace(s, pw))) && !outOfDomain(`${d.title} ${d.decision}`, s) && !(word.length === 1 && negatedOrLeaving(s, word[0])) && !(pw && negatedOrLeaving(s, pw)) && !viaChosen(d, s)) {
             best = { relation: 'revisits', s, tech: r };
             break;
           }
@@ -310,7 +356,7 @@ export function ruleCheck(workText, decisions) {
       const v = policyViolation(workText, d);
       // Housekeeping on credentials ("rotate the key") and work done inside the component the rule mandates
       // ("... in supplier-gateway") do not break an obligation about how things are called or stored.
-      if (v && !(HOUSEKEEPING.test(v.s) || namesMandatedComponent(d, v.s))) best = { relation: 'conflicts', s: v.s, tech: v.clause.text, why: v.why, alias: v.alias };
+      if (v && !(HOUSEKEEPING.test(v.s) || namesMandatedComponent(d, v.s) || protectsCondition(d, v.s))) best = { relation: 'conflicts', s: v.s, tech: v.clause.text, why: v.why, alias: v.alias };
     }
     if (!best) continue;
     if (researchOnly) continue;
