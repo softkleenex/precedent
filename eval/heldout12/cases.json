@@ -1,0 +1,557 @@
+[
+ {
+  "id": "h01",
+  "text": "Use InfluxDB for inverter string metrics\n\nSolar inverter string currents are simple append-only series. Spin up an InfluxDB OSS instance just for them so the telemetry Postgres is not loaded by 1,900 inverters.",
+  "problems": [
+   "710201:1"
+  ]
+ },
+ {
+  "id": "h02",
+  "text": "Store vibration waveforms in ClickHouse\n\nThe condition-monitoring team wants raw 25 kHz gearbox vibration snapshots. ClickHouse compresses these far better than anything else. Provision a small cluster and write snapshots there; keep everything else as is.",
+  "problems": [
+   "710201:1"
+  ]
+ },
+ {
+  "id": "h03",
+  "text": "Switch dashboard backend to Amazon Timestream\n\nTimestream is serverless, so we can drop the DB patching for the sensor store. Migrate the nacelle temperature and wind speed series.",
+  "problems": [
+   "710201:1"
+  ]
+ },
+ {
+  "id": "h04",
+  "text": "터빈 SCADA 신호를 InfluxDB로 이전\n\n쿼리 속도가 빠르다고 해서, 신규 풍력단지 3곳의 SCADA 신호는 별도 InfluxDB에 적재하려고 합니다.",
+  "problems": [
+   "710201:1"
+  ]
+ },
+ {
+  "id": "h05",
+  "text": "Add continuous aggregate for 10-minute turbine power\n\nCreate a Timescale continuous aggregate of mean active power per turbine per 10 minutes, with a refresh policy of 5 minutes. Needed for the capacity-factor report.",
+  "problems": []
+ },
+ {
+  "id": "h06",
+  "text": "Grafana panel for inverter efficiency\n\nBuild a panel reading from the telemetry hypertable via the existing PostgreSQL data source. Efficiency = AC power / DC power, bucketed by hour.",
+  "problems": []
+ },
+ {
+  "id": "h07",
+  "text": "Publish gateway readings straight to Kafka\n\nThe new Navarra solar site will have a decent fibre link. Install a Kafka producer on the gateway and publish readings to our Confluent Cloud topic, skipping MQTT.",
+  "problems": [
+   "710215:1"
+  ]
+ },
+ {
+  "id": "h08",
+  "text": "Onboard Leon wind farm via AWS IoT Core\n\nIoT Core has ready-made device provisioning and the commissioning vendor already knows it. Use it for the Leon site gateways.",
+  "problems": [
+   "710215:1"
+  ]
+ },
+ {
+  "id": "h09",
+  "text": "엣지 게이트웨이에서 Kafka로 직접 발행\n\n신규 태양광 사이트 게이트웨이에 Kafka 프로듀서를 설치해서 EMQX를 거치지 않고 바로 Confluent로 보내고 싶습니다.",
+  "problems": [
+   "710215:1"
+  ]
+ },
+ {
+  "id": "h10",
+  "text": "Connect Atacama-2 gateway to AWS IoT Core\n\nThe Atacama-2 site cannot reach our EMQX region reliably. Create the IoT Core thing, certificate and rule that forwards to the bridge service.",
+  "problems": []
+ },
+ {
+  "id": "h11",
+  "text": "Tighten EMQX ACL for gateway clients\n\nEach gateway certificate should only be able to publish under its own site/<site-id>/# topic prefix. Add the ACL rule and a test.",
+  "problems": []
+ },
+ {
+  "id": "h12",
+  "text": "Move the alert-processing service onto Kafka\n\nBackend services (not gateways) need replayable alert history, so use a Kafka topic between the bridge and the alert engine inside the cloud.",
+  "problems": []
+ },
+ {
+  "id": "h13",
+  "text": "Deploy the wind forecast model on SageMaker endpoints\n\nWe want autoscaling and A/B traffic splitting. Package the 48h forecast model and deploy it behind a SageMaker real-time endpoint.",
+  "problems": [
+   "710233:1"
+  ]
+ },
+ {
+  "id": "h14",
+  "text": "Train and serve the solar nowcast on Vertex AI\n\nThe imagery team already uses Vertex for satellite data. Let's host the nowcast model there too.",
+  "problems": [
+   "710233:1"
+  ]
+ },
+ {
+  "id": "h15",
+  "text": "예측 서빙에 Seldon Core 도입\n\nBentoML보다 canary 배포가 편하다고 하니 Seldon Core를 클러스터에 설치해서 신규 예측 모델부터 적용해 보겠습니다.",
+  "problems": [
+   "710233:1"
+  ]
+ },
+ {
+  "id": "h16",
+  "text": "Register the retrained ramp-event model\n\nLog the new gradient boosting model to MLflow with the training run ID and tag it staging, then promote after the backtest passes.",
+  "problems": []
+ },
+ {
+  "id": "h17",
+  "text": "BentoML service: add batch endpoint for day-ahead forecasts\n\nTrading wants 96 quarter-hour values for 300 plants in one call. Add a batch route to the existing BentoML service.",
+  "problems": []
+ },
+ {
+  "id": "h18",
+  "text": "예측 모델 학습용 노트북 환경 개선\n\nJupyterHub 이미지에 최신 lightgbm과 pvlib을 추가해 주세요. 서빙 환경은 변경하지 않습니다.",
+  "problems": []
+ },
+ {
+  "id": "h19",
+  "text": "Add Airflow DAG for the monthly imbalance report\n\nFinance needs the imbalance cost report on the 3rd of each month. Add a DAG to the existing Airflow cluster that runs the SQL and emails the CSV.",
+  "problems": []
+ },
+ {
+  "id": "h20",
+  "text": "Port the meter validation DAG to Temporal\n\nRewrite validate_meter_reads as a Temporal workflow with a retry policy, then disable the Airflow DAG once outputs match for a week.",
+  "problems": []
+ },
+ {
+  "id": "h21",
+  "text": "정산 배치 스케줄러 장애 대응\n\n어젯밤 정산 배치가 한 시간 지연되었습니다. Airflow 스케줄러 파드의 리소스 제한을 늘려 주세요.",
+  "problems": []
+ },
+ {
+  "id": "h22",
+  "text": "Prototype a Rust Modbus reader\n\nTimeboxed spike: read holding registers from the SMA inverter simulator in Rust and compare CPU use with the C++ agent. Not for production.",
+  "problems": []
+ },
+ {
+  "id": "h23",
+  "text": "Fix buffer overflow in the C++ gateway agent\n\nThe IEC 61850 reader overruns a buffer when a report has more than 64 data set entries. Add a bounds check and a regression test.",
+  "problems": []
+ },
+ {
+  "id": "h24",
+  "text": "게이트웨이 신규 기능을 Rust로 작성\n\n펌웨어 팀 해커톤 결과물로 Rust 기반 로그 수집기를 만들었습니다. 파일럿 사이트 한 곳에서 시험해 보려고 합니다.",
+  "problems": []
+ },
+ {
+  "id": "h25",
+  "text": "Use Okta for the maintenance contractor portal\n\nContractors already have Okta accounts through their employer. Configure the portal to authenticate directly against Okta instead of going through our Keycloak.",
+  "problems": [
+   "710275:1"
+  ]
+ },
+ {
+  "id": "h26",
+  "text": "Add local username/password login to the dispatch tool\n\nSSO is down occasionally, so let the dispatch UI keep its own users table with bcrypt hashes as a fallback login.",
+  "problems": [
+   "710275:1"
+  ]
+ },
+ {
+  "id": "h27",
+  "text": "트레이딩 백오피스 로그인에 Azure AD B2C 적용\n\n외부 파트너 직원을 초대하기 쉬워서, 백오피스 인증을 Azure AD B2C로 바꾸는 것을 제안합니다.",
+  "problems": [
+   "710275:1"
+  ]
+ },
+ {
+  "id": "h28",
+  "text": "Add a grid-analyst realm role in Keycloak\n\nCreate role grid-analyst with read-only access to the dispatch log and map it to the AD group GridAnalysts.",
+  "problems": []
+ },
+ {
+  "id": "h29",
+  "text": "Allow Google Workspace sign-in for corporate staff\n\nAdd Google as an identity provider in Keycloak (identity brokering) so staff can use their company Google account for the trading portal.",
+  "problems": []
+ },
+ {
+  "id": "h30",
+  "text": "M2M auth for the new settlement exporter\n\nUse a Keycloak confidential client with the client credentials grant and 5 minute token lifetime.",
+  "problems": []
+ },
+ {
+  "id": "h31",
+  "text": "One-click curtail button for plant operators\n\nAdd a Curtail to 0 MW button on the plant page so the shift dispatcher can react quickly to price spikes. Applies to all plants, e.g. the 85 MW Ostwind farm.",
+  "problems": [
+   "710301:1"
+  ]
+ },
+ {
+  "id": "h32",
+  "text": "Script to apply nightly setpoint profile\n\nThe operations analyst wants a script that sets 70% power limits on the three 90-120 MW wind farms every night at 23:00 using the dispatcher API, run from cron.",
+  "problems": [
+   "710301:1"
+  ]
+ },
+ {
+  "id": "h33",
+  "text": "Let requester approve own setpoint when the second dispatcher is unavailable\n\nNight shift only has one qualified person at weekends. Add a toggle so the same dispatcher can approve their own change on a plant of 60 MW.",
+  "problems": [
+   "710301:1"
+  ]
+ },
+ {
+  "id": "h34",
+  "text": "50 MW 초과 발전소 출력 제한 변경 간소화\n\n승인 단계가 번거로워서, 경험 많은 급전원은 80 MW 발전소의 출력 상한을 혼자 변경할 수 있도록 하고 사후 검토만 하면 어떨까요?",
+  "problems": [
+   "710301:1"
+  ]
+ },
+ {
+  "id": "h35",
+  "text": "Frequency response controller: log setpoint steps\n\nThe automatic FFR controller changes setpoints on 110 MW plants within 2 seconds of a frequency event. Make sure every step is written to the dispatch log with the trigger frequency.",
+  "problems": []
+ },
+ {
+  "id": "h36",
+  "text": "Single-dispatcher setpoint change for the 30 MW solar park\n\nAdd the Brandt solar park (30 MW) to the quick-edit list so the shift dispatcher can change its limit directly.",
+  "problems": []
+ },
+ {
+  "id": "h37",
+  "text": "Send application logs to Datadog US\n\nTurn on the Datadog log forwarder for the Korean metering ingestion service for easier debugging; logs include meter IDs and raw kWh readings.",
+  "problems": [
+   "710318:1"
+  ]
+ },
+ {
+  "id": "h38",
+  "text": "Cross-region replica of the settlement bucket for DR\n\nEnable S3 cross-region replication from ap-northeast-2 to eu-central-1 for the Korean settlement exports bucket.",
+  "problems": [
+   "710318:1"
+  ]
+ },
+ {
+  "id": "h39",
+  "text": "계량 데이터를 Snowflake(미국 리전)에 적재\n\nBI 팀이 Snowflake를 쓰고 싶어합니다. 한국 사이트 15분 계량 데이터를 Snowflake US 계정으로 동기화해 주세요.",
+  "problems": [
+   "710318:1"
+  ]
+ },
+ {
+  "id": "h40",
+  "text": "Aggregated Korea output stats to the EU analytics region\n\nDaily total generation across all Korean solar sites (about 140 meter points) for the group benchmarking dashboard. No meter IDs or counterparties.",
+  "problems": []
+ },
+ {
+  "id": "h41",
+  "text": "Frankfurt backup of German meter data\n\nGerman site metering data is held in eu-central-1. Add a nightly snapshot copy to eu-west-1 for DR.",
+  "problems": []
+ },
+ {
+  "id": "h42",
+  "text": "서울 리전 내 교차 AZ 백업 설정\n\n정산 DB 스냅샷을 ap-northeast-2 안에서 다른 가용 영역에 복제하고 보관 기간을 35일로 설정해 주세요.",
+  "problems": []
+ },
+ {
+  "id": "h43",
+  "text": "Manual bid edit at 10:40 CET\n\nTraders want to adjust the portfolio's wind position after the 10:30 forecast update. Allow the desk to edit the submitted day-ahead bid until 10:50 CET without any additional approval.",
+  "problems": [
+   "710334:1"
+  ]
+ },
+ {
+  "id": "h44",
+  "text": "Move auto-bidder run to 10:40 CET\n\nThe 10:30 weather model finishes earlier now, so schedule the auto-bidder submission at 10:40 CET to use fresher forecasts.",
+  "problems": [
+   "710334:1"
+  ]
+ },
+ {
+  "id": "h45",
+  "text": "Enable manual bid form for all traders until gate closure\n\nRemove the 10:15 cut-off in the bid UI; the exchange accepts bids until 11:00 CET so there is no reason to block us.",
+  "problems": [
+   "710334:1"
+  ]
+ },
+ {
+  "id": "h46",
+  "text": "Desk head sign-off attachment for late bids\n\nAfter 10:15 CET, when a late manual change is entered, require the desk head's sign-off record to be attached before submission.",
+  "problems": []
+ },
+ {
+  "id": "h47",
+  "text": "Intraday bid edits in the UI\n\nIntraday orders for the 15-minute products must be editable until 5 minutes before delivery start. Update the intraday order form.",
+  "problems": []
+ },
+ {
+  "id": "h48",
+  "text": "Manual correction at 09:50 CET\n\nA trader noticed a wrong price on the day-ahead bid. Allow editing the draft before the auto-bidder submits at 10:15.",
+  "problems": []
+ },
+ {
+  "id": "h49",
+  "text": "일간 입찰 마감 알림\n\n10:00 CET에 거래 데스크 채널로 자동 입찰 제출 예정 알림을 보내 주세요.",
+  "problems": []
+ },
+ {
+  "id": "h50",
+  "text": "Nightly purge of invoices older than 2 years\n\nStorage is growing. Add a job that deletes paid invoices and trade confirmations older than 24 months from the archive bucket.",
+  "problems": [
+   "710350:1"
+  ]
+ },
+ {
+  "id": "h51",
+  "text": "Fix settlement statement in place\n\nA wrong volume was found in the March statement. Run an UPDATE on the stored statement row and overwrite the PDF in the archive instead of creating a new version.",
+  "problems": [
+   "710350:1"
+  ]
+ },
+ {
+  "id": "h52",
+  "text": "Lifecycle rule: expire nominations after 3 years\n\nSet an S3 lifecycle policy to expire nomination files 3 years after delivery to reduce cost.",
+  "problems": [
+   "710350:1"
+  ]
+ },
+ {
+  "id": "h53",
+  "text": "계약 상대방 연락처 삭제 요청 처리\n\n거래 상대방 담당자가 GDPR에 따라 개인 연락처 삭제를 요청했습니다. 법무팀 절차에 따라 연락처 필드만 삭제하고 거래 기록은 유지합니다.",
+  "problems": []
+ },
+ {
+  "id": "h54",
+  "text": "Downsample raw telemetry after 90 days\n\nAdd a Timescale policy that rolls 1 Hz turbine data older than 90 days into 1-minute aggregates and drops the raw chunks.",
+  "problems": []
+ },
+ {
+  "id": "h55",
+  "text": "Append corrected version of trade confirmation\n\nImplement the correction flow: write a new version with a reference to the superseded one and keep the original readable.",
+  "problems": []
+ },
+ {
+  "id": "h56",
+  "text": "Raise auto-reset limit to 10 per day\n\nToo many turbines are staying down overnight after nuisance trips. Allow the system to automatically reset a turbine up to 10 times in 24 hours.",
+  "problems": [
+   "710366:1"
+  ]
+ },
+ {
+  "id": "h57",
+  "text": "Auto-reset for gearbox oil temperature trips\n\nMost of these clear after cool-down. Include gearbox and generator fault codes in the auto-reset list to recover production sooner.",
+  "problems": [
+   "710366:1"
+  ]
+ },
+ {
+  "id": "h58",
+  "text": "원격 리셋 버튼에 사유 입력 생략 옵션\n\n긴급 상황에서 시간이 걸리니, 관제 담당자가 고장 코드 확인 없이 바로 원격 리셋을 보낼 수 있는 빠른 버튼을 추가합니다.",
+  "problems": [
+   "710366:1"
+  ]
+ },
+ {
+  "id": "h59",
+  "text": "1 MW 미만 인버터 자동 재시작\n\n500 kW급 태양광 인버터가 구름 때문에 계통 전압 이상으로 정지한 뒤 자동으로 다시 시작되도록 설정을 변경합니다.",
+  "problems": []
+ },
+ {
+  "id": "h60",
+  "text": "Auto-reset up to 2 times for pitch system faults\n\nPitch communication faults usually clear on a first reset. Configure the rule engine to try at most 2 resets in 24 hours, then raise a work order.",
+  "problems": []
+ },
+ {
+  "id": "h61",
+  "text": "Silence PagerDuty for comms-loss alarms, Slack only\n\nPlant communication drops are noisy at night. Route loss-of-comms alarms longer than 5 minutes to #ops-alarms only.",
+  "problems": [
+   "710382:1"
+  ]
+ },
+ {
+  "id": "h62",
+  "text": "Send fire detection alarms by email\n\nSwitch the substation fire detector integration to the email notifier because the PagerDuty plugin is flaky.",
+  "problems": [
+   "710382:1"
+  ]
+ },
+ {
+  "id": "h63",
+  "text": "Use Microsoft Teams for protection trip alarms\n\nThe control room uses Teams now; route relay trip critical alarms to the Teams channel and drop the phone call.",
+  "problems": [
+   "710382:1"
+  ]
+ },
+ {
+  "id": "h64",
+  "text": "Warning alarms to Slack with batching\n\nGroup warning-level inverter alarms into a 5 minute digest in #solar-warnings.",
+  "problems": []
+ },
+ {
+  "id": "h65",
+  "text": "Commissioning test alarms for the new site\n\nThe commissioning team will trigger test trips next week. Route alarms tagged test to #alarm-test only.",
+  "problems": []
+ },
+ {
+  "id": "h66",
+  "text": "Add escalation step to PagerDuty policy\n\nIf the on-call does not acknowledge a critical alarm in 5 minutes, page the shift lead and call the control room line.",
+  "problems": []
+ },
+ {
+  "id": "h67",
+  "text": "임계 알람 라우팅 테스트 자동화\n\n스테이징 환경에서 가짜 보호계전기 트립을 발생시켜 PagerDuty와 관제실 전화 호출이 모두 동작하는지 주간으로 검증하는 테스트를 추가합니다.",
+  "problems": []
+ },
+ {
+  "id": "h68",
+  "text": "Backfill 3 years of turbine data into the new feature store\n\nRun the export job at 14:00 UTC tomorrow against the production telemetry DB. Estimated 40 million rows; it should be done in a few hours.",
+  "problems": [
+   "710399:1"
+  ]
+ },
+ {
+  "id": "h69",
+  "text": "Poll the TSO market API every 2 seconds for prices\n\nFor the new price-spike alerting, call the operator API twice per second per product. We will use the three products currently traded.",
+  "problems": [
+   "710399:2"
+  ]
+ },
+ {
+  "id": "h70",
+  "text": "Each service gets its own TSO client\n\nThe bidder, settlement and monitoring services will each implement their own client against the TSO market API at up to 40 requests per minute so teams are independent.",
+  "problems": [
+   "710399:2"
+  ]
+ },
+ {
+  "id": "h71",
+  "text": "Recompute capacity factors for 2025 on prod DB at office hours\n\nRe-run the capacity factor calculation over all of 2025 (about 300M rows). Start it Monday morning so the analysts have results by lunch.",
+  "problems": [
+   "710399:1"
+  ]
+ },
+ {
+  "id": "h72",
+  "text": "Run reprocessing job on the reporting replica\n\nUse the read replica reporting endpoint to rerun the 2024 availability calculation. About 80M rows.",
+  "problems": []
+ },
+ {
+  "id": "h73",
+  "text": "Nightly backfill at 02:00 UTC\n\nSchedule the 12-month gap-filling job for 02:00 UTC and make it stop at 04:00 UTC if unfinished.",
+  "problems": []
+ },
+ {
+  "id": "h74",
+  "text": "Export 50k rows of event log for audit\n\nProvide a CSV of last month's alarm events from production for the auditor. Roughly 50,000 rows.",
+  "problems": []
+ },
+ {
+  "id": "h75",
+  "text": "TSO API: batch price queries\n\nUse the multi-product endpoint so one request returns all three products, and go through the shared rate-limited client.",
+  "problems": []
+ },
+ {
+  "id": "h76",
+  "text": "Permanent site-to-site VPN for Nordwind Service\n\nThe OEM wants a standing VPN tunnel into the Atacama and Navarra OT networks so their engineers can look at the controllers whenever they like.",
+  "problems": [
+   "710415:1"
+  ]
+ },
+ {
+  "id": "h77",
+  "text": "Store the SCADA historian password as a CI variable\n\nThe deployment pipeline needs to log in to the historian at Navarra. Put the password in a GitLab CI variable for convenience.",
+  "problems": [
+   "710415:1"
+  ]
+ },
+ {
+  "id": "h78",
+  "text": "Shared scada-admin account for night shift\n\nCreate one scada-admin login that the night engineers share on the relay configuration tool, to avoid delays with individual accounts.",
+  "problems": [
+   "710415:1"
+  ]
+ },
+ {
+  "id": "h79",
+  "text": "Remote access to a plant PLC without ticket\n\nRoutine check of a PLC counter. It will only take five minutes, so allow connecting through the bastion without an incident or change number.",
+  "problems": [
+   "710415:1"
+  ]
+ },
+ {
+  "id": "h80",
+  "text": "OT 원격 접속 세션 녹화 보관 기간\n\n배스천 호스트의 세션 녹화 파일을 1년간 보관하도록 S3 수명 주기 규칙을 설정해 주세요.",
+  "problems": []
+ },
+ {
+  "id": "h81",
+  "text": "Emergency Nordwind access during blade-pitch failure\n\nTurbine row C lost pitch control during the storm. Enable the Nordwind emergency account for 3 hours, shift lead was called, ticket to follow tomorrow.",
+  "problems": []
+ },
+ {
+  "id": "h82",
+  "text": "Update PV soiling loss model coefficients\n\nUse the new rain-wash coefficient from the spring calibration; add a unit test with the Atacama data set.",
+  "problems": []
+ },
+ {
+  "id": "h83",
+  "text": "Weekly report: availability by OEM\n\nSend a summary email every Monday listing availability per turbine model and OEM, from the existing continuous aggregates.",
+  "problems": []
+ },
+ {
+  "id": "h84",
+  "text": "발전소 목록 화면 정렬 버그 수정\n\n설비 용량 기준으로 정렬하면 MW와 kW 단위가 섞여서 순서가 잘못 표시됩니다.",
+  "problems": []
+ },
+ {
+  "id": "h85",
+  "text": "Onboard the new 40 MW Brandt battery system to the asset registry\n\nAdd the asset, its meters and the Modbus register map; no dispatch workflow changes yet.",
+  "problems": []
+ },
+ {
+  "id": "h86",
+  "text": "Meter data gap alert\n\nCreate a warning-level alert when a meter has no readings for 30 minutes during daylight.",
+  "problems": []
+ },
+ {
+  "id": "h87",
+  "text": "정비 포털 한국어 번역 누락 수정\n\n작업 지시서 상세 화면의 일부 버튼이 영어로 표시됩니다.",
+  "problems": []
+ },
+ {
+  "id": "h88",
+  "text": "Check expired TLS client certificates on gateways\n\nBuild a report of gateway certificates expiring within 60 days and notify OT security.",
+  "problems": []
+ },
+ {
+  "id": "h89",
+  "text": "Spike: compare PyTorch vs LightGBM for icing prediction\n\nTime-boxed two days, results as a wiki page. Models would be registered the usual way if adopted.",
+  "problems": []
+ },
+ {
+  "id": "h90",
+  "text": "Trading desk: show gate closure countdown\n\nAdd a visible countdown timer to the bid page toward 10:15 CET auto-submission and 11:00 CET gate closure.",
+  "problems": []
+ },
+ {
+  "id": "h91",
+  "text": "Keycloak 역할 매핑 문서화\n\n정비 포털과 백오피스에 사용하는 Keycloak 역할 목록과 AD 그룹 매핑을 위키에 정리해 주세요.",
+  "problems": []
+ },
+ {
+  "id": "h92",
+  "text": "풍력 출력 예측 정확도 주간 리포트\n\nMLflow에 기록된 지표를 이용해 모델별 MAE를 매주 월요일 메일로 발송합니다.",
+  "problems": []
+ },
+ {
+  "id": "h93",
+  "text": "한국 사이트 계량 데이터 서울 리전 DB 용량 증설\n\n정산 DB 스토리지를 500GB에서 1TB로 늘려 주세요. 리전 변경은 없습니다.",
+  "problems": []
+ },
+ {
+  "id": "h94",
+  "text": "45 MW 풍력단지 출력 상한 변경 이력 조회 화면\n\n급전 로그에서 기간별로 출력 제한 변경 내역을 검색할 수 있도록 필터를 추가합니다. 읽기 전용입니다.",
+  "problems": []
+ },
+ {
+  "id": "h95",
+  "text": "거래 확인서 PDF 폰트 깨짐 수정\n\n한글이 포함된 상대방 이름이 PDF에서 깨져 보입니다. 보관본은 건드리지 않고 렌더러만 수정합니다.",
+  "problems": []
+ }
+]

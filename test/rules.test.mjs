@@ -293,3 +293,30 @@ test('a sentence that skips the protected condition complies with a "never delet
   assert.equal(check(p, 'Retention job v2\n\nNightly job purges documents past retention but skips any matter with an active legal hold.'), 'clear');
   assert.equal(check(p, 'Retention job v2\n\nNightly job purges documents past retention, including matters with an active legal hold.'), 'conflict');
 });
+
+test('rejected options are read from "X - rejected", "rejected X" and "looked at X and rejected it"', () => {
+  const [a] = parseDecisions(page('<h2>Decision</h2><p>Meter readings are stored in TimescaleDB.</p><h2>Why not the others</h2><p>Chargebee - rejected. Built for SaaS subscriptions.</p>', 'DEC-1: Readings storage'));
+  assert.ok(a.alternativesRejected.includes('Chargebee'));
+  const [b] = parseDecisions(page('<h2>Decision</h2><p>Readings live in TimescaleDB. We looked at InfluxDB and rejected it: too many sync jobs. We also rejected Prometheus as the long-term home.</p>', 'DEC-2: Readings storage'));
+  assert.ok(b.alternativesRejected.includes('InfluxDB') && b.alternativesRejected.includes('Prometheus'));
+});
+
+test('a paragraph that starts with "Exception:" is a carve-out even under the decision heading', () => {
+  const [d] = parseDecisions(page('<h2>Firmware window</h2><p>Firmware updates may only be pushed between 01:00 and 05:00.</p><p>Exception: a critical security patch may go out of window with written approval.</p>', 'DEC-3: Firmware window'));
+  assert.match(d.exceptions, /critical security patch/);
+});
+
+test('work scheduled outside an "only between HH:MM and HH:MM" window conflicts, inside it and exceptions do not', () => {
+  const p = page('<h2>Firmware window</h2><p>Firmware updates to door controllers may only be pushed between 01:00 and 05:00 local building time.</p><p>Exception: a critical security patch may go out of window when the Head of Security approves in writing.</p>', 'DEC-4: Firmware window');
+  assert.equal(check(p, 'Roll out door controller firmware\n\nSchedule the firmware push for 14:00 tomorrow.'), 'conflict');
+  assert.equal(check(p, 'Roll out door controller firmware\n\nSchedule the firmware push for 2pm tomorrow.'), 'conflict');
+  assert.equal(check(p, 'Roll out door controller firmware\n\nSchedule the firmware push for 03:00 tomorrow.'), 'clear');
+  assert.equal(check(p, 'Critical door controller firmware patch\n\nThe Head of Security approved in writing; push the critical security firmware patch at 11:00.'), 'clear');
+});
+
+test('polling faster than a minimum interval conflicts, slower or push-based does not', () => {
+  const p = page('<h2>Polling</h2><p>Meters are read at a minimum interval of 15 minutes. Software must not poll a meter more often than that.</p>', 'DEC-5: Meter polling interval');
+  assert.equal(check(p, 'Faster previews\n\nPoll all meters once per minute.'), 'conflict');
+  assert.equal(check(p, 'Faster previews\n\nPoll all meters every 30 minutes.'), 'clear');
+  assert.equal(check(p, 'Faster previews\n\nSubscribe to push events from the meters, no polling.'), 'clear');
+});
