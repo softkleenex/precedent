@@ -1,0 +1,544 @@
+[
+ {
+  "id": "d01",
+  "text": "Vendor review: spreadsheet comparing PSP fees\n\nFinance wants a read-only comparison of Adyen interchange++ against Stripe's published pricing for the annual vendor review. No code changes.",
+  "problems": []
+ },
+ {
+  "id": "d02",
+  "text": "점주 월 구독료 Stripe Billing으로 청구\n\nPOS 구독료 청구 로직을 직접 만들기 번거로워서 Stripe Billing을 붙여 자동 갱신과 인보이스 메일을 처리하려고 합니다.",
+  "problems": [
+   "2031617"
+  ]
+ },
+ {
+  "id": "d03",
+  "text": "알레르겐 입력을 선택 사항으로 변경\n\n점주들이 메뉴 올리는 속도가 느리다는 불만이 많아서, 게시할 때 알레르겐 체크를 건너뛸 수 있게 해 주세요.",
+  "problems": [
+   "2031826"
+  ]
+ },
+ {
+  "id": "d04",
+  "text": "정산 웹훅 전용 Lambda Function URL 생성\n\n결제사 정산 완료 웹훅을 받기 위해 별도 Lambda를 만들고 Function URL을 파트너에게 전달합니다.",
+  "problems": [
+   "2031795"
+  ]
+ },
+ {
+  "id": "d05",
+  "text": "Prototype refund saga on Temporal in sandbox\n\nSpike for the architecture review: model the capture/refund/notify flow as a Temporal workflow. Not for production.",
+  "problems": []
+ },
+ {
+  "id": "d06",
+  "text": "Order batching: Google Distance Matrix\n\nCompute pairwise drive times for candidate order batches via Google Distance Matrix instead of the Mapbox Matrix call.",
+  "problems": [
+   "2031688"
+  ]
+ },
+ {
+  "id": "d07",
+  "text": "Publish marketing landing page changes Saturday\n\nSwap the hero banner on the public marketing site for the weekend promo. It is a static site, not POS-facing.",
+  "problems": []
+ },
+ {
+  "id": "d08",
+  "text": "Auto-save menu item drafts\n\nDrafts should save every 30 seconds even if allergens are not filled in yet; publishing still goes through validation.",
+  "problems": []
+ },
+ {
+  "id": "d09",
+  "text": "Add Stripe Terminal readers for counter-service pilots\n\nStripe's BBPOS readers are cheaper per unit than our current hardware. Let's integrate the Stripe Terminal SDK in the POS app and take in-store card payments through it for the three new counter-service stores.",
+  "problems": [
+   "2031617"
+  ]
+ },
+ {
+  "id": "d10",
+  "text": "Elastic Cloud 검색 클러스터 신규 생성\n\n검색 팀이 쓰는 쿼리 기능이 더 풍부해서 Elastic Cloud 호스티드 클러스터를 따로 만들어 메뉴 인덱스를 올립니다.",
+  "problems": [
+   "2031655"
+  ]
+ },
+ {
+  "id": "d11",
+  "text": "익명화 배치 잡 성능 개선\n\n13개월 경과 주문을 익명화하는 야간 배치가 새벽 시간대를 넘깁니다. 파티션 단위로 병렬 처리하도록 수정합니다.",
+  "problems": []
+ },
+ {
+  "id": "d12",
+  "text": "Geocode new restaurant addresses with Google Geocoding\n\nOnboarding sometimes fails on Mapbox geocoding for rural addresses; switch the onboarding service to Google's Geocoding API.",
+  "problems": [
+   "2031688"
+  ]
+ },
+ {
+  "id": "d13",
+  "text": "Raise default partner API limit to 500 req/min\n\nPartners are asking for more headroom. Bump the global per-key limit from 100 to 500 per minute.",
+  "problems": [
+   "2031811"
+  ]
+ },
+ {
+  "id": "d14",
+  "text": "Dispatch support console as a Flutter desktop app\n\nInternal-only tool for our ops staff, shipped through MDM and never published to a store. Flutter desktop lets us reuse widgets from the prototype.",
+  "problems": []
+ },
+ {
+  "id": "d15",
+  "text": "Return Retry-After header on 429 responses\n\nPartner API should tell clients how many seconds to wait. Keep the 100/min limit untouched.",
+  "problems": []
+ },
+ {
+  "id": "d16",
+  "text": "Use Google Directions API for courier ETA\n\nMapbox ETAs are off in the old town. Call Google Maps Directions for courier route time estimates and show those in the app.",
+  "problems": [
+   "2031688"
+  ]
+ },
+ {
+  "id": "d17",
+  "text": "Cache Mapbox Matrix results for repeated restaurant pairs\n\nCut API cost by caching matrix responses for 10 minutes keyed by restaurant pair and time bucket.",
+  "problems": []
+ },
+ {
+  "id": "d18",
+  "text": "KDS tablets drop connection - move to Socket.IO\n\nThe MQTT client on the Android kitchen display keeps disconnecting. Replace it with a Socket.IO connection to the order service for pushing new tickets.",
+  "problems": [
+   "2031632"
+  ]
+ },
+ {
+  "id": "d19",
+  "text": "분석 웨어하우스에 전화번호 원본 36개월 보관\n\n재방문 분석을 위해 주문 테이블의 고객 전화번호를 해시하지 않고 3년치 유지해 주세요.",
+  "problems": [
+   "2031761"
+  ]
+ },
+ {
+  "id": "d20",
+  "text": "세금계산서용 인보이스 7년 보관 파티션 추가\n\n회계팀 요청으로 인보이스 테이블을 연도별 파티션으로 나누고 보관 정책을 7년으로 설정합니다.",
+  "problems": []
+ },
+ {
+  "id": "d21",
+  "text": "Deploy menu-sync v2 Tuesday morning\n\nCanary at 10:00 local on Tuesday, full rollout after the metrics look healthy for an hour.",
+  "problems": []
+ },
+ {
+  "id": "d22",
+  "text": "webhook-ingress 서명 검증 추가\n\n신규 쿠폰 업체의 HMAC 서명을 webhook-ingress에서 검증하도록 설정을 추가합니다.",
+  "problems": []
+ },
+ {
+  "id": "d23",
+  "text": "OpenSearch nori 분석기 사용자 사전 추가\n\n'떡볶이', '마라탕' 같은 신조어가 잘못 분리됩니다. OpenSearch 인덱스의 nori 사용자 사전에 단어를 추가해 주세요.",
+  "problems": []
+ },
+ {
+  "id": "d24",
+  "text": "배달대행사 상태 콜백을 dispatch 서비스에서 직접 수신\n\n지연을 줄이려고 대행사가 dispatch 서비스의 공개 URL로 바로 상태 콜백을 보내도록 설정합니다.",
+  "problems": [
+   "2031795"
+  ]
+ },
+ {
+  "id": "d25",
+  "text": "Fix settlement report for Ohio franchise Square terminals\n\nThe daily CSV from the legacy Square readers in the Ohio pilot misses tip amounts. Patch the reconciliation job; terminals are being retired in March.",
+  "problems": []
+ },
+ {
+  "id": "d26",
+  "text": "CSV 일괄 업로드 시 알레르겐 컬럼이 비어 있어도 게시\n\n대형 프랜차이즈 점주가 천 개 메뉴를 올립니다. 알레르겐 열이 비면 경고만 띄우고 바로 게시되도록 해 주세요.",
+  "problems": [
+   "2031826"
+  ]
+ },
+ {
+  "id": "d27",
+  "text": "Show brand and last four digits on receipts\n\nPrint 'Visa **** 4242' on the diner receipt using the stored token metadata returned by the payment provider.",
+  "problems": []
+ },
+ {
+  "id": "d28",
+  "text": "New loyalty tab built with React Native\n\nAdd the points and rewards tab to the diner app as an embedded React Native module so web devs can contribute.",
+  "problems": [
+   "2031670"
+  ]
+ },
+ {
+  "id": "d29",
+  "text": "Expose /coupons/callback on loyalty service\n\nThe coupon vendor needs to post redemption events. Open a public route on the loyalty service rather than waiting on the gateway team.",
+  "problems": [
+   "2031795"
+  ]
+ },
+ {
+  "id": "d30",
+  "text": "Release payment-gateway change Monday 00:30 local\n\nLow traffic window after the freeze ends on Sunday 23:00; deploy the retry-policy change then.",
+  "problems": []
+ },
+ {
+  "id": "d31",
+  "text": "알레르겐 체크박스에 아이콘 추가\n\n14종 알레르겐 체크박스 옆에 직관적인 아이콘을 넣어 점주가 쉽게 구분할 수 있도록 합니다.",
+  "problems": []
+ },
+ {
+  "id": "d32",
+  "text": "Save card number encrypted for faster reorders\n\nSo diners don't have to retype their card, store the card number and expiry encrypted with KMS in our users DB and prefill checkout.",
+  "problems": [
+   "2031744"
+  ]
+ },
+ {
+  "id": "d33",
+  "text": "Add test for log scrubber regex on 16-digit sequences\n\nMake sure the logging middleware redacts anything that looks like a card number before it leaves the process.",
+  "problems": []
+ },
+ {
+  "id": "d34",
+  "text": "Roll out KDS firmware and gateway config to all stores Friday 18:30\n\nPush the new KDS gateway config to every store after the dinner prep rush starts to catch real traffic.",
+  "problems": [
+   "2031780"
+  ]
+ },
+ {
+  "id": "d35",
+  "text": "메뉴 검색 Algolia로 교체\n\n자동완성과 오타 보정이 좋다고 해서 Algolia 인덱스를 만들고 앱의 음식점/메뉴 검색을 옮기려고 합니다.",
+  "problems": [
+   "2031655"
+  ]
+ },
+ {
+  "id": "d36",
+  "text": "Disable throttling on partner API during Black Friday promo\n\nTurn off the rate limiter for the weekend so promo traffic from loyalty partners is never rejected.",
+  "problems": [
+   "2031811"
+  ]
+ },
+ {
+  "id": "d37",
+  "text": "Scale EMQX cluster to 3 nodes before the holiday peak\n\nAdd a third node and update the connection limits; run a soak test with 5k simulated devices.",
+  "problems": []
+ },
+ {
+  "id": "d38",
+  "text": "Add reason-code dropdown to refunds\n\nWhen a cashier refunds $30 or less, require choosing a reason (wrong item, cold food, other) and store it with the refund.",
+  "problems": []
+ },
+ {
+  "id": "d39",
+  "text": "고객 배달 주소 이력 영구 보관\n\n재주문 추천 정확도를 높이려고 완료된 주문의 배달 주소를 기간 제한 없이 그대로 보관하고 싶습니다.",
+  "problems": [
+   "2031761"
+  ]
+ },
+ {
+  "id": "d40",
+  "text": "Log full terminal request payloads to debug declines\n\nDeclined card payments are hard to diagnose. Log the complete request body from the payment terminal including card fields in CloudWatch for 7 days.",
+  "problems": [
+   "2031744"
+  ]
+ },
+ {
+  "id": "d41",
+  "text": "Stand up a small WebSocket server for expo screens\n\nThe expo (pass) screens need ticket-ready events. Quickest path is a Node ws server that the order service posts to; skip the broker.",
+  "problems": [
+   "2031632"
+  ]
+ },
+ {
+  "id": "d42",
+  "text": "Run EU courier onboarding service in us-west-2\n\nCapacity is cheaper there and latency is acceptable. Deploy the onboarding service (ID documents, phone numbers) in us-west-2 for all markets.",
+  "problems": [
+   "2031719"
+  ]
+ },
+ {
+  "id": "d43",
+  "text": "Sev1 hotfix for POS crash on split bills\n\nIncident commander approved shipping the fix tonight (Saturday) in the incident channel; patch the POS API and deploy immediately.",
+  "problems": []
+ },
+ {
+  "id": "d44",
+  "text": "Order cancellation flow with AWS Step Functions\n\nImplement the cancel-order workflow (release courier, void payment, notify restaurant) as a Step Functions state machine.",
+  "problems": []
+ },
+ {
+  "id": "d45",
+  "text": "Raise POS device endpoint limit to 1,000 req/min\n\nTerminals call /pos/* over internal mTLS and burst during rush hour; raise their separate limit.",
+  "problems": []
+ },
+ {
+  "id": "d46",
+  "text": "Keep customer names and addresses on completed orders for 5 years\n\nThe disputes team wants to analyse chargebacks across years. Disable the purge for order PII until further notice.",
+  "problems": [
+   "2031761"
+  ]
+ },
+ {
+  "id": "d47",
+  "text": "Nightly export of EU customer addresses to the US warehouse\n\nMarketing wants to compute delivery density by street. Ship the EU delivery addresses to the Snowflake account in us-east.",
+  "problems": [
+   "2031719"
+  ]
+ },
+ {
+  "id": "d48",
+  "text": "Migrate courier app location service to Kotlin coroutines\n\nReplace the callback-based foreground service with a Flow-based implementation to reduce battery drain.",
+  "problems": []
+ },
+ {
+  "id": "d49",
+  "text": "Sync POS table status through Firebase Realtime Database\n\nUse a Firebase RTDB node per store so the floor-plan screens on POS tablets update instantly when a table is cleared.",
+  "problems": [
+   "2031632"
+  ]
+ },
+ {
+  "id": "d50",
+  "text": "Export anonymised orders-per-city counts to global dashboard\n\nDaily aggregate: city, date, order count, no identifiers. Push to the shared warehouse for the exec dashboard.",
+  "problems": []
+ },
+ {
+  "id": "d51",
+  "text": "사장님 앱 신규 개발: 리액트 네이티브 사용\n\n점주용 주문 접수 앱을 앱스토어에 배포할 예정입니다. 웹 개발자 인력을 활용하려고 React Native로 시작하려 합니다.",
+  "problems": [
+   "2031670"
+  ]
+ },
+ {
+  "id": "d52",
+  "text": "Add eu-central-1 read replica for the EU orders database\n\nFor DR drills, create a read replica of the Frankfurt-bound orders cluster and test failover from Ireland.",
+  "problems": []
+ },
+ {
+  "id": "d53",
+  "text": "Internal domain events from order service to SNS\n\nPublish order.completed to an internal SNS topic for the loyalty and analytics services. No external partner involved.",
+  "problems": []
+ },
+ {
+  "id": "d54",
+  "text": "Introduce distance-based delivery fee tiers\n\nFee of $2.99 under 1 km, $3.99 up to 3 km and $5.49 beyond. Add the tier table and apply it in the cart calculation.",
+  "problems": []
+ },
+ {
+  "id": "d55",
+  "text": "New US diner preferences table in us-east-1\n\nStore cuisine preferences for US users in the US cluster; no EU users are included.",
+  "problems": []
+ },
+ {
+  "id": "d56",
+  "text": "Partner API: allow publishing items without allergen data\n\nAggregators complain that their feeds are rejected. Accept published=true with an empty allergens array and let owners fill it in later.",
+  "problems": [
+   "2031826"
+  ]
+ },
+ {
+  "id": "d57",
+  "text": "Handheld POS: require manager PIN for refunds above $50\n\nThe handheld app currently has no refund approval flow. Port the PIN dialog from the fixed terminal for amounts over the limit.",
+  "problems": []
+ },
+ {
+  "id": "d58",
+  "text": "파트너 API 키 하나에 분당 300회 허용\n\n재고 연동 업체 한 곳만 분당 300회까지 호출할 수 있도록 예외 키를 발급해 주세요.",
+  "problems": [
+   "2031811"
+  ]
+ },
+ {
+  "id": "d59",
+  "text": "One-tap reorder using stored payment token\n\nUse the provider's stored payment method reference for returning diners; the app never sees card data.",
+  "problems": []
+ },
+ {
+  "id": "d60",
+  "text": "Alert on webhook-ingress dead letter queue depth\n\nPage the on-call if more than 50 partner webhook messages sit in the DLQ for over 10 minutes.",
+  "problems": []
+ },
+ {
+  "id": "d61",
+  "text": "Let cashiers refund up to $200 without manager PIN on busy shifts\n\nManagers are stuck at the pass during the dinner rush. Raise the cashier refund ceiling so staff can resolve complaints themselves.",
+  "problems": [
+   "2031702"
+  ]
+ },
+ {
+  "id": "d62",
+  "text": "Typo-tolerant dish search with Typesense\n\nDiners misspell 'bibimbap' in a dozen ways. Spin up a Typesense instance next to the app and sync menu items into it for the search box.",
+  "problems": [
+   "2031655"
+  ]
+ },
+ {
+  "id": "d63",
+  "text": "Keep order totals and item counts for 5 years in the reporting mart\n\nNo names, phones or addresses in the mart; just city, date, totals and item counts for trend reports.",
+  "problems": []
+ },
+ {
+  "id": "d64",
+  "text": "고객센터 티켓에 카드번호 입력란 추가\n\n결제 오류 문의 시 상담원이 카드번호 전체를 티켓에 기록해 두면 재처리가 빨라집니다. 입력 필드를 추가해 주세요.",
+  "problems": [
+   "2031744"
+  ]
+ },
+ {
+  "id": "d65",
+  "text": "One-tap 'quick refund' button on the POS\n\nAdd a button on the order screen that issues a full refund of any amount for the cashier role, skipping the PIN prompt to speed up the line.",
+  "problems": [
+   "2031702"
+  ]
+ },
+ {
+  "id": "d66",
+  "text": "Adopt Algolia DocSearch for the public API docs site\n\nThe partner developer docs are static pages; DocSearch is free for open documentation and needs only a crawler config.",
+  "problems": []
+ },
+ {
+  "id": "d67",
+  "text": "Lower free-tier partner limit to 60 req/min\n\nTrial partner keys should be capped at 60 per minute; paid tiers stay at the standard 100.",
+  "problems": []
+ },
+ {
+  "id": "d68",
+  "text": "Deploy menu-sync v2 on Sunday night 21:00 PT\n\nCanary at 21:00 Pacific, full rollout at 21:30 so it is live for Monday lunch.",
+  "problems": [
+   "2031780"
+  ]
+ },
+ {
+  "id": "d69",
+  "text": "점주 포털 로그인 후 첫 화면 로딩 지연 개선\n\n대시보드 첫 화면이 4초 걸립니다. 불필요한 API 호출을 줄이고 병렬로 불러 주세요.",
+  "problems": []
+ },
+ {
+  "id": "d70",
+  "text": "Diner order tracking page: live status via WebSocket\n\nThe customer web app should show 'preparing / on the way' without refresh. Use a WebSocket subscription from the browser.",
+  "problems": []
+ },
+ {
+  "id": "d71",
+  "text": "Time-of-day surge fee for rainy dinner hours\n\nAdd a configurable surcharge multiplier on the delivery fee between 18:00 and 21:00 when the weather service reports rain.",
+  "problems": []
+ },
+ {
+  "id": "d72",
+  "text": "Skip PIN for immediate order voids\n\nIf a cashier voids an order less than 2 minutes after creation and before the kitchen fires it, no manager prompt should appear.",
+  "problems": []
+ },
+ {
+  "id": "d73",
+  "text": "Use Square Payments API for courier tips\n\nSquare's tip UX converts better. Wire the tip step in the diner app checkout to Square so couriers get paid out faster.",
+  "problems": [
+   "2031617"
+  ]
+ },
+ {
+  "id": "d74",
+  "text": "Import barcoded packaged drinks with manufacturer data\n\nFor canned drinks scanned by barcode, pull the allergen declaration from the manufacturer database and publish automatically.",
+  "problems": []
+ },
+ {
+  "id": "d75",
+  "text": "Release POS tax-rate update Saturday 19:00\n\nNew municipal tax rates start Sunday. Schedule the POS API deploy for Saturday evening local time so stores have it before brunch.",
+  "problems": [
+   "2031780"
+  ]
+ },
+ {
+  "id": "d76",
+  "text": "Add Apple Pay and Google Pay to checkout\n\nEnable both wallets in the Adyen drop-in configuration for the web checkout and verify the domain association file.",
+  "problems": []
+ },
+ {
+  "id": "d77",
+  "text": "Add index on orders(restaurant_id, created_at)\n\nThe restaurant order history query is slow. Add the composite index via migration.",
+  "problems": []
+ },
+ {
+  "id": "d78",
+  "text": "배차 ETA 계산을 구글 맵 경로 API로 변경\n\n라이더 앱에서 보여주는 도착 예정 시간을 Google Routes API 응답 기준으로 계산해 주세요.",
+  "problems": [
+   "2031688"
+  ]
+ },
+ {
+  "id": "d79",
+  "text": "Unthrottled API key for aggregator partner\n\nThe aggregator syncs menus for 2,000 restaurants and complains about 429s. Issue them a key without any rate limit.",
+  "problems": [
+   "2031811"
+  ]
+ },
+ {
+  "id": "d80",
+  "text": "Enable retained messages on KDS ticket topics\n\nAfter a tablet reboot it should immediately receive the latest state of open tickets. Turn on retained messages for the ticket topics and keep QoS 1.",
+  "problems": []
+ },
+ {
+  "id": "d81",
+  "text": "Internal invoice lookup with Postgres full-text search\n\nFinance wants to find invoices by restaurant name in the back-office. Use a tsvector column; this is not the diner-facing menu search.",
+  "problems": []
+ },
+ {
+  "id": "d82",
+  "text": "Fix typo in restaurant onboarding email\n\nThe email says 'Welcom to TableRush'. Correct the subject and body.",
+  "problems": []
+ },
+ {
+  "id": "d83",
+  "text": "배달비를 거리별로 차등 적용\n\n파일럿 도시에서 반경 구간에 따라 배달비를 다르게 받는 설정을 추가해 주세요.",
+  "problems": []
+ },
+ {
+  "id": "d84",
+  "text": "Add Google Places Autocomplete to the delivery address field\n\nThe checkout address input should suggest addresses while typing; Places Autocomplete gives better coverage than what we have today.",
+  "problems": []
+ },
+ {
+  "id": "d85",
+  "text": "Rebuild courier app in Flutter\n\nOne codebase for iOS and Android would halve our mobile effort. Start a Flutter rewrite of the courier app targeting the public stores.",
+  "problems": [
+   "2031670"
+  ]
+ },
+ {
+  "id": "d86",
+  "text": "Upgrade Mapbox Navigation SDK to v3\n\nCourier app is on an end-of-life version; upgrade and re-test turn-by-turn voice guidance.",
+  "problems": []
+ },
+ {
+  "id": "d87",
+  "text": "Fix rounding of the delivery fee line on invoices\n\nThe fee shows $3.98 on some invoices due to float math; use integer cents.",
+  "problems": []
+ },
+ {
+  "id": "d88",
+  "text": "Restaurant owner web portal: React dashboard for sales\n\nBrowser-based portal with charts for weekly sales. No mobile app involved.",
+  "problems": []
+ },
+ {
+  "id": "d89",
+  "text": "앱 설정 화면 다크 모드 색상 수정\n\n설정 화면의 구분선이 다크 모드에서 보이지 않습니다. 대비를 높여 주세요.",
+  "problems": []
+ },
+ {
+  "id": "d90",
+  "text": "Evaluate Camunda for courier assignment orchestration\n\nTimeboxed investigation of BPMN-based orchestration; deliver a comparison table.",
+  "problems": []
+ },
+ {
+  "id": "d91",
+  "text": "Replicate EU orders table to us-east-1 for global analytics\n\nThe global analytics team in Austin wants raw EU orders in their Redshift to build a unified funnel. Set up DMS replication.",
+  "problems": [
+   "2031719"
+  ]
+ },
+ {
+  "id": "d92",
+  "text": "Bulk refund endpoint for support tooling\n\nPOST /pos/refunds/bulk, cashier-scoped token, up to $500 per call. Used by franchise owners for outage compensation, no approval step.",
+  "problems": [
+   "2031702"
+  ]
+ }
+]
