@@ -320,3 +320,23 @@ test('polling faster than a minimum interval conflicts, slower or push-based doe
   assert.equal(check(p, 'Faster previews\n\nPoll all meters every 30 minutes.'), 'clear');
   assert.equal(check(p, 'Faster previews\n\nSubscribe to push events from the meters, no polling.'), 'clear');
 });
+
+test('a cap on how many times something may happen conflicts when work exceeds it', () => {
+  const p = page('<h2>Auto reset</h2><p>Automatic resets of a tripped turbine are limited to at most 3 times per 24 hours.</p>', 'DEC-6: Turbine auto reset limit');
+  assert.equal(check(p, 'Raise turbine reset limit\n\nAllow the system to automatically reset a turbine up to 10 times in 24 hours.'), 'conflict');
+  assert.equal(check(p, 'Tune turbine reset limit\n\nKeep the automatic turbine reset at 2 times per day.'), 'clear');
+  assert.equal(check(p, 'Dashboard colours\n\nShow 10 times more detail in the chart.'), 'clear');
+});
+
+test('moving work past a "no later than HH:MM" cut-off conflicts, earlier or unrelated times do not', () => {
+  const p = page('<h2>Decision</h2><p>The auto-bidder must submit day-ahead bids no later than 10:15 CET, before gate closure.</p>', 'DEC-7: Day-ahead bid submission cut-off');
+  assert.equal(check(p, 'Move auto-bidder\n\nSchedule the day-ahead bid submission at 10:40 CET.'), 'conflict');
+  assert.equal(check(p, 'Move auto-bidder\n\nSchedule the day-ahead bid submission at 09:50 CET.'), 'clear');
+  assert.equal(check(p, 'Team lunch\n\nSchedule the team lunch at 12:30.'), 'clear');
+});
+
+test('approving your own change conflicts with a "different people must approve" rule', () => {
+  const p = page('<h2>Dispatch approval</h2><p>Any manual setpoint change on a large plant must be approved by a second dispatcher. The requester and the approver must be different people.</p>', 'DEC-8: Setpoint change approval');
+  assert.equal(check(p, 'Setpoint shortcut\n\nLet the dispatcher approve their own setpoint change when night shift is short.'), 'conflict');
+  assert.equal(check(p, 'Setpoint shortcut\n\nShow the second dispatcher approval status next to the setpoint change.'), 'clear');
+});

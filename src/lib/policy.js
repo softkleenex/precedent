@@ -196,6 +196,9 @@ function buildClauses(decision) {
   if (cw) out.push(cw);
   for (const ow of onlyWindows(source)) out.push(ow);
   for (const mi of minIntervals(decision.title, source)) out.push(mi);
+  for (const cl of countLimits(decision.title, source)) out.push(cl);
+  for (const dl of deadlines(decision.title, source)) out.push(dl);
+  for (const sa of selfApprovals(decision.title, source)) out.push(sa);
   const region = source.match(/\bonly in ([a-z]{2}-[a-z]+-\d)\b/i) || source.match(/\bonly in (?:the )?[^.]{0,30}?\(([a-z]{2}-[a-z]+-\d)\)/i) || source.match(/\b([a-z]{2}-[a-z]+-\d)\)?\s*에만/i);
   if (region) {
     const before = source.slice(0, region.index);
@@ -599,6 +602,67 @@ function minIntervals(title, source) {
   }
   return out;
 }
+// ---------------------------------------------------------------------------------------------------------------------
+// Three more numeric / procedural rule shapes. Each builds a small clause from the decision text; policyViolation()
+// then compares work text against it. All three need the work to share distinctive words with the decision, so an
+// unrelated ticket that merely contains a number or the word "approve" is never flagged.
+// ---------------------------------------------------------------------------------------------------------------------
+
+/** Distinctive topic words (as groups of translations) of a decision sentence, used to decide "is this ticket about it". */
+function topicGroups(title, sentence, strip) {
+  return tokens(`${title} ${sentence.replace(strip, ' ')}`)
+    .filter((t) => t.length >= 4 && !SKIP_WORDS.test(t) && !/^\d/.test(t) && !GENERIC.test(t) && !LIMIT_NOISE.test(t) && !/^(times|attempts|calls|requests|policy|decision|rule|status|accepted|approved)$/i.test(t))
+    .map((t) => [...new Set(gloss([t]).map(wstem))]);
+}
+function groupHits(groups, workText) {
+  const ws = new Set(gloss(tokens(workText)).map(wstem));
+  return groups.filter((g) => g.some((w) => ws.has(w))).length;
+}
+
+// "at most 3 times per 24 hours", "터빈당 24시간 동안 최대 3회": a cap on how MANY times something may happen.
+const COUNT_UNIT = '(?:times|attempts?|requests?|calls?|retries|resets?|restarts?|runs|invocations|회|번)';
+const COUNT_NUM = new RegExp(`(?<![\\d.:])(\\d+)\\s*${COUNT_UNIT}(?![A-Za-z])`, 'gi');
+function countLimits(title, source) {
+  const out = [];
+  for (const sent of sentences(source)) {
+    if (!MAX_WORDS.test(sent) || /\b(?:at least|minimum)\b|최소/i.test(sent)) continue;
+    const m = [...sent.matchAll(COUNT_NUM)][0];
+    if (!m) continue;
+    const groups = topicGroups(title, sent, COUNT_NUM);
+    if (groups.length) out.push({ text: sent.replace(/[.\s]+$/, ''), kind: 'count-limit', max: Number(m[1]), groups, scope: [], required: [] });
+  }
+  return out;
+}
+
+// "no later than 10:15 CET", "매일 18:00까지 제출": a daily cut-off time.
+const DEADLINE = /\b(?:no later than|not later than|at the latest|cut-?off(?: time)?(?: is| of| at)?|deadline(?: is| of| at)?|submits? by|by)\s+(\d{1,2}:\d{2})\b|(\d{1,2}:\d{2})\s*(?:까지|이전에?|전에)/i;
+function deadlines(title, source) {
+  const out = [];
+  for (const sent of sentences(source)) {
+    const m = DEADLINE.exec(sent);
+    // Ranges ("between 06:00 and 08:00") belong to the clock-window rules.
+    if (!m || /\d{1,2}:\d{2}\s*(?:and|to|-|–|~|부터)\s*\d{1,2}:\d{2}/.test(sent)) continue;
+    const [h, mi] = (m[1] || m[2]).split(':').map(Number);
+    const groups = topicGroups(title, sent, DEADLINE);
+    if (groups.length) out.push({ text: sent.replace(/[.\s]+$/, ''), kind: 'deadline', at: h + mi / 60, groups, scope: [], required: [] });
+  }
+  return out;
+}
+
+// "The requester and the approver must be different people", "두 번째 승인자": approval needs a second person.
+const SECOND_PERSON = /\b(?:different|separate|distinct|second|another|independent)\s+(?:\w+\s+)?(?:person|people|approver|dispatcher|engineer|reviewer|individual|user|operator)s?\b|\btwo[- ]person\b|\bfour[- ]eyes\b|\bdual (?:control|approval)\b|서로 다른|두 명|2인|다른 (?:사람|담당자|승인자)/i;
+const APPROVAL = /\b(?:approv\w*|sign-?off|review\w*|authori[sz]\w*)\b|승인|검토/i;
+function selfApprovals(title, source) {
+  const out = [];
+  for (const sent of sentences(source)) {
+    if (!SECOND_PERSON.test(sent) || !APPROVAL.test(`${title} ${sent}`)) continue;
+    const groups = topicGroups(title, sent, SECOND_PERSON);
+    if (groups.length) out.push({ text: sent.replace(/[.\s]+$/, ''), kind: 'self-approve', groups, scope: [], required: [] });
+  }
+  return out;
+}
+const SELF_APPROVE = /\b(?:approv\w*|sign(?:ing)?[- ]?off|authori[sz]\w*)\s+(?:of\s+)?(?:(?:their|his|her|its|your|one's)\s+own|themselves|himself|herself)\b|\bself[- ]?(?:approv\w*|authori[sz]\w*)|\b(?:same|single|one)\s+(?:person|dispatcher|engineer|user|operator|developer)\s+(?:can|may|could|to|should)?\s*(?:\w+\s+){0,2}approv\w*|\b(?:without|skip\w*|no|drop\w*|remove\w*)\s+(?:the\s+)?(?:a\s+)?(?:second|another|extra|additional)\s+(?:person|approver|reviewer|approval|sign-?off|dispatcher|engineer)|혼자|단독으로|스스로|본인이\s*승인|직접 승인/i;
+
 // How often work repeats something: "once per minute", "every 30 seconds", "매분", "5초마다".
 const RATE = /\b(?:once\s+(?:per|a|every)|every|each|per)\s+(\d+(?:\.\d+)?\s*)?(second|sec|minute|min|hour|hr)s?\b|(\d+(?:\.\d+)?)\s*(초|분|시간)\s*(?:마다|간격)|매\s*(초|분|시간)\b/gi;
 export function intervalsIn(text) {
@@ -700,6 +764,35 @@ export function policyViolation(workText, decision) {
         const w = c.window;
         const inside = (h) => (w.from <= w.to ? h >= w.from && h < w.to : h >= w.from || h < w.to);
         if (times.length && times.every((h) => !inside(h))) return { s, clause: c, why: `The decision only allows this inside a time window: "${c.text}".` };
+      }
+      continue;
+    }
+    if (c.kind === 'count-limit') {
+      if (coveredByException(decision, workText, c.groups)) continue;
+      if (groupHits(c.groups, workText) < Math.min(2, c.groups.length)) continue;
+      for (const s of work) {
+        const over = [...s.matchAll(COUNT_NUM)].find((m) => Number(m[1]) > c.max);
+        if (over && !NEGATED.test(s.slice(0, over.index)) && !/\b(?:currently|today|now|at the moment|현재)\b/i.test(s)) return { s, clause: c, why: `The decision caps how many times this may happen: "${c.text}".` };
+      }
+      continue;
+    }
+    if (c.kind === 'deadline') {
+      if (coveredByException(decision, workText, c.groups)) continue;
+      if (groupHits(c.groups, workText) < Math.min(2, c.groups.length)) continue;
+      for (const s of work) {
+        const verb = /\b(schedul\w*|submit\w*|send\w*|run|runs|start\w*|trigger\w*|edit\w*|allow\w*|move\w*|push\w*|change\w*|accept\w*|extend\w*|enable\w*)\b|제출|예약|실행|시작|수정|허용|변경|연장/i.exec(s);
+        if (!verb || NEGATED.test(s.slice(0, verb.index))) continue;
+        const late = clockTimesIn(s).find((h) => h > c.at && h < 24);
+        if (late !== undefined) return { s, clause: c, why: `The decision sets a daily cut-off: "${c.text}".` };
+      }
+      continue;
+    }
+    if (c.kind === 'self-approve') {
+      if (coveredByException(decision, workText, c.groups)) continue;
+      if (groupHits(c.groups, workText) < Math.min(2, c.groups.length)) continue;
+      for (const s of work) {
+        const m = SELF_APPROVE.exec(s);
+        if (m && !NEGATED.test(s.slice(Math.max(0, m.index - 25), m.index))) return { s, clause: c, why: `The decision requires a second person: "${c.text}".` };
       }
       continue;
     }
