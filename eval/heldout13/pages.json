@@ -1,0 +1,92 @@
+[
+{
+"id": "2031617",
+"title": "ADR-012: Adyen is our payment service provider",
+"createdAt": "2026-12-01",
+"storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-03-18 &middot; <strong>Owners:</strong> Payments squad</p><h2>Context</h2><p>TableRush takes card and wallet payments in the diner apps and at the counter on our POS terminals. Running two PSPs doubled our reconciliation work and PCI scope.</p><h2>Decision</h2><p>Adyen is the sole payment service provider for all card and wallet payments, both online and in-restaurant, and for billing restaurants for their POS subscription. We will not integrate Stripe or Square for new payment flows.</p><h2>Alternatives considered</h2><ul><li>Stripe (Terminal + Billing): rejected, terminal fleet pricing and no single settlement file for marketplace splits.</li><li>Square: rejected, limited marketplace payout support outside the US.</li></ul><h2>Exceptions</h2><p>The existing Square terminals of the Ohio franchise pilot stay in service until 2027-03-31, after which they are replaced.</p>"
+},
+{
+"id": "2031632",
+"title": "ADR-014: Kitchen display and POS updates over MQTT (EMQX)",
+"createdAt": "2026-12-01",
+"storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-04-02</p><h2>Context</h2><p>Kitchen display screens (KDS) and POS tablets sit on flaky restaurant Wi-Fi. They must recover quickly and never miss a ticket.</p><h2>Decision</h2><p>Order and ticket state changes pushed to kitchen displays and POS terminals are delivered over MQTT using a managed EMQX cluster, with QoS 1 and persistent sessions. Do not build a parallel push channel with Socket.IO or raw WebSockets, and do not use Firebase Realtime Database for device sync.</p><h2>Rejected</h2><ul><li>Socket.IO: reconnect storms after a store router reboot, no offline queue.</li><li>Firebase Realtime Database: cost at our write volume and data-residency concerns.</li></ul><h2>Scope</h2><p>Applies to in-restaurant devices only. Diner-facing tracking is out of scope of this record.</p>"
+},
+{
+"id": "2031655",
+"title": "ADR-015: 레스토랑·메뉴 검색은 OpenSearch 사용",
+"createdAt": "2026-12-01",
+"storage": "<p><strong>상태:</strong> 승인됨 &middot; <strong>날짜:</strong> 2026-04-20 &middot; <strong>담당:</strong> 디스커버리 팀</p><h2>배경</h2><p>음식점 및 메뉴 검색 품질을 높이고 싶지만, 검색 인프라가 여러 벌이 되면 운영 부담이 커집니다.</p><h2>결정</h2><p>음식점·메뉴 검색은 AWS OpenSearch Service 하나로 통일합니다. Algolia 같은 외부 검색 SaaS나 Elastic Cloud, 그 밖의 별도 검색 엔진을 새로 도입하지 않습니다.</p><h2>검토한 대안</h2><ul><li>Algolia: 기각. 레코드 수 기준 과금이 메뉴 수 증가에 비해 비쌈.</li><li>Elastic Cloud: 기각. 이미 AWS 계정에서 OpenSearch를 운영 중이라 이중 운영이 됨.</li></ul><h2>참고</h2><p>한국어 분석기는 nori 플러그인을 사용합니다.</p>"
+},
+{
+"id": "2031670",
+"title": "ADR-016: Native mobile apps (Kotlin and Swift)",
+"createdAt": "2026-12-01",
+"storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-05-06 &middot; <strong>Owners:</strong> Mobile guild</p><h2>Decision</h2><p>Customer-facing and courier-facing mobile apps are built natively: Kotlin on Android and Swift on iOS. We do not use React Native or Flutter for apps published to the public app stores.</p><h2>Why</h2><p>Courier app depends on background location, Bluetooth scanners and battery tuning, where cross-platform layers cost us two incident postmortems last year. React Native and Flutter were both prototyped and rejected.</p><h2>Exceptions</h2><p>Internal operations tools used only by TableRush staff (dispatch support, finance consoles) are not distributed publicly and may use a cross-platform framework. Web apps are out of scope.</p>"
+},
+{
+"id": "2031688",
+"title": "ADR-017: Mapbox for routing and geocoding",
+"createdAt": "2026-12-01",
+"storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-05-22</p><h2>Context</h2><p>Courier routing, ETA calculation and batching issue millions of map API calls per day. Google Maps Platform pricing for Directions, Distance Matrix and Geocoding made it our biggest third-party bill.</p><h2>Decision</h2><p>We use Mapbox (Directions, Matrix and Geocoding APIs) for courier routing, ETA, batching and restaurant geocoding. Google Maps Platform is not used for those workloads.</p><h2>Exception</h2><p>Google Places Autocomplete may be used for the diner address-entry field at checkout, because Mapbox address coverage is weaker in some of our markets.</p><h2>Rejected</h2><ul><li>Google Maps Platform: cost.</li><li>HERE: weaker traffic data in our launch cities.</li></ul>"
+},
+{
+"id": "2031702",
+"title": "POS policy: refunds above USD 50 need manager approval",
+"createdAt": "2026-12-01",
+"storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-06-09 &middot; <strong>Owners:</strong> POS product, Risk</p><h2>Decision</h2><p>Any refund greater than USD 50 (or local equivalent) initiated on a POS terminal or the POS API must be approved by a shift manager through a manager PIN before it is submitted to the payment provider. Cashier roles cannot lift this limit themselves.</p><h2>Reason</h2><p>Refund fraud by staff accounted for most of last year's shrinkage in the pilot stores.</p><h2>Exception</h2><p>Voids of an order within 2 minutes of its creation and before it is fired to the kitchen do not need approval.</p>"
+},
+{
+"id": "2031719",
+"title": "ADR-019: EU personal data stays in EU regions",
+"createdAt": "2026-12-01",
+"storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-06-30 &middot; <strong>Owners:</strong> Platform, DPO</p><h2>Decision</h2><p>Personal data of diners, couriers and restaurant staff in EU markets (names, phone numbers, delivery addresses, order history, precise locations) must be stored and processed only in AWS eu-west-1, with eu-central-1 as the disaster recovery region. It may not be replicated to or processed in regions outside the EU, including by analytics pipelines and sub-processors.</p><h2>Exception</h2><p>Fully anonymised, aggregated metrics (for example orders per city per day) may be exported to the global analytics warehouse.</p><h2>Notes</h2><p>New services serving EU markets are deployed into EU regions from day one.</p>"
+},
+{
+"id": "2031744",
+"title": "Security standard: no raw card data in our systems",
+"createdAt": "2026-12-01",
+"storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-02-25 &middot; <strong>Owners:</strong> Security</p><h2>Rule</h2><p>Full card numbers (PAN), CVV/CVC and magnetic-stripe track data must never be stored, cached, or written to logs, traces or analytics events by any TableRush service, in any environment. Payments use provider tokens only; we keep brand and last four digits for display.</p><h2>Support</h2><p>Support agents must not request or record card numbers in tickets, chat or email. Direct customers to the payment page instead.</p><h2>Why</h2><p>Keeping raw card data out keeps us in the lightest PCI scope (SAQ A-EP).</p>"
+},
+{
+"id": "2031761",
+"title": "결정: 주문 개인정보 13개월 후 익명화",
+"createdAt": "2026-12-01",
+"storage": "<p><strong>상태:</strong> 승인됨 &middot; <strong>날짜:</strong> 2026-07-14 &middot; <strong>담당:</strong> 데이터 플랫폼, 법무</p><h2>결정</h2><p>주문에 포함된 고객 개인정보(이름, 전화번호, 배달 주소)는 주문 완료일로부터 13개월이 지나면 익명화해야 합니다. 분석용 웨어하우스와 백업 복제본에도 동일하게 적용되며, 13개월을 넘겨 원본을 보관하는 테이블이나 로그를 만들 수 없습니다.</p><h2>예외</h2><p>세무·회계 증빙용 인보이스 데이터는 법정 의무에 따라 7년간 보관할 수 있습니다. 금액·품목 수 등 개인을 식별하지 않는 집계 데이터는 제한 없이 보관 가능합니다.</p>"
+},
+{
+"id": "2031780",
+"title": "Release policy: weekend peak deploy freeze for POS-facing services",
+"createdAt": "2026-12-01",
+"storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-08-03 &middot; <strong>Owners:</strong> SRE</p><h2>Decision</h2><p>No production deployments or config pushes to POS-facing services (POS API, KDS gateway, menu-sync, payment gateway) between Friday 17:00 and Sunday 23:00 in the restaurant's local time. Outside this window deploys follow the normal process.</p><h2>Exception</h2><p>A Sev1 hotfix may ship during the freeze if the incident commander approves it in the incident channel.</p><h2>Why</h2><p>Friday dinner through Sunday brunch is over 60 percent of our revenue; two outages last spring happened on Saturday evening releases.</p>"
+},
+{
+"id": "2031795",
+"title": "결정: 파트너 웹훅은 webhook-ingress 게이트웨이로만 수신",
+"createdAt": "2026-12-01",
+"storage": "<p><strong>상태:</strong> 승인됨 &middot; <strong>날짜:</strong> 2026-08-19 &middot; <strong>담당:</strong> 플랫폼 보안</p><h2>결정</h2><p>결제사, 배달대행사, 쿠폰 업체 등 외부 파트너가 보내는 웹훅(콜백)은 반드시 api-gateway 뒤의 webhook-ingress 서비스를 거쳐 수신합니다. 개별 서비스가 파트너용 공개 엔드포인트를 직접 열거나 Lambda Function URL 같은 별도 경로로 받는 것은 금지합니다.</p><h2>이유</h2><p>서명 검증, 재시도, 감사 로그를 한 곳에서 처리하기 위함입니다. ingress가 검증 후 내부 SNS로 전달합니다.</p>"
+},
+{
+"id": "2031811",
+"title": "ADR-023: Partner API rate limit of 100 requests per minute per key",
+"createdAt": "2026-12-01",
+"storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-09-08 &middot; <strong>Owners:</strong> API platform</p><h2>Decision</h2><p>Every key on the public partner API (aggregators, loyalty and inventory vendors) is limited to a maximum of 100 requests per minute. No partner key may be exempted, unthrottled or granted a higher limit, and throttling must stay enabled in all promotions. Clients that need more must use the batch endpoints.</p><h2>Exception</h2><p>POS terminals calling the /pos/* endpoints over the internal mTLS channel are governed by a separate limit and are not subject to this one.</p>"
+},
+{
+"id": "2031826",
+"title": "결정: 메뉴 게시 전 알레르겐 정보 필수",
+"createdAt": "2026-12-01",
+"storage": "<p><strong>상태:</strong> 승인됨 &middot; <strong>날짜:</strong> 2026-09-23 &middot; <strong>담당:</strong> 메뉴 팀, 품질</p><h2>결정</h2><p>메뉴 항목을 '게시' 상태로 전환하려면 알레르겐 정보(주요 알레르기 유발 성분 14종 체크)가 먼저 입력되어 있어야 합니다. 값이 비어 있으면 앱, 점주 포털, CSV 업로드, 파트너 API 어디에서도 게시할 수 없습니다.</p><h2>예외</h2><p>바코드가 있는 포장 식품·음료는 제조사 표기를 자동으로 가져오므로 입력이 면제됩니다. 초안(draft) 상태 저장은 알레르겐 없이도 가능합니다.</p>"
+},
+{
+"id": "2031843",
+"title": "ADR-004: Flat delivery fee of USD 3.99",
+"createdAt": "2026-12-01",
+"storage": "<p><strong>Status:</strong> Superseded by ADR-031 (distance-based delivery pricing) &middot; <strong>Date:</strong> 2025-11-10</p><h2>Decision (historical)</h2><p>All delivery orders are charged a flat delivery fee of USD 3.99 regardless of distance. We will not introduce distance-based or time-based delivery fee tiers.</p><h2>Why it was replaced</h2><p>Long-distance orders lost money and the flat fee blocked surge incentives for couriers. This record is kept for history only and no longer applies.</p>"
+},
+{
+"id": "2031859",
+"title": "RFC-027: Adopt Temporal for order workflows (Proposed)",
+"createdAt": "2026-12-01",
+"storage": "<p><strong>Status:</strong> Proposed &mdash; under review, not yet accepted &middot; <strong>Date:</strong> 2026-11-16 &middot; <strong>Author:</strong> Order platform</p><h2>Proposal</h2><p>We propose to adopt Temporal for multi-step order workflows (payment capture, kitchen dispatch, courier assignment, refunds) and to not build new workflows on AWS Step Functions.</p><h2>Alternatives</h2><ul><li>AWS Step Functions: considered, would be rejected because of state size limits and awkward local testing.</li><li>Camunda: heavier operational footprint.</li></ul><h2>Next steps</h2><p>Architecture review on 2026-12-15. Nothing here is a binding decision yet.</p>"
+}
+]
