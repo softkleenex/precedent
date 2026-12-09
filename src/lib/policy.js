@@ -626,7 +626,10 @@ function coveredByException(decision, workText, ruleGroups = []) {
 export function policyViolation(workText, decision) {
   const clauses = policyClauses(decision);
   if (clauses.length === 0) return null;
-  const work = sentences(workText.replace(/\n+/g, '. '));
+  // A sentence that only describes the current gap ("the handheld app currently has no refund approval flow")
+  // reports a problem; it is not itself work that breaks the rule.
+  const STATUS_QUO_GAP = /\b(?:currently|today|right now|at the moment|already)?\s*(?:has|have|had|there (?:is|are)|with)\s+no\b|\blacks?\b|\b(?:doesn't|does not|don't|do not)\s+(?:yet\s+)?(?:have|support|enforce|require)\b|현재[^.]{0,30}(?:없|않)/i;
+  const work = sentences(workText.replace(/\n+/g, '. ')).filter((x) => !STATUS_QUO_GAP.test(x));
   const defs = clauses.find((c) => c.defs)?.defs || [];
   const workConcepts = withDefs(workText, defs);
 
@@ -779,6 +782,8 @@ export function policyViolation(workText, decision) {
         if (sc.has('migration') && !/migrat|schema|column|컬럼/i.test(c.text)) continue;
         const ownRule = /\bon (?:their|his|her|its) own\b|\balone\b|unilateral|without (?:approval|sign-?off)|단독으로/i.test(c.text);
         if (ownRule && /\bapprov\w*|sign-?off|second (?:person|approver)|reviewer|승인/i.test(s)) continue;
+        // "No partner key may be granted a higher limit" is not broken by work that lowers the limit.
+        if (/\b(?:higher|more|larger|longer|increase\w*|raise\w*|bigger)\b/i.test(c.text) && /\b(?:lower\w*|reduc\w*|decreas\w*|cap(?:ped|ping)?|stricter|tighten\w*|shorter|fewer|smaller)\b|낮|줄/i.test(main)) continue;
         if (wordViolation(c, s, workText) && !COMPLY.test(main)) return { s, clause: c, why: `This decision forbids it: "${c.text}".` };
         continue;
       }
