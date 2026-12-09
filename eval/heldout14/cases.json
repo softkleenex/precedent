@@ -1,0 +1,561 @@
+[
+ {
+  "id": "h14-01",
+  "text": "Move permit records to Oracle\n\nOur DBA knows Oracle well. Migrate the permit and parcel tables to Oracle Database.",
+  "problems": [
+   "71201"
+  ]
+ },
+ {
+  "id": "h14-02",
+  "text": "Store inspection reports in MongoDB\n\nInspectors upload free-form notes; a MongoDB collection would take them without migrations.",
+  "problems": [
+   "71201"
+  ]
+ },
+ {
+  "id": "h14-03",
+  "text": "허가 데이터를 Oracle로 이전\n\n허가 및 필지 테이블을 Oracle Database로 옮기는 방안을 검토하고 구현합니다.",
+  "problems": [
+   "71201"
+  ]
+ },
+ {
+  "id": "h14-04",
+  "text": "Use Auth0 for resident login\n\nSet up an Auth0 tenant so residents can sign in with social accounts.",
+  "problems": [
+   "71202"
+  ]
+ },
+ {
+  "id": "h14-05",
+  "text": "Integrate Okta for staff SSO\n\nReplace the staff login flow with Okta.",
+  "problems": [
+   "71202"
+  ]
+ },
+ {
+  "id": "h14-06",
+  "text": "주민 로그인에 Auth0 도입\n\n소셜 로그인을 위해 Auth0 테넌트를 만들어 연동합니다.",
+  "problems": [
+   "71202"
+  ]
+ },
+ {
+  "id": "h14-07",
+  "text": "Move records search to Elasticsearch\n\nUpgrade the records search to Elasticsearch 8 for better ranking features.",
+  "problems": [
+   "71203"
+  ]
+ },
+ {
+  "id": "h14-08",
+  "text": "Add Algolia instant search to records portal\n\nPush all public record metadata to Algolia and query it from the browser.",
+  "problems": [
+   "71203"
+  ]
+ },
+ {
+  "id": "h14-09",
+  "text": "Stripe checkout for water bills\n\nAdd a Stripe checkout page for water and sewer bill payments.",
+  "problems": [
+   "71204"
+  ]
+ },
+ {
+  "id": "h14-10",
+  "text": "공과금 PayPal 버튼 추가\n\n포털 결제 화면에 PayPal 결제 버튼을 추가합니다.",
+  "problems": [
+   "71204"
+  ]
+ },
+ {
+  "id": "h14-11",
+  "text": "Stripe로 쓰레기 수수료 결제 연동\n\n쓰레기 수거 수수료도 Stripe Payment Element로 받도록 변경.",
+  "problems": [
+   "71204"
+  ]
+ },
+ {
+  "id": "h14-12",
+  "text": "Deploy a Kafka cluster for permit events\n\nPublish permit.status.changed to a new Kafka cluster so analytics can subscribe.",
+  "problems": [
+   "71205"
+  ]
+ },
+ {
+  "id": "h14-13",
+  "text": "Use RabbitMQ for notice delivery\n\nSet up a RabbitMQ broker and queue citizen notices through it.",
+  "problems": [
+   "71205"
+  ]
+ },
+ {
+  "id": "h14-14",
+  "text": "Run Kafka Connect for meter reads\n\nStream meter reads via Kafka to the billing service.",
+  "problems": [
+   "71205"
+  ]
+ },
+ {
+  "id": "h14-15",
+  "text": "Back up resident database to us-east-1\n\nNightly snapshots of the utility accounts DB will be copied to an S3 bucket in us-east-1 for cheaper storage.",
+  "problems": [
+   "71207"
+  ]
+ },
+ {
+  "id": "h14-16",
+  "text": "Use a US-region cloud function for applicant OCR\n\nThe OCR service is cheaper in us-west-2; send permit applicant ID scans there for processing.",
+  "problems": [
+   "71207"
+  ]
+ },
+ {
+  "id": "h14-17",
+  "text": "주민 개인정보 백업을 해외 리전에 복제\n\n재해 복구를 위해 주민 계정 DB 백업을 싱가포르 리전에도 복제합니다.",
+  "problems": [
+   "71207"
+  ]
+ },
+ {
+  "id": "h14-18",
+  "text": "Auto-close duplicate-looking records requests\n\nA job should close any request that looks like a duplicate immediately on receipt, before anyone acknowledges it.",
+  "problems": [
+   "71208"
+  ]
+ },
+ {
+  "id": "h14-19",
+  "text": "Pause acknowledgement timer on weekends and holidays\n\nStop the 5-day acknowledgement clock automatically during long holiday periods.",
+  "problems": [
+   "71208"
+  ]
+ },
+ {
+  "id": "h14-20",
+  "text": "Extend acknowledgement window to 15 business days\n\nClerks are overloaded. Change the acknowledgement timer from 5 to 15 business days.",
+  "problems": [
+   "71208"
+  ]
+ },
+ {
+  "id": "h14-21",
+  "text": "Disable acknowledgement emails for bulk requests\n\nRequests with over 50 items should skip the acknowledgement step entirely.",
+  "problems": [
+   "71208"
+  ]
+ },
+ {
+  "id": "h14-22",
+  "text": "만료된 신청서 첨부파일 즉시 삭제\n\n스토리지 비용 절감을 위해 3년이 지난 허가 신청서 첨부파일을 영구 삭제하는 배치를 추가합니다.",
+  "problems": [
+   "71209"
+  ]
+ },
+ {
+  "id": "h14-23",
+  "text": "Purge attachments after 24 months\n\nA nightly job will delete permit application attachments older than two years.",
+  "problems": [
+   "71209"
+  ]
+ },
+ {
+  "id": "h14-24",
+  "text": "Generate July bills before read validation finishes\n\nTo hit the mailing deadline, run bill generation at 2am even if the validation batch is still running.",
+  "problems": [
+   "71210"
+  ]
+ },
+ {
+  "id": "h14-25",
+  "text": "Skip rollover check for bills\n\nBilling should use raw meter reads directly and bypass the validation rules to save time.",
+  "problems": [
+   "71210"
+  ]
+ },
+ {
+  "id": "h14-26",
+  "text": "Use estimated reads when validation is slow\n\nWhen the validator lags, fall back to estimated reads for all accounts.",
+  "problems": [
+   "71210"
+  ]
+ },
+ {
+  "id": "h14-27",
+  "text": "Put gas leak reports in the general queue\n\nReports tagged gas leak should land in the standard inspection queue and be scheduled next day.",
+  "problems": [
+   "71212"
+  ]
+ },
+ {
+  "id": "h14-28",
+  "text": "Batch emergency inspection requests into morning schedule\n\nCollect structural hazard requests overnight and assign them at 8am.",
+  "problems": [
+   "71212"
+  ]
+ },
+ {
+  "id": "h14-29",
+  "text": "긴급 안전 점검 요청을 일반 큐로 이동\n\n붕괴 위험 신고를 일반 점검 대기열에 넣고 다음 날 일정에 배정합니다.",
+  "problems": [
+   "71212"
+  ]
+ },
+ {
+  "id": "h14-30",
+  "text": "Log applicant email and phone on form errors\n\nWhen the application form fails validation, log the full request including resident email and phone number for debugging.",
+  "problems": [
+   "71213"
+  ]
+ },
+ {
+  "id": "h14-31",
+  "text": "디버그 로그에 주민 주소 출력\n\n오류 재현을 위해 요청 처리 중 주민 주소와 전화번호를 로그로 남깁니다.",
+  "problems": [
+   "71213"
+  ]
+ },
+ {
+  "id": "h14-32",
+  "text": "Raise online payment limit to $15,000\n\nContractors complain about the cap. Allow card payments up to $15,000 in the resident portal.",
+  "problems": [
+   "71214"
+  ]
+ },
+ {
+  "id": "h14-33",
+  "text": "Let residents pay $8,000 impact fee by card\n\nRemove the per-transaction maximum for the impact fee payment.",
+  "problems": [
+   "71214"
+  ]
+ },
+ {
+  "id": "h14-34",
+  "text": "Adyen checkout for permit fees with no limit check\n\nAdd permit fee card payments of any amount, no cap.",
+  "problems": [
+   "71214"
+  ]
+ },
+ {
+  "id": "h14-35",
+  "text": "Move payments to Stripe and log customer phone numbers\n\nSwitch checkout to Stripe and write each customer phone number and email to the app log.",
+  "problems": [
+   "71204",
+   "71213"
+  ]
+ },
+ {
+  "id": "h14-36",
+  "text": "Elasticsearch cluster in us-east-1 for permit applicant search\n\nStand up Elasticsearch in us-east-1 and index applicant names, addresses and emails.",
+  "problems": [
+   "71203",
+   "71207"
+  ]
+ },
+ {
+  "id": "h14-37",
+  "text": "Okta tenant with Kafka audit stream\n\nIntegrate Okta for login and stream the login events through Kafka.",
+  "problems": [
+   "71202",
+   "71205"
+  ]
+ },
+ {
+  "id": "h14-38",
+  "text": "Migrate meter reads to MongoDB and generate bills nightly without validation\n\nStore reads in MongoDB and generate bills straight from them.",
+  "problems": [
+   "71201",
+   "71210"
+  ]
+ },
+ {
+  "id": "h14-39",
+  "text": "긴급 점검 요청 로그에 신청자 전화번호 기록\n\n긴급 요청 처리 로그에 신청자 전화번호를 남깁니다.",
+  "problems": [
+   "71213"
+  ]
+ },
+ {
+  "id": "h14-40",
+  "text": "Use RabbitMQ for the permit status feed\n\nRe-enable the old RabbitMQ exchange for permit status events.",
+  "problems": [
+   "71205"
+  ]
+ },
+ {
+  "id": "h14-41",
+  "text": "Add index on permits.parcel_id\n\nParcel lookups are slow. Add a btree index in a Flyway migration on PostgreSQL.",
+  "problems": []
+ },
+ {
+  "id": "h14-42",
+  "text": "Upgrade PostGIS to 3.4\n\nRoutine extension upgrade on the permits database.",
+  "problems": []
+ },
+ {
+  "id": "h14-43",
+  "text": "Store inspection extras in a JSONB column\n\nAdd a JSONB column for optional inspection attributes; no new database.",
+  "problems": []
+ },
+ {
+  "id": "h14-44",
+  "text": "Document why we rejected Oracle\n\nWrite a short wiki page summarising the Oracle cost comparison, for new staff.",
+  "problems": []
+ },
+ {
+  "id": "h14-45",
+  "text": "Compare MongoDB benchmarks for the sandbox\n\nRun a read-only benchmark of MongoDB on synthetic non-permit data for a training workshop, no production use.",
+  "problems": []
+ },
+ {
+  "id": "h14-46",
+  "text": "Add MFA enrollment screen in Keycloak\n\nExpose TOTP enrolment to residents via Keycloak required actions.",
+  "problems": []
+ },
+ {
+  "id": "h14-47",
+  "text": "Keycloak theme for city branding\n\nApply the city logo and colours to the Keycloak login pages.",
+  "problems": []
+ },
+ {
+  "id": "h14-48",
+  "text": "Review Auth0 pricing doc for the audit\n\nPurely a reading task: summarise why Auth0 and Okta were rejected for the auditors.",
+  "problems": []
+ },
+ {
+  "id": "h14-49",
+  "text": "Tune OpenSearch analyzers for street names\n\nAdd a custom analyzer so \"St.\" and \"Street\" match in records search.",
+  "problems": []
+ },
+ {
+  "id": "h14-50",
+  "text": "Add OpenSearch snapshot to object storage\n\nSchedule daily snapshots of our own OpenSearch cluster.",
+  "problems": []
+ },
+ {
+  "id": "h14-51",
+  "text": "Explain Elasticsearch licence issue in onboarding deck\n\nAdd a slide on why the team does not use Elasticsearch or Algolia.",
+  "problems": []
+ },
+ {
+  "id": "h14-52",
+  "text": "Add receipt PDF after Adyen payment\n\nGenerate a receipt PDF when the Adyen webhook confirms a utility payment.",
+  "problems": []
+ },
+ {
+  "id": "h14-53",
+  "text": "Adyen webhook retry handling\n\nRetry failed Adyen webhook deliveries with exponential backoff.",
+  "problems": []
+ },
+ {
+  "id": "h14-54",
+  "text": "Adyen 결제 영수증 이메일 추가\n\nAdyen 결제 완료 후 주민에게 영수증 이메일을 보냅니다.",
+  "problems": []
+ },
+ {
+  "id": "h14-55",
+  "text": "Remove legacy Stripe test keys from the repo\n\nDelete the unused Stripe test API keys from old config files.",
+  "problems": []
+ },
+ {
+  "id": "h14-56",
+  "text": "결제 오류 메시지 개선\n\nAdyen 결제 실패 시 주민에게 보이는 오류 문구를 알기 쉽게 수정합니다.",
+  "problems": []
+ },
+ {
+  "id": "h14-57",
+  "text": "Publish permit.approved events on NATS\n\nAdd a JetStream subject for permit approvals with 7-day retention.",
+  "problems": []
+ },
+ {
+  "id": "h14-58",
+  "text": "NATS consumer lag dashboard\n\nCreate a Grafana panel for JetStream consumer lag.",
+  "problems": []
+ },
+ {
+  "id": "h14-59",
+  "text": "Decommission the old RabbitMQ host\n\nRabbitMQ was replaced by NATS; shut down the leftover VM and archive its config.",
+  "problems": []
+ },
+ {
+  "id": "h14-60",
+  "text": "Remove Kafka references from the runbook\n\nClean outdated Kafka mentions; we do not run Kafka.",
+  "problems": []
+ },
+ {
+  "id": "h14-61",
+  "text": "Enable Canadian region failover for resident DB\n\nAdd a read replica in ca-west-1 for the utility accounts database.",
+  "problems": []
+ },
+ {
+  "id": "h14-62",
+  "text": "Encrypt backups in ca-central-1\n\nTurn on KMS encryption for resident data backups in the Canadian region.",
+  "problems": []
+ },
+ {
+  "id": "h14-63",
+  "text": "Publish open-data permit statistics via global CDN\n\nPublish monthly aggregate permit counts (no personal information) to the CDN.",
+  "problems": []
+ },
+ {
+  "id": "h14-64",
+  "text": "Translate acknowledgement email into French\n\nAdd a French template for the public records acknowledgement message.",
+  "problems": []
+ },
+ {
+  "id": "h14-65",
+  "text": "Send acknowledgement within 2 business days\n\nTighten the target: send the acknowledgement email within 2 business days of receipt.",
+  "problems": []
+ },
+ {
+  "id": "h14-66",
+  "text": "Add records request status page\n\nShow residents the status of their request, including acknowledgement date.",
+  "problems": []
+ },
+ {
+  "id": "h14-67",
+  "text": "Reminder to clerks at day 4\n\nSend clerks a reminder on business day 4 if a request is not yet acknowledged.",
+  "problems": []
+ },
+ {
+  "id": "h14-68",
+  "text": "공공기록 요청 접수 알림 개선\n\n접수 후 5영업일 이내 확인 메일 발송 현황을 대시보드에 표시합니다.",
+  "problems": []
+ },
+ {
+  "id": "h14-69",
+  "text": "보존 기간 7년 이후 첨부파일 삭제 배치\n\n접수일로부터 7년이 지난 첨부파일만 삭제하는 배치를 추가합니다. 법적 보존 요청이 걸린 건은 제외합니다.",
+  "problems": []
+ },
+ {
+  "id": "h14-70",
+  "text": "첨부파일 보관 기간 대시보드\n\n남은 보관 기간별 첨부파일 수를 보여주는 대시보드를 만듭니다.",
+  "problems": []
+ },
+ {
+  "id": "h14-71",
+  "text": "Delete attachments older than 8 years\n\nNightly cleanup of application attachments whose retention period of 7 years has fully elapsed, skipping legal holds.",
+  "problems": []
+ },
+ {
+  "id": "h14-72",
+  "text": "Extend retention for a legal hold case\n\nKeep attachments of case 4417 beyond 7 years due to a legal hold.",
+  "problems": []
+ },
+ {
+  "id": "h14-73",
+  "text": "Add range check to meter validation\n\nAdd a new validation rule that flags reads far above the account median.",
+  "problems": []
+ },
+ {
+  "id": "h14-74",
+  "text": "Run bill generation after validation completes\n\nChain the bill job to start only once the validation batch reports success.",
+  "problems": []
+ },
+ {
+  "id": "h14-75",
+  "text": "Use estimated read when validated read flagged unavailable\n\nFor meters with a flagged unavailable read, fall back to an estimate and mark it on the bill.",
+  "problems": []
+ },
+ {
+  "id": "h14-76",
+  "text": "Prototype GraphQL schema for permits\n\nSpike a GraphQL schema in a branch to inform the proposal; not for release.",
+  "problems": []
+ },
+ {
+  "id": "h14-77",
+  "text": "GraphQL vs REST write-up\n\nCollect pros and cons for the API working group, since the GraphQL proposal is still open.",
+  "problems": []
+ },
+ {
+  "id": "h14-78",
+  "text": "Fix pagination bug in permits REST API\n\nThe REST endpoint returns duplicates on page 2.",
+  "problems": []
+ },
+ {
+  "id": "h14-79",
+  "text": "Page duty inspector for gas leak\n\nAdd a PagerDuty-style page to the on-call inspector for emergency gas leak requests.",
+  "problems": []
+ },
+ {
+  "id": "h14-80",
+  "text": "Schedule routine re-inspections for next day\n\nNon-emergency re-inspections can be batched into the next-day calendar.",
+  "problems": []
+ },
+ {
+  "id": "h14-81",
+  "text": "Add emergency flag to inspection form\n\nA checkbox that marks structural hazard and routes to the duty inspector immediately.",
+  "problems": []
+ },
+ {
+  "id": "h14-82",
+  "text": "긴급 점검 요청 당직 검사관 호출\n\n긴급 요청이 접수되면 당직 검사관에게 즉시 알림을 보냅니다.",
+  "problems": []
+ },
+ {
+  "id": "h14-83",
+  "text": "Mask email in application logs\n\nReplace resident email addresses with hashed ids before writing to logs.",
+  "problems": []
+ },
+ {
+  "id": "h14-84",
+  "text": "로그 마스킹 필터 추가\n\n로그 출력 전에 전화번호와 주소를 제거하는 필터를 적용합니다.",
+  "problems": []
+ },
+ {
+  "id": "h14-85",
+  "text": "Write audit log entries to the encrypted audit store\n\nRecord who viewed an applicant profile, including the applicant name, in the encrypted audit log.",
+  "problems": []
+ },
+ {
+  "id": "h14-86",
+  "text": "Allow $4,500 card payment for plan review fees\n\nPlan review fee of $4,500 should be payable online by card.",
+  "problems": []
+ },
+ {
+  "id": "h14-87",
+  "text": "Contractor ACH for batch permit fees of $40,000\n\nRegistered contractors may pay a $40,000 permit fee batch by ACH.",
+  "problems": []
+ },
+ {
+  "id": "h14-88",
+  "text": "Show message for payments above $5,000\n\nIf the amount is over the cap, show a message telling the resident to pay at the counter or by bank transfer.",
+  "problems": []
+ },
+ {
+  "id": "h14-89",
+  "text": "Add Canadian French labels to payment form\n\nTranslate form labels for the Adyen payment page.",
+  "problems": []
+ },
+ {
+  "id": "h14-90",
+  "text": "Keycloak 로그인 화면 다국어 지원\n\nKeycloak 로그인 페이지에 한국어와 영어 라벨을 추가합니다.",
+  "problems": []
+ },
+ {
+  "id": "h14-91",
+  "text": "OpenSearch 인덱스 보관 정책 설정\n\n자체 OpenSearch 클러스터의 오래된 인덱스를 롤오버하도록 설정합니다.",
+  "problems": []
+ },
+ {
+  "id": "h14-92",
+  "text": "검침 데이터 검증 규칙 추가\n\n검증을 통과한 검침 값만 청구서 생성 단계로 넘기도록 규칙을 하나 더 추가합니다.",
+  "problems": []
+ },
+ {
+  "id": "h14-93",
+  "text": "캐나다 리전 내 백업 암호화\n\n주민 정보 백업을 캐나다 리전 안에서 KMS로 암호화합니다.",
+  "problems": []
+ },
+ {
+  "id": "h14-94",
+  "text": "Kafka 관련 문서 정리\n\n런북에 남아 있는 Kafka 언급을 삭제합니다. 우리는 NATS를 사용합니다.",
+  "problems": []
+ },
+ {
+  "id": "h14-95",
+  "text": "결제 한도 안내 문구 번역\n\n건당 5,000달러 초과 시 창구 또는 계좌이체를 이용하라는 안내를 한국어로 번역합니다.",
+  "problems": []
+ }
+]
