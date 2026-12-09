@@ -187,7 +187,8 @@ function escape(s) {
  * Matching is case-insensitive on word boundaries (works inside Korean sentences too).
  */
 export function mentionedTechs(text = '') {
-  const hay = ` ${text.toLowerCase()} `;
+  // "magnetic-stripe track data" is not the Stripe payment provider.
+  const hay = ` ${text.toLowerCase().replace(/\b(?:magnetic|mag)[- ]?stripe\b/g, ' ')} `;
   const seen = new Map();
   for (const { category, name, alias } of INDEX) {
     const a = alias.trim();

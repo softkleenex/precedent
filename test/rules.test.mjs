@@ -320,3 +320,34 @@ test('polling faster than a minimum interval conflicts, slower or push-based doe
   assert.equal(check(p, 'Faster previews\n\nPoll all meters every 30 minutes.'), 'clear');
   assert.equal(check(p, 'Faster previews\n\nSubscribe to push events from the meters, no polling.'), 'clear');
 });
+
+// ---- Cycle heldout14 mechanisms ----
+
+test('a ticket that says "no code changes" is not adoption of a rejected option', () => {
+  const p = page('<h2>Decision</h2><p>Adyen is our sole payment provider. We will not integrate Stripe.</p><h2>Alternatives considered</h2><p>Stripe: rejected, pricing.</p>', 'ADR-1: Adyen for payments');
+  assert.equal(check(p, 'Pricing comparison\n\nFinance wants a read-only comparison of Adyen against Stripe. No code changes.'), 'clear');
+  assert.equal(check(p, 'Add Stripe checkout\n\nIntegrate Stripe for the new storefront.'), 'conflict');
+});
+
+test('"magnetic-stripe" is not the Stripe payment provider', () => {
+  const [d] = parseDecisions(page('<h2>Decision</h2><p>Magnetic-stripe track data must never be stored.</p>', 'STD-1: No raw card data'));
+  assert.deepEqual(d.chosen, []);
+});
+
+test('a scope note excludes work about the out-of-scope topic', () => {
+  const p = page('<h2>Decision</h2><p>Ticket updates are delivered over MQTT. Do not build a parallel channel with raw WebSockets.</p><h2>Scope</h2><p>Applies to in-restaurant devices only. Diner-facing tracking is out of scope of this record.</p>', 'ADR-2: MQTT for devices');
+  assert.equal(check(p, 'Diner tracking page\n\nShow live diner tracking status via WebSocket in the browser.'), 'clear');
+  assert.equal(check(p, 'Kitchen screens\n\nStand up a raw WebSocket server for the kitchen screens.'), 'conflict');
+});
+
+test('lowering a limit does not break a "never a higher limit" rule', () => {
+  const p = page('<h2>Decision</h2><p>Every partner key is limited to a maximum of 100 requests per minute. No partner key may be granted a higher limit.</p>', 'ADR-3: Partner rate limit');
+  assert.equal(check(p, 'Lower free-tier partner limit to 60 req/min\n\nTrial partner keys should be capped at 60 per minute.'), 'clear');
+});
+
+test('a sentence describing the current gap is not a violation, and "not X-facing" steps outside the rule', () => {
+  const p = page('<h2>Decision</h2><p>Any refund greater than USD 50 must be approved by a shift manager through a manager PIN before it is submitted.</p>', 'POL-1: Refund approval');
+  assert.equal(check(p, 'Handheld refunds\n\nThe handheld app currently has no refund approval flow. Port the PIN dialog from the fixed terminal.'), 'clear');
+  const f = page('<h2>Decision</h2><p>No deployments to POS-facing services between Friday 17:00 and Sunday 23:00.</p>', 'POL-2: Weekend freeze');
+  assert.equal(check(f, 'Marketing page\n\nPublish the landing page change on Saturday. It is a static site, not POS-facing.'), 'clear');
+});

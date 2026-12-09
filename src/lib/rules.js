@@ -216,6 +216,16 @@ function exceptionCovers(decision, rawSentence) {
       const own = [...new Set(tokens(topic[1]).filter((t) => t.length >= 4).map(stem))].filter((w) => !ruleW.has(w));
       if (own.length >= 2 && own.filter((w) => words.has(w)).length >= 2) return true;
     }
+    // "The existing Square terminals of the Ohio franchise pilot stay in service": a named place or programme
+    // (capitalised words the rule never mentions) that the work repeats, together with other words of the carve-out.
+    const rawExc = (decision.exceptions ? sentences(decision.exceptions) : []).find((x) => x.toLowerCase() === exc.toLowerCase()) || exc;
+    const proper = [...new Set((rawExc.match(/(?<=\s)[A-Z][a-z]{3,}\b/g) || []).map((w) => w.toLowerCase()))].filter((w) => !new Set(tokens(decision.decision || '')).has(w) && !techsIn(w).length);
+    if (proper.length) {
+      const ruleW2 = new Set(tokens(decision.decision || '').map(stem));
+      const words2 = new Set(tokens(sentence).map(stem));
+      const own2 = [...new Set(tokens(exc).filter((t) => t.length >= 4 && !EXCEPTION_WORDS.test(t)).map(stem))].filter((w) => !ruleW2.has(w));
+      if (proper.every((w) => words2.has(stem(w))) && own2.filter((w) => words2.has(w)).length >= 3) return true;
+    }
     // No known concept: fall back to the exception's own distinctive words ("lab bench network").
     if (!specific.length) {
       const ruleWords = new Set(tokens(decision.decision || '').map(stem));
@@ -246,7 +256,7 @@ function aboutRemoving(summary, best, chosen) {
 }
 
 // Bump when rule behaviour changes so cached issue checks are recomputed.
-export const RULES_VERSION = 9;
+export const RULES_VERSION = 10;
 
 // What part of the system a decision or a piece of work is about. A firmware language rule says nothing
 // about backend services, and a backend rule says nothing about the docs site.
@@ -284,11 +294,33 @@ function explain(best, chosen) {
   return `The team chose ${[...chosen].join(', ')} for this; this work uses ${named === best.tech ? best.tech : `${written} (${best.tech})`}.`;
 }
 
+/**
+ * Decisions often carry a scope note: "Diner-facing tracking is out of scope of this record", "does not apply to the
+ * marketing site". Work that shares at least two of the topic's own words (words the rule itself does not use) is
+ * outside the decision. Also: work that says it is "not POS-facing" when the decision is about "POS-facing" services.
+ */
+function outOfScopeTopic(d, workText) {
+  const body = `${d.body || ''} ${d.scope || ''}`;
+  const ruleW = new Set(tokens(d.decision || '').map(stem));
+  const words = new Set(tokens(workText).map(stem));
+  for (const sent of sentences(body)) {
+    const m = sent.match(/^(?:[A-Za-z ]{0,20}:\s*)?(.{3,120}?)\s+(?:is|are)\s+(?:out of scope|not in scope|not covered)\b|\b(?:does not|doesn't|do not|don't) apply to\s+(.{3,100})/i);
+    if (!m) continue;
+    const own = [...new Set(tokens(m[1] || m[2]).filter((t) => t.length >= 4).map(stem))].filter((w) => !ruleW.has(w));
+    if (own.length >= 2 && own.filter((w) => words.has(w)).length >= 2) return true;
+  }
+  // "It is a static site, not POS-facing": the ticket explicitly steps outside the decision's audience.
+  const nf = [...workText.matchAll(/\bnot\s+([A-Za-z][\w-]{1,20}?)[- ](?:facing|related|specific)\b/gi)];
+  return nf.some((x) => new RegExp(`\\b${escape(x[1])}[- ](?:facing|related|specific)\\b`, 'i').test(`${d.title} ${d.decision}`));
+}
+
 export function ruleCheck(workText, decisions) {
   const work = sentences(workText.replace(/\n+/g, '. '));
   // A spike or discussion ticket says so up front; "so we can compare" deep in a task is not research.
   const summary = workText.split(/\n/)[0];
-  const researchOnly = (RESEARCH.test(summary) || RESEARCH.test(work[1] || '')) && !/\b(implement|set up|spin up|deploy|buy|add)\b/i.test(workText.replace(RESEARCH, ''));
+  // "No code changes", "read-only comparison": the ticket itself says nothing is being built or adopted.
+  const NO_CHANGE = /\bno (?:code|app|production|config\w*|system) (?:changes?|impact)\b|\bread-only (?:comparison|analysis|report|review|summary)\b|코드 변경 없|코드 변경은 없|변경 없음/i;
+  const researchOnly = NO_CHANGE.test(workText) || (RESEARCH.test(summary) || RESEARCH.test(work[1] || '')) && !/\b(implement|set up|spin up|deploy|buy|add)\b/i.test(workText.replace(RESEARCH, ''));
   const findings = [];
 
   for (const d of decisions) {
@@ -334,7 +366,9 @@ export function ruleCheck(workText, decisions) {
           const stems = phraseStems(r);
           const words = tokens(s).map(stem);
           const hits = stems.filter((x) => words.includes(x)).length;
-          if (stems.length >= 2 && hits >= Math.max(2, Math.ceil(stems.length * 0.6)) && !AWAY.test(s)) {
+          // "must not be granted a higher limit" is not broken by work that lowers the limit.
+          const oppositeDirection = /\b(?:higher|more|larger|longer|increase\w*|raise\w*|bigger)\b/i.test(r) && /\b(?:lower\w*|reduc\w*|decreas\w*|cap(?:ped|ping)?|stricter|tighten\w*|shorter|fewer|smaller)\b|낮|줄/i.test(s);
+          if (stems.length >= 2 && hits >= Math.max(2, Math.ceil(stems.length * 0.6)) && !AWAY.test(s) && !oppositeDirection) {
             best = { relation: 'conflicts', s, tech: r };
             break;
           }
@@ -360,7 +394,9 @@ export function ruleCheck(workText, decisions) {
     }
     if (!best) continue;
     if (researchOnly) continue;
-    if (exceptionCovers(d, best.s)) continue;
+    // The exception may be named in the ticket title ("Sev1 hotfix") while the flagged sentence only describes the action.
+    if (exceptionCovers(d, best.s) || exceptionCovers(d, `${summary}. ${best.s}`)) continue;
+    if (outOfScopeTopic(d, workText)) continue;
     if (best.s.replace(/[.\s]+$/, '') !== summary.trim().replace(/[.\s]+$/, '') && aboutRemoving(summary, best, chosen)) continue; // looking into an option is not adopting it
 
     findings.push({

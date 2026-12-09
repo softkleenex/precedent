@@ -159,11 +159,14 @@ export function parseDecisions(page) {
   const revisit = [];
   const consequences = [];
   const exceptionBlocks = [];
+  // Text under a "Scope" heading ("Diner-facing tracking is out of scope of this record").
+  const scopeBlocks = [];
   for (const b of bs) {
     if (b.type === 'h') {
       section = b.text;
       continue;
     }
+    if (/^(?:scope|적용 범위|범위)(?=[\s:：.]|$)/i.test(section)) scopeBlocks.push(b.text);
     // A paragraph that opens with "Exception: …" is a carve-out even when it sits under the decision heading.
     if (!EXCEPTION_HEADING.test(section) && EXCEPTION_HEADING.test(b.text)) exceptionBlocks.push(b.text);
     if (EXCEPTION_HEADING.test(section) && b.type !== 'h') {
@@ -223,6 +226,7 @@ export function parseDecisions(page) {
       date,
       quote,
       exceptions: [...scopeSentences(text), ...consequences.flatMap(scopeSentences), ...exceptionBlocks.flatMap((b) => sentences(b)).filter((x) => !NOT_A_CARVEOUT.test(x))].join(' '),
+      scope: scopeBlocks.join(' '),
       revisitWhen: revisit.join(' '),
       chosen: mentionedTechs(sentences(text)[0] || text)
         .filter((t) => !negatedIn(sentences(text)[0] || text, t.alias))
