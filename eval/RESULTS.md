@@ -3,8 +3,9 @@
 ## Held-out evaluation: the honest numbers
 A benchmark written by the person who writes the rules mostly measures fit. So every reported number below comes from a **frozen held-out set**: a separate agent that never saw the rule code wrote Confluence pages (ADRs, meeting notes, handbook pages, some in Korean) for a fictional company in a new domain plus labelled tickets. We recorded the set's checksums, froze the code, and scored it **once**. After that the set becomes development data and the next version is measured on a new one.
 
-| Frozen set (scored once) | earlier versions (deployed then) | **rules at measurement (v2.7; v2.8 for v11; v2.9 for v12 = current)** |
+| Frozen set (scored once) | earlier versions (deployed then) | **rules at measurement (v2.7; v2.8 for v11; v2.9 for v12–v13 = current)** |
 |---|---|---|
+| **v13: food-delivery marketplace & restaurant POS, 92 tickets, 15 pages** | — (candidate v10: same P 0.625 / R 0.488, not shipped) | **v2.9: P 0.625 / R 0.488 (F1 0.55)** |
 | **v12: renewable energy operations (solar & wind), 95 tickets, 14 pages** | v2.8: P 0.867 / R 0.325 (F1 0.47) | **v2.9: P 0.875 / R 0.350 (F1 0.50)** |
 | **v11: commercial real estate / smart-building tenant software, 90 tickets, 15 pages** | v2.7: P 0.857 / R 0.273 (F1 0.41) | **P 0.923 / R 0.273 (F1 0.42)** |
 | **v10: aircraft maintenance software, 94 tickets, 14 pages** | — (candidate rules: same P 0.583 / R 0.175, not shipped) | **P 0.583 / R 0.175 (F1 0.27)** |
