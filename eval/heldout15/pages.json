@@ -1,0 +1,86 @@
+[
+ {
+  "id": "71001",
+  "title": "ADR-101: OpenSearch for document search",
+  "createdAt": "2026-12-01",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-03-02</p><h2>Context</h2><p>Reviewers run keyword and proximity searches across tens of millions of extracted documents.</p><h2>Decision</h2><p>We use OpenSearch as the only full-text search engine for review workspaces. We will not run Elasticsearch or Apache Solr for document search.</p><h2>Alternatives considered</h2><ul><li>Elasticsearch: rejected because of the licence change and the cost of managed hosting.</li><li>Apache Solr: rejected, the team has no operational experience with it.</li></ul>"
+ },
+ {
+  "id": "71002",
+  "title": "ADR-102: Tesseract for OCR",
+  "createdAt": "2026-12-01",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-03-20</p><h2>Context</h2><p>Scanned exhibits and faxes must be converted to searchable text without document images leaving our network.</p><h2>Decision</h2><p>We run Tesseract in-house as the OCR engine. We do not use ABBYY FineReader or Google Cloud Vision for OCR.</p><h2>Alternatives considered</h2><ul><li>ABBYY FineReader: rejected, per-page licensing is too expensive at our volume.</li><li>Google Cloud Vision: rejected, it would send client documents to a third party.</li></ul>"
+ },
+ {
+  "id": "71003",
+  "title": "ADR-103: RabbitMQ for the processing queue",
+  "createdAt": "2026-12-01",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-04-08</p><h2>Context</h2><p>Ingestion, OCR and indexing jobs need a durable work queue.</p><h2>Decision</h2><p>All document processing jobs are dispatched through RabbitMQ. Do not introduce Apache Pulsar or ActiveMQ as job brokers.</p><h2>Alternatives considered</h2><ul><li>Apache Pulsar: rejected as operationally heavy for a small platform team.</li><li>ActiveMQ: rejected, weaker tooling and clustering story.</li></ul>"
+ },
+ {
+  "id": "71004",
+  "title": "ADR-104: 원본 파일 저장소로 MinIO 사용",
+  "createdAt": "2026-12-01",
+  "storage": "<p><strong>Status:</strong> Accepted (승인됨) &middot; <strong>Date:</strong> 2026-04-22</p><h2>Context</h2><p>고객 사건의 원본(native) 파일은 온프레미스 및 사설 클라우드에서 S3 호환 API로 보관해야 합니다.</p><h2>Decision</h2><p>원본 파일 저장소로 MinIO(S3 호환)를 사용합니다. Ceph 및 Azure Blob Storage는 원본 파일 저장소로 사용하지 않습니다.</p><h2>검토한 대안</h2><ul><li>Ceph: 기각. 운영 복잡도가 높고 전담 인력이 없습니다.</li><li>Azure Blob Storage: 기각. 일부 고객이 퍼블릭 클라우드 보관을 계약상 금지합니다.</li></ul>"
+ },
+ {
+  "id": "71005",
+  "title": "ADR-105: Keycloak for single sign-on",
+  "createdAt": "2026-12-01",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-05-06</p><h2>Context</h2><p>Law-firm clients require SAML and OIDC federation, and some require that identities stay under our control.</p><h2>Decision</h2><p>We run Keycloak as our identity provider for all customer-facing and staff applications. We will not adopt Auth0 or Okta as our identity provider.</p><h2>Alternatives considered</h2><ul><li>Auth0: rejected, per-user pricing and hosted tenant data.</li><li>Okta: rejected for the same reasons.</li></ul>"
+ },
+ {
+  "id": "71006",
+  "title": "ADR-090: Memcached for review session cache",
+  "createdAt": "2026-12-01",
+  "storage": "<p><strong>Status:</strong> Superseded &middot; <strong>Date:</strong> 2025-06-10</p><h2>Context</h2><p>Review sessions need a fast shared cache.</p><h2>Decision</h2><p>Use Memcached for the review session cache. Redis is not to be used for session state.</p><p>This decision was superseded and is no longer in force; the cache layer is being redesigned.</p>"
+ },
+ {
+  "id": "71007",
+  "title": "ADR-110: Internal services should use gRPC only",
+  "createdAt": "2026-12-01",
+  "storage": "<p><strong>Status:</strong> Proposed (not yet accepted) &middot; <strong>Date:</strong> 2026-11-28</p><h2>Context</h2><p>Internal service-to-service calls use a mix of REST and gRPC.</p><h2>Decision</h2><p>Proposal: all new internal service-to-service APIs must use gRPC and no new internal REST endpoints should be created. This proposal is still under review and has not been accepted.</p>"
+ },
+ {
+  "id": "71008",
+  "title": "Policy: Privileged document exports need two-person approval",
+  "createdAt": "2026-12-01",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-02-15</p><h2>Context</h2><p>Releasing a privileged document by mistake can waive privilege for the client.</p><h2>Decision</h2><p>Any export or production that includes documents tagged Privileged must be approved by two different attorneys before release. The requester may not be one of the approvers, and no automated job may release privileged documents without both approvals.</p>"
+ },
+ {
+  "id": "71009",
+  "title": "정책: EU 고객 데이터의 보관 지역 제한",
+  "createdAt": "2026-12-01",
+  "storage": "<p><strong>Status:</strong> Accepted (승인됨) &middot; <strong>Date:</strong> 2026-03-30</p><h2>Context</h2><p>EU 고객과의 계약 및 GDPR 요건에 따라 문서 데이터의 이전이 제한됩니다.</p><h2>Decision</h2><p>EU 고객의 문서 본문, 메타데이터 및 백업은 반드시 프랑크푸르트(eu-central-1) 리전 안에만 저장하고 처리해야 하며, EU 외부 리전으로 복제하거나 전송해서는 안 됩니다.</p><h2>예외</h2><p>문서 내용과 고객 식별자를 포함하지 않는 익명화된 집계 사용 통계(telemetry)는 미국 분석 시스템으로 보낼 수 있습니다.</p>"
+ },
+ {
+  "id": "71010",
+  "title": "Policy: Closed-matter retention of seven years",
+  "createdAt": "2026-12-01",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-01-20</p><h2>Context</h2><p>Malpractice limitation periods and client contracts require us to keep case files.</p><h2>Decision</h2><p>Documents and data of a closed matter must be retained for at least seven years after the matter closes. No deletion or purge job may remove closed-matter data before that period ends.</p><h2>Exception</h2><p>Temporary upload scratch files and incomplete upload chunks are not matter data and may be deleted after 24 hours.</p>"
+ },
+ {
+  "id": "71011",
+  "title": "Policy: Production export batches capped at 50,000 documents",
+  "createdAt": "2026-12-01",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-02-03</p><h2>Context</h2><p>Very large export jobs time out and produce incomplete load files that are hard to audit.</p><h2>Decision</h2><p>A single production export job may contain at most 50,000 documents. Larger productions must be split into multiple jobs, each within this limit.</p>"
+ },
+ {
+  "id": "71012",
+  "title": "Policy: No production deployments on Fridays",
+  "createdAt": "2026-12-01",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-04-14</p><h2>Context</h2><p>Weekend incidents during active filing deadlines are costly and understaffed.</p><h2>Decision</h2><p>Production deployments are not allowed on Fridays (UTC). Deploy Monday to Thursday only.</p><h2>Exception</h2><p>A security hotfix may be deployed on a Friday if the CISO has approved it. Deployments to staging are unaffected.</p>"
+ },
+ {
+  "id": "71013",
+  "title": "정책: 외부 공유 링크는 72시간 이내 만료",
+  "createdAt": "2026-12-01",
+  "storage": "<p><strong>Status:</strong> Accepted (승인됨) &middot; <strong>Date:</strong> 2026-05-18</p><h2>Context</h2><p>외부 공유 링크가 유출되면 기밀 문서가 노출될 수 있습니다.</p><h2>Decision</h2><p>외부 사용자에게 제공하는 공유 링크의 유효 기간은 최대 72시간입니다. 영구 링크나 만료 없는 링크, 72시간을 초과하는 링크를 만들어서는 안 됩니다.</p><h2>예외</h2><p>법원에 공개 기록(public docket)으로 제출된 문서의 공개 사본에는 만료 없는 링크를 허용합니다.</p>"
+ },
+ {
+  "id": "71014",
+  "title": "Policy: Privileged excerpts only via the Cleared-Support queue",
+  "createdAt": "2026-12-01",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-06-02</p><h2>Context</h2><p>Support staff sometimes need to see document text to debug customer issues.</p><h2>Decision</h2><p>Any support ticket that contains excerpts or attachments of privileged documents must be routed to the Cleared-Support queue and handled by cleared staff only. Such content must never be posted to general chat channels or the general support queue.</p>"
+ }
+]
