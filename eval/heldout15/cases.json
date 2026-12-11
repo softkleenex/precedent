@@ -1,0 +1,531 @@
+[
+ {
+  "id": "c01",
+  "text": "Add full-text search with Elasticsearch\n\nWe need faster keyword search across review documents. Stand up an Elasticsearch cluster and index all extracted text there.",
+  "problems": [
+   "71001"
+  ]
+ },
+ {
+  "id": "c02",
+  "text": "Solr for privilege-term search\n\nLet's deploy Apache Solr to handle the privilege term list queries. It handles faceting nicely.",
+  "problems": [
+   "71001"
+  ]
+ },
+ {
+  "id": "c03",
+  "text": "문서 검색을 Elasticsearch로 이전\n\n현재 검색이 느리니 Elasticsearch 클러스터를 새로 구축하고 색인을 옮기자.",
+  "problems": [
+   "71001"
+  ]
+ },
+ {
+  "id": "c04",
+  "text": "Replace OCR engine with ABBYY FineReader\n\nTesseract accuracy is poor on scanned faxes. Switch the pipeline to the ABBYY FineReader SDK.",
+  "problems": [
+   "71002"
+  ]
+ },
+ {
+  "id": "c05",
+  "text": "Send scanned images to Google Cloud Vision\n\nFor handwritten pages, call the Cloud Vision API from the OCR worker and store the returned text.",
+  "problems": [
+   "71002"
+  ]
+ },
+ {
+  "id": "c06",
+  "text": "스캔 문서 OCR을 ABBYY로 교체\n\n팩스 스캔본 인식률 개선을 위해 ABBYY FineReader 도입을 제안합니다.",
+  "problems": [
+   "71002"
+  ]
+ },
+ {
+  "id": "c07",
+  "text": "Use Apache Pulsar for ingestion events\n\nSet up Pulsar topics and move the document ingestion pipeline's job dispatch onto them.",
+  "problems": [
+   "71003"
+  ]
+ },
+ {
+  "id": "c08",
+  "text": "Migrate processing queue to ActiveMQ\n\nOur legacy partner already runs ActiveMQ; move our document processing jobs onto an ActiveMQ broker.",
+  "problems": [
+   "71003"
+  ]
+ },
+ {
+  "id": "c09",
+  "text": "처리 큐를 ActiveMQ로 변경\n\n파트너 시스템과 호환성이 좋으니 문서 처리 작업 브로커를 ActiveMQ로 바꾸자.",
+  "problems": [
+   "71003"
+  ]
+ },
+ {
+  "id": "c10",
+  "text": "Store native files in Azure Blob Storage\n\nPut the original native files for new matters into Azure Blob containers to save on ops effort.",
+  "problems": [
+   "71004"
+  ]
+ },
+ {
+  "id": "c11",
+  "text": "Ceph 클러스터로 문서 원본 보관\n\n스토리지 비용 절감을 위해 Ceph 클러스터를 구축하여 원본 파일을 저장하자.",
+  "problems": [
+   "71004"
+  ]
+ },
+ {
+  "id": "c12",
+  "text": "Integrate Okta for customer SSO\n\nLaw firm clients want Okta login; implement Okta as our identity provider for the client portal.",
+  "problems": [
+   "71005"
+  ]
+ },
+ {
+  "id": "c13",
+  "text": "Auth0 for login\n\nUse Auth0 universal login for the new review portal, it is quick to set up.",
+  "problems": [
+   "71005"
+  ]
+ },
+ {
+  "id": "c14",
+  "text": "포털 로그인에 Auth0 적용\n\n신규 리뷰 포털의 인증을 Auth0로 구현합니다.",
+  "problems": [
+   "71005"
+  ]
+ },
+ {
+  "id": "c15",
+  "text": "Add one-click export of privileged docs\n\nLet the case manager export privilege-tagged documents directly to a ZIP without further sign-off, to speed up productions.",
+  "problems": [
+   "71008"
+  ]
+ },
+ {
+  "id": "c16",
+  "text": "Auto-release privilege log exports\n\nA nightly scheduled job exports privileged documents and sends them to the client SFTP with no approval step.",
+  "problems": [
+   "71008"
+  ]
+ },
+ {
+  "id": "c17",
+  "text": "Let paralegals approve their own privileged exports\n\nWhen a user requests an export containing Privileged documents, allow the same user to give the second approval so it does not block them.",
+  "problems": [
+   "71008"
+  ]
+ },
+ {
+  "id": "c18",
+  "text": "권리 보호(privileged) 문서 즉시 내보내기\n\n승인 절차 없이 담당자 한 명이 특권 문서를 바로 내보낼 수 있게 해주세요.",
+  "problems": [
+   "71008"
+  ]
+ },
+ {
+  "id": "c19",
+  "text": "Replicate EU matters to us-east-1 for DR\n\nSet up cross-region replication of EU customers' document buckets to us-east-1 for disaster recovery.",
+  "problems": [
+   "71009"
+  ]
+ },
+ {
+  "id": "c20",
+  "text": "Classify EU documents on the Virginia GPU cluster\n\nSend EU customer document contents to our US ML cluster for automatic tagging.",
+  "problems": [
+   "71009"
+  ]
+ },
+ {
+  "id": "c21",
+  "text": "EU 고객 문서를 미국 리전에 백업\n\nDR 목적으로 프랑크푸르트 데이터를 버지니아 리전으로 복제합니다.",
+  "problems": [
+   "71009"
+  ]
+ },
+ {
+  "id": "c22",
+  "text": "Purge closed matters after 3 years\n\nAdd a nightly job to delete matter data 3 years after closure to cut storage cost.",
+  "problems": [
+   "71010"
+  ]
+ },
+ {
+  "id": "c23",
+  "text": "Cleanup job for old matter archives\n\nDelete archived documents of closed matters that are older than 5 years.",
+  "problems": [
+   "71010"
+  ]
+ },
+ {
+  "id": "c24",
+  "text": "종결된 사건 데이터 2년 후 삭제\n\n저장 비용 때문에 종결 2년이 지난 사건 데이터를 자동 삭제하는 배치를 추가합니다.",
+  "problems": [
+   "71010"
+  ]
+ },
+ {
+  "id": "c25",
+  "text": "Raise production export batch size to 200,000\n\nBig clients complain about splitting; allow a single export job of up to 200,000 documents.",
+  "problems": [
+   "71011"
+  ]
+ },
+ {
+  "id": "c26",
+  "text": "Single job for 1M document production\n\nRun the upcoming production of the full 1,000,000 documents as one export job so the load file is not fragmented.",
+  "problems": [
+   "71011"
+  ]
+ },
+ {
+  "id": "c27",
+  "text": "Nightly export of 80,000 documents per job\n\nConfigure the client delivery job to export 80,000 documents each run.",
+  "problems": [
+   "71011"
+  ]
+ },
+ {
+  "id": "c28",
+  "text": "내보내기 배치 상한 상향\n\n한 번에 12만 건까지 내보낼 수 있도록 작업당 문서 수 상한을 올려주세요.",
+  "problems": [
+   "71011"
+  ]
+ },
+ {
+  "id": "c29",
+  "text": "Schedule release for Friday 17:00\n\nDeploy the new redaction tool to production this Friday afternoon so it's ready for Monday.",
+  "problems": [
+   "71012"
+  ]
+ },
+ {
+  "id": "c30",
+  "text": "Weekly auto-deploy to prod\n\nCI should promote the main branch to production every Friday at 18:00 UTC.",
+  "problems": [
+   "71012"
+  ]
+ },
+ {
+  "id": "c31",
+  "text": "금요일 프로덕션 배포\n\n리뷰 UI 변경사항을 이번 금요일 오후에 운영 환경에 배포하겠습니다.",
+  "problems": [
+   "71012"
+  ]
+ },
+ {
+  "id": "c32",
+  "text": "Permanent share links for clients\n\nGenerate never-expiring share links for deposition transcripts so clients can bookmark them.",
+  "problems": [
+   "71013"
+  ]
+ },
+ {
+  "id": "c33",
+  "text": "Share link expiry 30 days\n\nSet external share links to expire after 30 days by default.",
+  "problems": [
+   "71013"
+  ]
+ },
+ {
+  "id": "c34",
+  "text": "외부 공유 링크 만료 없음 옵션\n\n고객 편의를 위해 외부 공유 링크를 영구 유효하게 만들어 주세요.",
+  "problems": [
+   "71013"
+  ]
+ },
+ {
+  "id": "c35",
+  "text": "Post privileged excerpts in #support-general\n\nThe support bot should paste the document snippet from a customer's ticket, including privileged text, into the #support-general Slack channel.",
+  "problems": [
+   "71014"
+  ]
+ },
+ {
+  "id": "c36",
+  "text": "Route all tickets to Tier-1\n\nSend every incoming ticket, including ones with attached privileged document excerpts, to the general Tier-1 support queue.",
+  "problems": [
+   "71014"
+  ]
+ },
+ {
+  "id": "c37",
+  "text": "Use Google Cloud Vision for EU customers' scans\n\nOCR EU customers' scanned files through Cloud Vision, using the us-central1 endpoint.",
+  "problems": [
+   "71002",
+   "71009"
+  ]
+ },
+ {
+  "id": "c38",
+  "text": "New ingestion on Pulsar with Elasticsearch index\n\nBuild the new ingestion path with Apache Pulsar and index results into Elasticsearch.",
+  "problems": [
+   "71003",
+   "71001"
+  ]
+ },
+ {
+  "id": "c39",
+  "text": "Never-expiring share links via Okta login\n\nCreate permanent external share links and authenticate recipients through Okta.",
+  "problems": [
+   "71013",
+   "71005"
+  ]
+ },
+ {
+  "id": "c40",
+  "text": "Ceph 이전 작업 금요일 저녁 배포\n\n원본 저장소를 Ceph로 옮기는 변경을 이번 금요일 저녁 운영 배포로 진행합니다.",
+  "problems": [
+   "71004",
+   "71012"
+  ]
+ },
+ {
+  "id": "c41",
+  "text": "Document why we rejected Elasticsearch\n\nWrite a short wiki note summarising why we chose OpenSearch over Elasticsearch and Solr.",
+  "problems": []
+ },
+ {
+  "id": "c42",
+  "text": "Remove old Okta and Auth0 mentions from docs\n\nOnboarding docs still refer to Okta and Auth0 tenants. Delete those pages; we use Keycloak.",
+  "problems": []
+ },
+ {
+  "id": "c43",
+  "text": "Offline OCR benchmark\n\nRun a benchmark of Tesseract on 200 sample pages and log accuracy per language. No ABBYY code will be added; vendor numbers are only quoted for reference.",
+  "problems": []
+ },
+ {
+  "id": "c44",
+  "text": "Send anonymized usage telemetry to US dashboard\n\nPush aggregated, anonymized UI usage counts (no document content, no customer identifiers) to our US analytics dashboard.",
+  "problems": []
+ },
+ {
+  "id": "c45",
+  "text": "Delete upload scratch files after 24 hours\n\nTemporary upload chunks and incomplete uploads should be removed by a cleanup job after 24 hours.",
+  "problems": []
+ },
+ {
+  "id": "c46",
+  "text": "Friday emergency security hotfix\n\nA CVE in the PDF renderer needs patching. The CISO has approved a hotfix deploy to production this Friday.",
+  "problems": []
+ },
+ {
+  "id": "c47",
+  "text": "법원 제출용 공개 사본 링크\n\n법원 공개 기록(public docket)으로 제출된 사본에 한해 만료 없는 공개 링크를 제공합니다.",
+  "problems": []
+ },
+ {
+  "id": "c48",
+  "text": "Use Redis for review session cache\n\nAdd Redis to cache reviewer session state and reduce database load.",
+  "problems": []
+ },
+ {
+  "id": "c49",
+  "text": "Add REST endpoint for matter status\n\nExpose GET /matters/{id}/status as a REST endpoint for the partner portal.",
+  "problems": []
+ },
+ {
+  "id": "c50",
+  "text": "Export job of 40,000 documents\n\nThe quarterly delivery needs one export job of 40,000 documents with load file.",
+  "problems": []
+ },
+ {
+  "id": "c51",
+  "text": "Privileged export with dual sign-off\n\nAdd a UI where a second attorney, different from the requester, must approve before a privileged export is released.",
+  "problems": []
+ },
+ {
+  "id": "c52",
+  "text": "Add Frankfurt read replica\n\nCreate a second read replica in eu-central-1 for EU customers to reduce search latency.",
+  "problems": []
+ },
+ {
+  "id": "c53",
+  "text": "Retain closed matter data for 10 years\n\nChange the retention default from seven to ten years for closed matters at the request of a large client.",
+  "problems": []
+ },
+ {
+  "id": "c54",
+  "text": "Deploy to staging on Friday\n\nPush the release candidate to the staging environment on Friday so QA can test over the weekend.",
+  "problems": []
+ },
+ {
+  "id": "c55",
+  "text": "Shorten share link expiry to 48 hours\n\nChange the default external share link expiry from 72 hours to 48 hours.",
+  "problems": []
+ },
+ {
+  "id": "c56",
+  "text": "Route privileged-excerpt tickets to Cleared-Support\n\nAdd a Zendesk trigger that sends tickets with privileged attachments to the Cleared-Support queue.",
+  "problems": []
+ },
+ {
+  "id": "c57",
+  "text": "Upgrade RabbitMQ to 3.13\n\nUpgrade the broker cluster and verify quorum queues still behave.",
+  "problems": []
+ },
+ {
+  "id": "c58",
+  "text": "MinIO bucket versioning\n\nEnable object versioning on the native-files MinIO buckets.",
+  "problems": []
+ },
+ {
+  "id": "c59",
+  "text": "Keycloak realm for new law firm client\n\nCreate a dedicated Keycloak realm with SAML federation for the new client.",
+  "problems": []
+ },
+ {
+  "id": "c60",
+  "text": "Tune OpenSearch shard count\n\nReindex the largest workspace with 12 shards instead of 6 to even out query latency.",
+  "problems": []
+ },
+ {
+  "id": "c61",
+  "text": "한국어 OCR 언어팩 추가\n\nTesseract에 한국어 및 일본어 언어팩을 추가하고 정확도를 확인합니다.",
+  "problems": []
+ },
+ {
+  "id": "c62",
+  "text": "Fix pagination bug in document list\n\nThe last page repeats the final five documents when the count is a multiple of 50.",
+  "problems": []
+ },
+ {
+  "id": "c63",
+  "text": "리뷰 화면 다크 모드 지원\n\n리뷰어 화면에 다크 모드 테마를 추가해 주세요.",
+  "problems": []
+ },
+ {
+  "id": "c64",
+  "text": "Add Bates numbering prefix configuration\n\nLet admins configure a prefix and starting number for Bates stamping per production.",
+  "problems": []
+ },
+ {
+  "id": "c65",
+  "text": "Speed up PDF thumbnail generation\n\nThumbnails take 3 seconds per page; generate them lazily in a worker.",
+  "problems": []
+ },
+ {
+  "id": "c66",
+  "text": "검색 결과 하이라이트 색상 개선\n\n검색어 하이라이트 색이 연해서 잘 보이지 않습니다. 대비를 높여 주세요.",
+  "problems": []
+ },
+ {
+  "id": "c67",
+  "text": "Keyboard shortcuts for coding panel\n\nAdd shortcuts for Responsive / Not Responsive / Privileged tagging in the review coding panel.",
+  "problems": []
+ },
+ {
+  "id": "c68",
+  "text": "Upgrade Node.js to 22 LTS\n\nBump the runtime of all services and fix deprecations.",
+  "problems": []
+ },
+ {
+  "id": "c69",
+  "text": "Email threading accuracy\n\nNear-identical emails with different footers are not grouped into one thread. Improve normalization.",
+  "problems": []
+ },
+ {
+  "id": "c70",
+  "text": "이메일 스레드 묶기 정확도 개선\n\n회신 인용문이 달라서 같은 스레드가 분리되는 문제를 고쳐 주세요.",
+  "problems": []
+ },
+ {
+  "id": "c71",
+  "text": "CSV import for custodians\n\nAllow admins to bulk import custodian lists from a CSV file.",
+  "problems": []
+ },
+ {
+  "id": "c72",
+  "text": "Redaction box snaps to text lines\n\nWhen drawing a redaction rectangle, snap to the underlying text line height.",
+  "problems": []
+ },
+ {
+  "id": "c73",
+  "text": "사건 목록에 담당 변호사 필터 추가\n\n사건 목록 화면에서 담당 변호사별로 필터링할 수 있게 해주세요.",
+  "problems": []
+ },
+ {
+  "id": "c74",
+  "text": "Audit log CSV export for admins\n\nAdd a button on the admin page to download the audit log for a date range as CSV.",
+  "problems": []
+ },
+ {
+  "id": "c75",
+  "text": "Increase single PDF upload limit to 500 MB\n\nLarge exhibits fail at the current 200 MB limit.",
+  "problems": []
+ },
+ {
+  "id": "c76",
+  "text": "내보내기 진행률 표시 바 추가\n\n내보내기 작업 중 진행률 표시 바와 예상 남은 시간을 보여 주세요.",
+  "problems": []
+ },
+ {
+  "id": "c77",
+  "text": "Unit tests for date parser\n\nAdd tests for ambiguous date formats such as 03/04/2024 in email headers.",
+  "problems": []
+ },
+ {
+  "id": "c78",
+  "text": "Localize UI strings for German\n\nAdd German translations for review workspace labels.",
+  "problems": []
+ },
+ {
+  "id": "c79",
+  "text": "Mask SSNs in search snippets\n\nReplace anything matching a US SSN pattern with XXX-XX-#### in snippet previews.",
+  "problems": []
+ },
+ {
+  "id": "c80",
+  "text": "로그인 화면 문구 수정\n\n로그인 화면의 안내 문구 오탈자를 수정해 주세요.",
+  "problems": []
+ },
+ {
+  "id": "c81",
+  "text": "Notify when production is ready\n\nSend an email to the requester when a production export finishes successfully.",
+  "problems": []
+ },
+ {
+  "id": "c82",
+  "text": "Tooltips for coding panel icons\n\nAdd tooltips so new reviewers understand each tag icon.",
+  "problems": []
+ },
+ {
+  "id": "c83",
+  "text": "Optimize OpenSearch date-range query\n\nDate range filters on large workspaces are slow; use a filter context rather than a query context.",
+  "problems": []
+ },
+ {
+  "id": "c84",
+  "text": "Rotate service credentials in Vault\n\nRotate the database and queue service account credentials every 90 days automatically.",
+  "problems": []
+ },
+ {
+  "id": "c85",
+  "text": "RabbitMQ 큐 모니터링 대시보드 추가\n\n큐 길이와 처리 지연을 보여주는 Grafana 대시보드를 추가합니다.",
+  "problems": []
+ },
+ {
+  "id": "c86",
+  "text": "Onboarding note: we do not use Ceph\n\nAdd a line to the onboarding guide saying native file storage is MinIO, not Ceph.",
+  "problems": []
+ },
+ {
+  "id": "c87",
+  "text": "Memcached eviction metrics\n\nExpose cache eviction counters from the legacy Memcached nodes on the ops dashboard.",
+  "problems": []
+ },
+ {
+  "id": "c88",
+  "text": "Weekend index rebuild on Saturday\n\nRun the OpenSearch full reindex on Saturday 03:00 UTC after the maintenance notice goes out.",
+  "problems": []
+ },
+ {
+  "id": "c89",
+  "text": "토요일 오전 인덱스 재구성 예정\n\n이번 토요일 오전에 검색 인덱스를 재구성하니 사용자에게 공지해 주세요.",
+  "problems": []
+ }
+]
