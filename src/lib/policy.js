@@ -196,6 +196,13 @@ function buildClauses(decision) {
   if (cw) out.push(cw);
   for (const ow of onlyWindows(source)) out.push(ow);
   for (const mi of minIntervals(decision.title, source)) out.push(mi);
+  // The new clause kinds judge their own sentence precisely, so the generic word-overlap clause built from the very
+  // same sentence is dropped ("deployments are not allowed on Fridays" must not flag a Tuesday deploy).
+  const precise = [...capClauses(source), ...weekdayClauses(source), ...residencyClauses(source), ...selfApproveClauses(source)];
+  const preciseText = new Set(precise.filter((x) => x.kind === 'weekday').map((x) => x.text));
+  for (let i = out.length - 1; i >= 0; i--) if (preciseText.has(out[i].text) && ['forbid', 'forbid-words', 'require', 'require-words'].includes(out[i].kind)) out.splice(i, 1);
+  const seenPrecise = new Set();
+  for (const x of precise) if (!seenPrecise.has(x.kind + x.text)) { seenPrecise.add(x.kind + x.text); out.push(x); }
   const region = source.match(/\bonly in ([a-z]{2}-[a-z]+-\d)\b/i) || source.match(/\bonly in (?:the )?[^.]{0,30}?\(([a-z]{2}-[a-z]+-\d)\)/i) || source.match(/\b([a-z]{2}-[a-z]+-\d)\)?\s*에만/i);
   if (region) {
     const before = source.slice(0, region.index);
@@ -477,6 +484,7 @@ const KO_EN = {
   접속: 'access', 조건: 'predicate', 스냅샷: 'snapshot', 백업: 'backup', 커넥터: 'connector', 테넌트: 'tenant', 부하: 'load', 보안: 'security',
   플레이어: 'player', 메시지: 'message', 원문: 'raw', 섀도: 'shadow', 모드: 'mode', 레이트: 'rate', 리밋: 'limit', 확률: 'rate',
   영수증: 'receipt', 준비금: 'reserve', 감독자: 'supervisor', 청구: 'claim', 수취인: 'payee', 계좌: 'account', 확인: 'verification', 지급: 'payment', 검증: 'validation', 크래시: 'crash', 덤프: 'dump', 실명: 'name', 공지: 'notice', 엔드포인트: 'endpoint', 매치: 'match', 랭킹: 'leaderboard', 채팅: 'chat', 아이템: 'item', 치트: 'cheat', 성적: 'grade',
+  링크: 'link', 외부: 'external', 만료: 'expiry', 유효: 'validity', 사건: 'matter', 종결: 'closed', 문서: 'document', 개인정보: 'personal', 주민: 'resident', 해외: 'overseas', 리전: 'region', 복제: 'replicate', 운영: 'production', 내보내기: 'export', 작업: 'job', 허가: 'permit', 신청서: 'application', 첨부파일: 'attachment', 긴급: 'emergency', 요청: 'request', 파트너: 'partner', 상한: 'limit', 계량: 'metering',
 };
 function gloss(words) {
   const out = [];
@@ -623,6 +631,217 @@ function coveredByException(decision, workText, ruleGroups = []) {
   return words.filter((w) => !topic.has(w) && ws.has(w)).length >= 2;
 }
 
+// ---------------------------------------------------------------------------------------------
+// Rules v10: caps on amounts and counts, "only in <region>" residency, banned weekdays and
+// "a second person must approve". Each one turns a sentence of the decision into a small clause,
+// then looks for a work sentence that clearly breaks it. The ticket must also share at least two
+// topic words with the rule (one for residency and approval), so unrelated work is left alone.
+// ---------------------------------------------------------------------------------------------
+
+// Words that say nothing about what a rule is about.
+const TOPIC_NOISE = /^(?:data|stor\w*|process\w*|only|region\w*|cloud|system\w*|servic\w*|must|should|within|inside|outside|allow\w*|permit\w*|prohibit\w*|forbid\w*|never|not|may|can|all|any|every|each|per|than|that|this|with|from|into|their|and|the|for|are|maximum|limit\w*|capped|least|most|exceed\w*|above|below|over|under|more|less|new|use|used|using)$/i;
+const topicGroups = (text) => tokens(text)
+  .filter((t) => t.length >= 3 && !SKIP_WORDS.test(t) && !/^\d/.test(t) && !GENERIC.test(t) && !LIMIT_NOISE.test(t) && !TOPIC_NOISE.test(t))
+  .map((t) => [...new Set(gloss([t]).map(wstem))]);
+// How many topic groups of a rule the ticket mentions.
+function topicHits(groups, workText) {
+  const ws = new Set(gloss(tokens(workText)).map(wstem));
+  return groups.filter((g) => g.some((w) => ws.has(w))).length;
+}
+
+// ----- amounts and counts: "must not exceed $5,000 per transaction", "at most 50,000 documents",
+// "limited to 100 requests per minute", "분당 100회" -----
+const AMOUNT_NUM = '\\d(?:[\\d,]*\\d)?(?:\\.\\d+)?';
+const MAGNITUDE = { k: 1e3, m: 1e6, million: 1e6, 천: 1e3, 만: 1e4 };
+const MONEY_RE = new RegExp(`(?:\\b(?:USD|EUR|GBP|CAD|KRW)\\s?|[$€£₩])(${AMOUNT_NUM})\\s?(k|m|만|천)?(?![A-Za-z])|(${AMOUNT_NUM})\\s?(만|천)?\\s?(?:원|dollars?\\b|USD\\b|EUR\\b)`, 'gi');
+const COUNT_RE = new RegExp(`(?<![\\w$€£₩.])(${AMOUNT_NUM})\\s?(?:(k|m|million|만|천)(?![A-Za-z]))?\\s?(건|회|개|명|[A-Za-z]{3,})`, 'gi');
+const NOT_A_COUNT = /^(?:seconds?|secs?|minutes?|mins?|hours?|hrs?|days?|weeks?|months?|years?|percent|times|usd|eur|dollars?|per|and|the|for|after|before|between|from|with|than|each|every)$/i;
+const PERIOD = { second: 1, sec: 1, minute: 60, min: 60, hour: 3600, hr: 3600, day: 86400, 초: 1, 분: 60, 시간: 3600, 일: 86400 };
+const toNumber = (raw, mag) => parseFloat(raw.replace(/,/g, '')) * (MAGNITUDE[(mag || '').toLowerCase()] || 1);
+const normUnit = (u) => (/^[건회개명]$/.test(u) ? '*' : u.toLowerCase().replace(/(?:es|s)$/, ''));
+export function amountsIn(text = '') {
+  const out = [];
+  const moneyAt = [];
+  for (const m of text.matchAll(MONEY_RE)) {
+    out.push({ kind: 'money', value: toNumber(m[1] || m[3], m[2] || m[4]), unit: '$', index: m.index });
+    moneyAt.push([m.index, m.index + m[0].length]);
+  }
+  for (const m of text.matchAll(COUNT_RE)) {
+    if (NOT_A_COUNT.test(m[3]) || moneyAt.some(([a, b]) => m.index >= a && m.index < b)) continue;
+    out.push({ kind: 'count', value: toNumber(m[1], m[2]), unit: normUnit(m[3]), index: m.index, end: m.index + m[0].length });
+  }
+  // "per minute" / "/min" after the number, or Korean "분당" before it, makes it a rate.
+  for (const a of out) {
+    const after = text.slice(a.end || a.index).match(/^[^.]{0,12}?\b(?:per|\/|a)\s*(second|sec|minute|min|hour|hr|day)\b/i);
+    const before = text.slice(Math.max(0, a.index - 4), a.index).match(/(초|분|시간|일)당\s*$/);
+    const p = after ? after[1].toLowerCase() : before ? before[1] : null;
+    if (p) a.per = PERIOD[p];
+  }
+  return out.sort((x, y) => x.index - y.index);
+}
+const CAP_WORDS = /\b(?:at most|no more than|not more than|up to|maximum(?: of)?|max\.?|capped (?:at|to)|limited to|cannot exceed|can't exceed|may not exceed|must not exceed|must never exceed|never exceed|not exceed|no greater than)\b|최대|초과할 수 없|넘을 수 없|이하|까지만/i;
+function capClauses(source) {
+  const out = [];
+  for (const sent of sentences(source.replace(/;/g, '.'))) {
+    if (!CAP_WORDS.test(sent)) continue;
+    const a = amountsIn(sent)[0];
+    // Time limits ("kept at most 30 days") are judged by limits().
+    if (!a || !Number.isFinite(a.value)) continue;
+    const groups = topicGroups(sent.replace(CAP_WORDS, ' ').replace(MONEY_RE, ' ').replace(COUNT_RE, ' '));
+    if (groups.length) out.push({ text: sent.replace(/[.\s]+$/, ''), kind: 'cap', cap: a, groups, scope: [], required: [] });
+  }
+  return out;
+}
+function capBroken(c, workText, work, decision) {
+  if (topicHits(c.groups, workText) < Math.min(2, c.groups.length)) return null;
+  if (coveredByException(decision, workText, c.groups)) return null;
+  for (const s of work) {
+    for (const a of amountsIn(s)) {
+      if (a.kind !== c.cap.kind || !(a.value > c.cap.value)) continue;
+      if (a.kind === 'count' && !(a.unit === c.cap.unit || a.unit === '*' || c.cap.unit === '*')) continue;
+      // A rate only compares with a rate, after converting both to "per second".
+      if ((a.per === undefined) !== (c.cap.per === undefined)) continue;
+      if (a.per !== undefined && a.value / a.per <= c.cap.value / c.cap.per) continue;
+      if (NEGATED.test(s.slice(0, a.index))) continue;
+      return { s, clause: c, why: `The decision sets a ceiling: "${c.text}".` };
+    }
+  }
+  return null;
+}
+
+// ----- "stored and processed only in Canadian cloud regions", "EU 외부 리전으로 복제해서는 안 된다" -----
+// Each zone has `codes` (cloud region codes and place names: where data physically sits), `names` (country and
+// continent names, matched case-insensitively unless `cs` is set) and `nat` (nationality words: whose data it is).
+const GEO_ZONES = [
+  { key: 'us', codes: /\bus-[a-z]+-?\d\b|\bvirginia\b|\boregon\b|\bohio\b|버지니아|오리건/i, cs: /\b(?:USA?|U\.S\.A?)\b/, names: /\bnorth america\b|미국/i, nat: /\bamerican\b|\btexas\b|\bchicago\b/i },
+  { key: 'eu', codes: /\beu-[a-z]+-\d\b|\bfrankfurt\b|\bireland\b|\bparis\b|\bdublin\b|프랑크푸르트/i, names: /\beu\b|\beurope\w*|\bgdpr\b|유럽|독일/i, nat: /\b(?:german|french|italian|spanish|dutch|irish|swedish|polish|nordic)\b/i },
+  { key: 'ca', codes: /\bca-[a-z]+-\d\b|\btoronto\b|\bmontreal\b/i, names: /\bcanad\w*|캐나다/i, nat: /\bcanadian\b/i },
+  { key: 'kr', codes: /\bap-northeast-2\b|\bseoul\b|서울/i, names: /\bkorea\b|한국(?!어)|국내/i, nat: /\bkorean\b/i },
+  { key: 'jp', codes: /\bap-northeast-1\b|\btokyo\b|도쿄/i, names: /\bjapan\b|일본(?!어)/i, nat: /\bjapanese\b/i },
+  { key: 'uk', codes: /\blondon\b|런던/i, cs: /\bUK\b/, names: /\bunited kingdom\b|영국/i, nat: /\bbritish\b/i },
+  { key: 'au', codes: /\bap-southeast-2\b|\bsydney\b|시드니/i, names: /\baustralia\b|호주/i, nat: /\baustralian\b/i },
+  { key: 'sg', codes: /\bap-southeast-1\b/i, names: /\bsingapore\b|싱가포르/i, nat: /\bsingaporean\b/i },
+  { key: 'br', codes: /\bsa-east-1\b|\bsao paulo\b/i, names: /\bbrazil\b|브라질/i, nat: /\bbrazilian\b/i },
+  { key: 'in', codes: /\bap-south-1\b|\bmumbai\b/i, names: /\bindia\b/i, nat: /\bindian\b/i },
+];
+// A country name followed by one of these is a place to run things ("US-region", "미국 리전", "US cluster").
+const PLACE_WORD = '[\\s-]?(?:regions?|cloud|clusters?|data ?centers?|endpoints?|warehouse|리전|클라우드|클러스터|데이터\\s?센터|서버)';
+const nameHit = (g, text) => g.names.test(text) || (g.cs && g.cs.test(text));
+// Where text puts something physically: region codes, city names, or "<country> region".
+function placesIn(text) {
+  const out = new Set();
+  for (const g of GEO_ZONES) {
+    const named = new RegExp(`(?:${g.names.source}${g.cs ? `|${g.cs.source}` : ''})${PLACE_WORD}`, g.names.flags);
+    if (g.codes.test(text) || named.test(text)) out.add(g.key);
+  }
+  return out;
+}
+// Zones mentioned in any way at all, including as a name or nationality.
+function zonesIn(text) {
+  return new Set(GEO_ZONES.filter((g) => g.codes.test(text) || nameHit(g, text) || g.nat.test(text)).map((g) => g.key));
+}
+const REGION_CODE = /\b[a-z]{2}-[a-z]+-?\d\b/gi;
+const RES_ONLY = /\b(?:only|solely|exclusively)\s+(?:in|within|inside|on|to)\b|\b(?:stay|stays|remain|remains|reside|resides)\s+(?:in|within|inside)\b|\bnever\s+leave\b|에서만|에만|안에만|내에서만|밖으로|외부 리전/i;
+const DISCUSSING = /\b(?:should we|whether to|compare|evaluate|investigate|spike|research)\b|검토|조사|논의/i;
+// Work that moves data somewhere unnamed but clearly elsewhere.
+const ELSEWHERE = /\b(?:overseas|abroad|cross-?region|another region|other regions?|outside (?:of )?(?:the )?(?:eu|country|region|canada|korea|japan))\b|해외|다른 리전|타 리전|리전 간|교차 리전/i;
+function residencyClauses(source) {
+  const out = [];
+  for (const sent of sentences(source.replace(/;/g, '.'))) {
+    if (!RES_ONLY.test(sent)) continue;
+    const allowed = [...zonesIn(sent)];
+    if (!allowed.length) continue;
+    const groups = topicGroups(sent);
+    if (groups.length) out.push({ text: sent.replace(/[.\s]+$/, ''), kind: 'residency', allowed, groups, scope: [], required: [] });
+  }
+  return out;
+}
+function residencyBroken(c, workText, work, decision) {
+  // The ticket must be about the same data: it shares a topic word (resident, EU customer, metering ...).
+  if (topicHits(c.groups, workText) < 1) return null;
+  if (coveredByException(decision, workText, c.groups)) return null;
+  if (/\b(aggregat\w*|anonymi[sz]\w*|counts only|counters only)\b|집계|익명/i.test(workText)) return null;
+  for (const s of work) {
+    if (NEGATED.test(s) || DISCUSSING.test(s)) continue;
+    // "no EU users are included" names a place the work leaves out.
+    const sentenceZones = zonesIn(s.replace(/\b(?:no|without|excluding|except|other than|non)[- ]\w+/gi, ' '));
+    const ownersHere = c.allowed.some((z) => sentenceZones.has(z));
+    const dest = [...placesIn(s)].filter((z) => !c.allowed.includes(z));
+    if (ownersHere) {
+      // "EU orders table to us-east-1" breaks it; a sentence that also lists the allowed region code is describing routing.
+      const codes = (s.match(REGION_CODE) || []);
+      const hasAllowedCode = GEO_ZONES.some((g) => c.allowed.includes(g.key) && codes.some((x) => g.codes.test(x)));
+      // "Send EU documents to our US ML cluster": a transfer verb plus another country's name is enough.
+      const moves = /\b(?:send\w*|replicat\w*|cop(?:y|ies|ied)|export\w*|transfer\w*|upload\w*|sync\w*|ship\w*|mirror\w*|back ?up|load\w*|stor\w*|host\w*|run\w*)\b|전송|복제|저장|적재|이관|백업|보내/i.test(s);
+      const otherName = GEO_ZONES.some((g) => !c.allowed.includes(g.key) && (g.codes.test(s) || nameHit(g, s)));
+      if (!hasAllowedCode && (dest.length || ELSEWHERE.test(s) || (moves && otherName))) return { s, clause: c, why: `The decision keeps this data in ${c.allowed.join('/').toUpperCase()}: "${c.text}".` };
+      continue;
+    }
+    // No protected place named: the ticket is about data that belongs somewhere else when it names that place as an owner
+    // ("US customer tenant in us-east-1", "German meter data").
+    const stripped = workText.replace(new RegExp(`(?:${GEO_ZONES.map((g) => g.names.source + (g.cs ? `|${g.cs.source}` : '')).join('|')})${PLACE_WORD}`, 'gi'), ' ');
+    const foreignOwner = GEO_ZONES.some((g) => !c.allowed.includes(g.key) && (nameHit(g, stripped) || g.nat.test(stripped)));
+    if (foreignOwner) continue;
+    if (dest.length || ELSEWHERE.test(s)) return { s, clause: c, why: `The decision keeps this data in ${c.allowed.join('/').toUpperCase()}: "${c.text}".` };
+  }
+  return null;
+}
+
+// ----- "Production deployments are not allowed on Fridays", "금요일에는 배포 금지" -----
+const BANNING = /\b(?:not allowed|not permitted|prohibited|forbidden|banned|never|no|must not|may not|cannot|can't|frozen|freeze)\b|금지|안 됩니다|안 된다|불가|하지 않|않는다|않습니다|없다/i;
+const DEPLOY_VERB = /\b(?:deploy\w*|release\w*|ship\w*|push\w*|roll(?:ing)?\s*out|rollout|go(?:es)? live|cut ?over)\b|배포|릴리스|릴리즈|적용|반영|오픈/i;
+// "Fridays" and "금요일" both count; index 0 is Sunday, as in DAYS.
+const WEEKDAY_FORMS = [/\bsun(?:day)?s?\b|일요일/i, /\bmon(?:day)?s?\b|월요일/i, /\btue(?:s|sday)?s?\b|화요일/i, /\bwed(?:nesday)?s?\b|수요일/i, /\bthu(?:r|rs|rsday)?s?\b|목요일/i, /\bfri(?:day)?s?\b|금요일/i, /\bsat(?:urday)?s?\b|토요일/i];
+const weekdaysIn = (s) => WEEKDAY_FORMS.map((re, d) => (re.test(s) ? d : -1)).filter((d) => d >= 0);
+function weekdayClauses(source) {
+  const out = [];
+  for (const sent of sentences(source.replace(/;/g, '.'))) {
+    // Windows ("between Friday and Monday", "only on ...", clock times) have their own clauses.
+    if (!BANNING.test(sent) || /\bbetween\b|\bonly\b|\bexcept\b|\bunless\b|\d{1,2}:\d{2}|제외|에만/i.test(sent)) continue;
+    const days = weekdaysIn(sent);
+    if (!days.length || !DEPLOY_VERB.test(sent)) continue;
+    const body = sent.replace(BANNING, ' ').replace(/\b(?:on|allowed|permitted)\b/gi, ' ').replace(new RegExp(WEEKDAY_FORMS.map((r) => r.source).join('|'), 'gi'), ' ');
+    const groups = topicGroups(body).filter((g) => !g.includes('utc'));
+    if (groups.length) out.push({ text: sent.replace(/[.\s]+$/, ''), kind: 'weekday', days, groups, scope: [], required: [] });
+  }
+  return out;
+}
+function weekdayBroken(c, workText, work, decision) {
+  if (/\broll(?:ing)?\s*back|rollback|revert|롤백|되돌/i.test(workText)) return null;
+  if (topicHits(c.groups, workText) < Math.min(2, c.groups.length)) return null;
+  if (coveredByException(decision, workText, c.groups)) return null;
+  for (const s of work) {
+    if (!DEPLOY_VERB.test(s) || NEGATED.test(s)) continue;
+    if (weekdaysIn(s).some((d) => c.days.includes(d)) && !/\b(?:except|avoid\w*|instead)\b|제외/i.test(s)) return { s, clause: c, why: `The decision bans this on that weekday: "${c.text}".` };
+  }
+  return null;
+}
+
+// ----- "must be approved by a second authorised dispatcher": approving your own request breaks it -----
+const NEED_OTHER = /\b(?:second|another|different|two|independent|separate)\s+(?:\w+\s+){0,2}?(?:person|people|approvers?|reviewers?|attorneys?|dispatchers?|managers?|engineers?|officers?|signers?|party|parties|individuals?|lawyers?)\b|\btwo[- ](?:person|party|man)\b|\b(?:four|4)[- ]eyes\b|\bdual (?:approval|control)\b|두 명|서로 다른|다른 (?:사람|담당자|승인자)/i;
+const SELF_APPROVE = /\b(?:their|his|her|its)\s+own\b|\bself[- ]?(?:approv\w*|sign\w*|review\w*)|\bsame (?:user|person|dispatcher|attorney|engineer|manager|requester|author|reviewer|operator)\b|\brequesters? (?:can |may |could |to |should )?(?:approv\w*|sign)|\b(?:approv\w*|sign\w*) (?:it|them|requests?|exports?|changes?) themselves?\b|\bthemselves\b|스스로|본인이|본인 승인|자체 승인|요청자(?:가|도)? 승인/i;
+const APPROVAL_WORD = /\bapprov\w*|\bsign-?offs?\b|승인/i;
+const APPROVAL_TOPIC = /^(?:appro|sign|revie|secon|anoth|diffe|autho|indep|separ|two|beore|befor|releas|submi|sent|must|승인|두명)$/;
+function selfApproveClauses(source) {
+  const out = [];
+  for (const sent of sentences(source.replace(/;/g, '.'))) {
+    if (!NEED_OTHER.test(sent) || !APPROVAL_WORD.test(sent)) continue;
+    const groups = topicGroups(sent).filter((g) => !g.some((w) => APPROVAL_TOPIC.test(w)));
+    if (groups.length) out.push({ text: sent.replace(/[.\s]+$/, ''), kind: 'self-approve', groups, scope: [], required: [] });
+  }
+  return out;
+}
+function selfApproveBroken(c, workText, work, decision) {
+  if (topicHits(c.groups, workText) < Math.min(2, c.groups.length)) return null;
+  if (coveredByException(decision, workText, c.groups)) return null;
+  for (const s of work) {
+    const m = SELF_APPROVE.exec(s);
+    if (!m || !APPROVAL_WORD.test(s) || NEGATED.test(s.slice(0, m.index))) continue;
+    return { s, clause: c, why: `The decision needs a different person to approve: "${c.text}".` };
+  }
+  return null;
+}
+
 export function policyViolation(workText, decision) {
   const clauses = policyClauses(decision);
   if (clauses.length === 0) return null;
@@ -631,7 +850,13 @@ export function policyViolation(workText, decision) {
   const workConcepts = withDefs(workText, defs);
 
   for (const c of clauses) {
-    if (!['limit', 'minimum', 'freeze'].includes(c.kind) && belowGate(c.text || '', workText)) continue;
+    if (!['limit', 'minimum', 'freeze', 'cap', 'residency', 'weekday'].includes(c.kind) && belowGate(c.text || '', workText)) continue;
+    const extra = { cap: capBroken, residency: residencyBroken, weekday: weekdayBroken, 'self-approve': selfApproveBroken }[c.kind];
+    if (extra) {
+      const hit = extra(c, workText, work, decision);
+      if (hit) return hit;
+      continue;
+    }
     if (c.kind === 'via') {
       for (const s of work) {
         const hit = c.named.find((n) => {
@@ -664,7 +889,7 @@ export function policyViolation(workText, decision) {
     if (c.kind === 'freeze') {
       for (const s of work) {
         // The day closest to the change verb is when it goes out ("Push Thursday 15:00, live window Friday-Sunday").
-        const verb = /\b(push\w*|deploy\w*|ship\w*|release\w*|apply|applies|go live|goes out|starts?|change\w*)\b|배포|적용|시작|돌려|오픈|변경/i.exec(s);
+        const verb = /\b(push\w*|deploy\w*|ship\w*|release\w*|roll(?:ing)?\s*out|rollout|apply|applies|go live|goes out|starts?|change\w*)\b|배포|적용|시작|돌려|오픈|변경/i.exec(s);
         if (!verb || NEGATED.test(s) || /\broll(?:ing)?\s*back|rollback|revert|롤백|되돌/i.test(workText)) continue;
         const mentions = DAYS.flatMap((re, d) => [...s.matchAll(new RegExp(re.source, 'gi'))].map((m) => ({ d, at: m.index })));
         if (!mentions.length) continue;

@@ -1,0 +1,86 @@
+[
+ {
+  "id": "71001",
+  "title": "ADR-001: TimescaleDB for sensor telemetry",
+  "createdAt": "2026-12-11",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-01-20 &middot; <strong>Owners:</strong> Data platform</p><h2>Context</h2><p>Gas, dust, noise and vibration sensors on job sites emit about 40k readings per minute. Safety dashboards join these readings to projects, zones and crews.</p><h2>Decision</h2><p>All sensor and wearable telemetry is stored in TimescaleDB running on our existing PostgreSQL 16 cluster. We will not run a separate time-series database for telemetry.</p><h2>Alternatives considered</h2><ul><li>InfluxDB: rejected. A second query language and a second backup story for a six-person team, and no joins to project data.</li><li>Apache Cassandra: rejected. Operationally heavy and ad-hoc zone/crew queries need a copy elsewhere.</li></ul><h2>Consequences</h2><p>Downsampling is done with continuous aggregates and compression policies, not with a new store.</p>"
+ },
+ {
+  "id": "71002",
+  "title": "ADR-002: Offline-first field app on WatermelonDB",
+  "createdAt": "2026-12-11",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-02-09</p><h2>Decision</h2><p>The React Native field app keeps its local data in WatermelonDB and syncs through our own <code>/sync</code> endpoint. No second local datastore or hosted sync service may be added to the field app.</p><h2>Why</h2><p>Superintendents work in basements and steel frames with no signal for hours. We need predictable conflict handling that we control.</p><h2>Rejected</h2><table><tbody><tr><th>Option</th><th>Reason</th></tr><tr><td>Realm / Atlas Device Sync</td><td>Sync service announced end of life.</td></tr><tr><td>Firebase Firestore</td><td>Offline cache limits, lock-in, and region control is weak.</td></tr><tr><td>PouchDB + CouchDB</td><td>Battery drain and slow initial sync on older rugged tablets.</td></tr></tbody></table>"
+ },
+ {
+  "id": "71003",
+  "title": "ADR-003: 도면 뷰어는 PDF.js를 사용한다",
+  "createdAt": "2026-12-11",
+  "storage": "<p><strong>상태:</strong> 승인됨 &middot; <strong>날짜:</strong> 2026-03-02</p><h2>배경</h2><p>현장 담당자는 수백 페이지짜리 PDF 도면을 태블릿에서 열람하고 마크업한다. 도면은 고객의 기밀 자료다.</p><h2>결정</h2><p>2D 도면 뷰어는 자체 번들한 PDF.js로 구현한다. 도면을 외부 SaaS 뷰어로 업로드하거나 임베드하지 않는다. Autodesk Platform Services Viewer와 Bluebeam API는 라이선스 비용과 도면 외부 반출 문제로 채택하지 않는다.</p><h2>예외</h2><p>IFC/BIM 3D 모델 뷰어에 한해 오픈소스 web-ifc를 사용할 수 있다. 이 경우에도 모델 파일은 우리 인프라 밖으로 나가지 않아야 한다.</p>"
+ },
+ {
+  "id": "71004",
+  "title": "ADR-004: Twilio for SMS and voice alerts",
+  "createdAt": "2026-12-11",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-03-18 &middot; <strong>Owners:</strong> Notifications</p><h2>Decision</h2><p>SMS and voice notifications are sent through Twilio Programmable Messaging and Voice. Do not integrate another SMS or voice provider.</p><h2>Rejected</h2><ul><li>Vonage: lower delivery rate in our Brazil and Mexico tests.</li><li>MessageBird: pricing changes and weaker status webhooks.</li><li>Amazon SNS SMS: no two-way messaging and painful sender ID registration.</li></ul><h2>Scoped exception</h2><p>Recipients with a +82 (South Korea) number are delivered through NHN Cloud Notification, because Twilio cannot register Korean sender IDs for us. This is the only exception.</p>"
+ },
+ {
+  "id": "71005",
+  "title": "ADR-005: Mapbox GL for site maps (superseded)",
+  "createdAt": "2026-12-11",
+  "storage": "<p><strong>Status:</strong> Superseded by ADR-006 &middot; <strong>Date:</strong> 2026-01-12</p><h2>Decision (historical)</h2><p>Site and laydown maps used Mapbox GL JS with Mapbox-hosted tiles.</p><h2>Why it was replaced</h2><p>Per-map-load pricing grew with tablet usage and the v2 licence is proprietary. See ADR-006 for the current approach. This page is kept for history only.</p>"
+ },
+ {
+  "id": "71006",
+  "title": "ADR-006: MapLibre GL with self-hosted tiles",
+  "createdAt": "2026-12-11",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-04-07 &middot; Supersedes ADR-005</p><h2>Decision</h2><p>All site, laydown and crane-zone maps use MapLibre GL JS with self-hosted PMTiles. Mapbox GL JS, Mapbox APIs and Google Maps JavaScript API must not be used in any product surface.</p><h2>Reasoning</h2><p>Tiles must be cacheable offline on tablets. Google Maps terms forbid offline tile caching, and Mapbox v2+ is proprietary and billed per load.</p><h2>Consequences</h2><p>We own tile generation (Protomaps builds) and refresh them quarterly.</p>"
+ },
+ {
+  "id": "71007",
+  "title": "RFC-011: Second engineer sign-off for lifts over 20 t (proposed)",
+  "createdAt": "2026-12-11",
+  "storage": "<p><strong>Status:</strong> PROPOSED &mdash; not approved, under review by Safety Council</p><h2>Proposal</h2><p>Crane lift plans for loads over 20 tonnes would require sign-off by a second licensed engineer before the plan can move to Approved.</p><h2>Open questions</h2><ul><li>Does this slow down night-shift lifts?</li><li>Who is the backup signer on small sites?</li></ul><p>Until the Council votes, the existing single-signature flow stays in place.</p>"
+ },
+ {
+  "id": "71008",
+  "title": "Policy: Injury report delivery time",
+  "createdAt": "2026-12-11",
+  "storage": "<h2>Rule</h2><p>Any injury or dangerous-occurrence report must reach the site safety officer within 4 hours of being logged. Reports must not be held back for a daily digest, nightly batch or weekly summary, and delivery retries must not back off beyond that 4-hour window.</p><h2>Exception</h2><p>Reports of class <em>observation</em> (positive observations, housekeeping notes) may be included in the daily digest.</p><h2>Rationale</h2><p>Regulators in several jurisdictions expect notification of the responsible person on the same shift.</p>"
+ },
+ {
+  "id": "71009",
+  "title": "정책: 작업자 사진 보존 기간 90일",
+  "createdAt": "2026-12-11",
+  "storage": "<p><strong>상태:</strong> 승인됨 &middot; <strong>시행일:</strong> 2026-05-01</p><h2>규칙</h2><p>작업자의 얼굴이 식별되는 현장 사진과 PPE 감지 프레임은 촬영일로부터 90일이 지나면 자동 삭제한다. 90일을 초과하여 보관하거나 학습 데이터셋으로 장기 보관해서는 안 된다.</p><h2>예외</h2><p>진행 중인 사고 조사에 연결된 사진은 조사 종결 시까지 법적 보류(legal hold)로 보관할 수 있다. 보류가 해제되면 즉시 삭제 대상이 된다.</p>"
+ },
+ {
+  "id": "71010",
+  "title": "Data residency for EU tenants",
+  "createdAt": "2026-12-11",
+  "storage": "<h2>Requirement</h2><p>Production data of EU tenants, including databases, object storage, application logs, search indexes and backups, must stay in EU AWS regions (primary eu-central-1, DR eu-west-1). No replication, export or processing in non-EU regions.</p><h2>Allowed</h2><ul><li>Anonymised, aggregated benchmark metrics (no tenant or worker identifiers) may be sent to the global analytics warehouse.</li></ul><h2>Notes</h2><p>Third-party tools that ingest logs or files count as processing; check their region first.</p>"
+ },
+ {
+  "id": "71011",
+  "title": "운영 규칙: 현장 근무 시간대 배포 금지",
+  "createdAt": "2026-12-11",
+  "storage": "<h2>규칙</h2><p>프로덕션 배포와 스키마 마이그레이션은 평일(월~금) 현장 현지 시간 기준 06:00-09:00 및 15:30-18:00에 수행하지 않는다. 이 시간대에는 현장 앱이 가장 많이 사용된다.</p><h2>예외</h2><p>Sev-1 장애 핫픽스는 온콜 매니저의 승인을 받은 경우에 한해 위 시간대에도 배포할 수 있다.</p><p>주말과 위 시간대 밖의 평일 배포는 제한이 없다.</p>"
+ },
+ {
+  "id": "71012",
+  "title": "Partner API limits",
+  "createdAt": "2026-12-11",
+  "storage": "<h2>Limits</h2><table><tbody><tr><th>Item</th><th>Limit</th></tr><tr><td>Requests per API key</td><td>600 per minute</td></tr><tr><td>Bulk export endpoint</td><td>10 requests per hour per tenant</td></tr><tr><td>Request body</td><td>25 MB max</td></tr></tbody></table><p>These limits apply to every partner tier. Raising them needs a new decision record; support cannot grant one-off increases.</p>"
+ },
+ {
+  "id": "71013",
+  "title": "Process: Onboarding a new subprocessor",
+  "createdAt": "2026-12-11",
+  "storage": "<h2>Prerequisites</h2><p>Before any contract is signed or any real worker personal data (names, phone numbers, photos, certifications) is shared with a new vendor:</p><ol><li>Security review passed.</li><li>Written approval from the Data Protection Officer.</li><li>Customers notified at least 30 days ahead.</li></ol><p>Pilots with real data count as sharing. Use synthetic data until all three are done.</p>"
+ },
+ {
+  "id": "71014",
+  "title": "Critical alert routing",
+  "createdAt": "2026-12-11",
+  "storage": "<h2>Routing rule</h2><p>Critical safety alerts (gas detection, fall detection, evacuation) must be routed to both (a) the PagerDuty on-call rotation and (b) a voice call to the site safety manager. A critical alert must never rely on a single channel such as email, Slack or in-app push alone.</p><h2>Escalation</h2><p>If not acknowledged in 3 minutes, page the secondary on-call.</p>"
+ }
+]

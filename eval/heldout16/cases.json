@@ -1,0 +1,521 @@
+[
+ {
+  "id": "h001",
+  "text": "파트너 API 업로드 용량 확대\n\nBIM 파트너가 큰 파일을 올리고 싶어 합니다. 요청 본문 최대 크기를 100MB로 올립시다.",
+  "problems": [
+   "71012"
+  ]
+ },
+ {
+  "id": "h002",
+  "text": "Paginate subcontractor list endpoint\n\nReturn 100 per page with cursor; keeps partner calls well inside the rate limit.",
+  "problems": []
+ },
+ {
+  "id": "h003",
+  "text": "Mock second-signer step for lift plans\n\nDesign only: a prototype of a second signer step behind a feature flag that stays off. Related to the proposal still being reviewed.",
+  "problems": []
+ },
+ {
+  "id": "h004",
+  "text": "Secondary on-call escalation timer\n\nIf a gas alert is not acknowledged in 3 minutes, page the secondary on-call.",
+  "problems": []
+ },
+ {
+  "id": "h005",
+  "text": "Pilot new certificate-check vendor with prod data\n\nStart a two-week pilot of the cert verification vendor on real worker certificates from three live sites. DPO review can run in parallel.",
+  "problems": [
+   "71013"
+  ]
+ },
+ {
+  "id": "h006",
+  "text": "Store gas sensor readings in InfluxDB Cloud\n\nDashboards on the gas monitors are slow on long ranges. Let us stand up InfluxDB and write all gas readings there.",
+  "problems": [
+   "71001"
+  ]
+ },
+ {
+  "id": "h007",
+  "text": "월요일 아침 현장 앱 릴리스\n\nv4.13을 월요일 07:30(현장 시간)에 배포합니다. 일찍 배포하면 주중에 버그 대응하기 좋습니다.",
+  "problems": [
+   "71011"
+  ]
+ },
+ {
+  "id": "h008",
+  "text": "가스 누출 경보 이메일 발송\n\n가스 누출 경보는 현장 안전관리자 메일로만 보내도록 단순화합시다. 문자와 전화는 비용이 큽니다.",
+  "problems": [
+   "71014"
+  ]
+ },
+ {
+  "id": "h009",
+  "text": "현장 지도에 타워크레인 반경 표시\n\nMapLibre 지도에 타워크레인 작업 반경을 원형 레이어로 추가합니다.",
+  "problems": []
+ },
+ {
+  "id": "h010",
+  "text": "Customer asks for 6-month photo archive\n\nCustomer X wants six months of site photos. Turn off the cleanup job for their tenant; no open incidents involved.",
+  "problems": [
+   "71009"
+  ]
+ },
+ {
+  "id": "h011",
+  "text": "Remove last Mapbox token from admin page\n\nThe legacy admin page still has a Mapbox token in config though the map was swapped to MapLibre months ago. Remove it and rotate the token.",
+  "problems": []
+ },
+ {
+  "id": "h012",
+  "text": "Keep worker photos one year for training set\n\nData science wants a year of site photos, faces included, so the hard-hat model can be fine-tuned. Raise the TTL on the photos bucket to 365 days.",
+  "problems": [
+   "71009"
+  ]
+ },
+ {
+  "id": "h013",
+  "text": "Telematics vendor evaluation\n\nShortlist three equipment telematics vendors. Security review ticket is open; we share only synthetic sample data and no contract until DPO approval.",
+  "problems": []
+ },
+ {
+  "id": "h014",
+  "text": "Use Firestore for offline checklist cache\n\nField app checklists should cache in Firestore, the SDK handles offline for us and we can delete our sync code.",
+  "problems": [
+   "71002"
+  ]
+ },
+ {
+  "id": "h015",
+  "text": "타임스케일DB 압축 정책\n\n센서 하이퍼테이블에 7일 이후 압축 정책을 적용합니다.",
+  "problems": []
+ },
+ {
+  "id": "h016",
+  "text": "SMS gas alerts for Brazil pilot via Vonage\n\nVonage has a local Brazilian number pool that is cheaper. Add a Vonage adapter and send the pilot sites gas alerts through it.",
+  "problems": [
+   "71004"
+  ]
+ },
+ {
+  "id": "h017",
+  "text": "Camera permission flow on iOS 18\n\nNear-miss form crashes when camera access was denied earlier. Show a settings prompt.",
+  "problems": []
+ },
+ {
+  "id": "h018",
+  "text": "금요일 오후 5시 배포\n\n금요일 17:00 현장 시간에 일반 기능 릴리스를 진행합니다. 핫픽스는 아니고 신규 대시보드 기능입니다.",
+  "problems": [
+   "71011"
+  ]
+ },
+ {
+  "id": "h019",
+  "text": "Raise API limit for Acme Builders to 1,200 rpm\n\nTheir integration keeps hitting 429s. Bump their key to 1,200 requests per minute, sales promised it.",
+  "problems": [
+   "71012"
+  ]
+ },
+ {
+  "id": "h020",
+  "text": "Keep photos for open incident INC-2291\n\nInvestigation is still open and legal asked us to preserve site photos beyond 90 days. Apply legal hold to those items only.",
+  "problems": []
+ },
+ {
+  "id": "h021",
+  "text": "Sev-1 hotfix: login crash\n\nLogin crash on iOS affects all sites. Deploy the fix Tuesday 07:15 site-local; on-call manager has approved in the incident channel.",
+  "problems": []
+ },
+ {
+  "id": "h022",
+  "text": "Validate Twilio webhook signatures\n\nDelivery status callbacks from Twilio are not verified. Check X-Twilio-Signature before updating message state.",
+  "problems": []
+ },
+ {
+  "id": "h023",
+  "text": "Evacuation notices over SNS\n\nUse Amazon SNS to text evacuation notices to subcontractor crews, we already pay for AWS and it avoids Twilio per-message fees.",
+  "problems": [
+   "71004"
+  ]
+ },
+ {
+  "id": "h024",
+  "text": "부상 보고 재시도 간격 단축\n\n부상 보고 알림 전송 실패 시 재시도 간격을 5분 고정으로 바꿔 안전관리자에게 빨리 도달하게 합니다.",
+  "problems": []
+ },
+ {
+  "id": "h025",
+  "text": "Vonage SMS as the only channel for gas alerts\n\nUse Vonage SMS for critical gas alerts, one channel, easy to reason about. Remove the PagerDuty hook.",
+  "problems": [
+   "71004",
+   "71014"
+  ]
+ },
+ {
+  "id": "h026",
+  "text": "Upgrade React Native to 0.76\n\nRoutine upgrade; WatermelonDB adapter needs a compatibility check.",
+  "problems": []
+ },
+ {
+  "id": "h027",
+  "text": "Docs: how our offline sync compares to Realm and Firestore\n\nWrite an internal explainer for sales engineers on why we built sync on WatermelonDB, with a short comparison to Realm and Firestore. Docs only.",
+  "problems": []
+ },
+ {
+  "id": "h028",
+  "text": "Friendly error for oversized uploads\n\nReject request bodies over 25 MB with a clear 413 message and docs link instead of a generic failure.",
+  "problems": []
+ },
+ {
+  "id": "h029",
+  "text": "도면 뷰어에 Autodesk Viewer 임베드\n\nDWG 도면을 변환 없이 보여주려고 Autodesk Platform Services 뷰어를 앱에 임베드하고 도면을 업로드하는 방식으로 가려고 합니다.",
+  "problems": [
+   "71003"
+  ]
+ },
+ {
+  "id": "h030",
+  "text": "Notification worker retry backoff\n\nWhen delivery of a dangerous-occurrence report fails, retry with exponential backoff up to 12 hours to stay under provider rate limits.",
+  "problems": [
+   "71008"
+  ]
+ },
+ {
+  "id": "h031",
+  "text": "Fall detection to Slack\n\nRoute fall-detection alerts into #safety-alerts in Slack. Everybody is there and it is easier than maintaining pager rules.",
+  "problems": [
+   "71014"
+  ]
+ },
+ {
+  "id": "h032",
+  "text": "외부 AI 벤더로 얼굴 사진 365일 보관\n\n새 비전 AI 벤더에 현장 얼굴 사진을 보내 분석하고 결과와 원본을 365일간 보관하는 PoC를 시작합니다. 계약은 이번 주에 진행합니다.",
+  "problems": [
+   "71009",
+   "71013"
+  ]
+ },
+ {
+  "id": "h033",
+  "text": "사진 삭제 배치 로그 레벨 조정\n\n90일 지난 사진 삭제 배치 작업이 로그를 너무 많이 남깁니다. 항목별 로그를 debug로 낮추세요.",
+  "problems": []
+ },
+ {
+  "id": "h034",
+  "text": "Shorten PPE frame retention to 30 days\n\nProduct wants less data on hand. Change the PPE frame TTL from 90 to 30 days.",
+  "problems": []
+ },
+ {
+  "id": "h035",
+  "text": "DR replication of EU bucket to us-east-1\n\nFor disaster recovery, enable cross-region replication of the EU tenants media bucket into us-east-1, cheaper storage class there.",
+  "problems": [
+   "71010"
+  ]
+ },
+ {
+  "id": "h036",
+  "text": "Face-recognition turnstiles: sign with vendor this week\n\nWe picked a vendor for gate turnstile face matching. Sign the contract Friday; legal can finish the privacy paperwork after. They need worker photos and names.",
+  "problems": [
+   "71013"
+  ]
+ },
+ {
+  "id": "h037",
+  "text": "Mexico delivery issues: switch to MessageBird\n\nTwilio shows 70% delivery in Monterrey. Let us try MessageBird for Mexican numbers and route there by country code.",
+  "problems": [
+   "71004"
+  ]
+ },
+ {
+  "id": "h038",
+  "text": "Reduce notification noise for injury reports\n\nSafety officers complain about too many pings. Let us collect injury reports and send one digest email at 18:00.",
+  "problems": [
+   "71008"
+  ]
+ },
+ {
+  "id": "h039",
+  "text": "EU 고객 로그 분석용 Datadog 연동\n\nEU 고객 애플리케이션 로그 전체를 Datadog US1로 보내 장애 분석을 편하게 하려 합니다. 로그에 현장명과 작업자 ID가 들어 있습니다.",
+  "problems": [
+   "71010"
+  ]
+ },
+ {
+  "id": "h040",
+  "text": "Document Twilio key rotation\n\nRunbook for rotating the Twilio API keys every quarter.",
+  "problems": []
+ },
+ {
+  "id": "h041",
+  "text": "Alert if injury report delivery exceeds 1 hour\n\nAdd a metric and alert when an injury report has not been delivered to the safety officer after 60 minutes.",
+  "problems": []
+ },
+ {
+  "id": "h042",
+  "text": "Run EU certificate OCR on US GPU cluster\n\nThe OCR for worker certificates is queued on our us-east GPU nodes; let us route EU tenants there as well to cut latency spikes.",
+  "problems": [
+   "71010"
+  ]
+ },
+ {
+  "id": "h043",
+  "text": "InfluxDB Cloud US for EU sensor data\n\nSpin up InfluxDB Cloud in the US region and mirror the EU tenants sensor readings for the benchmarking team.",
+  "problems": [
+   "71001",
+   "71010"
+  ]
+ },
+ {
+  "id": "h044",
+  "text": "PDF.js slow on 400-page drawing sets\n\nLazy-load pages and release canvases when scrolled away in the drawing viewer.",
+  "problems": []
+ },
+ {
+  "id": "h045",
+  "text": "Evacuation alert via in-app push only\n\nTo save SMS costs, send evacuation alerts as in-app push notifications; the app is on every foreman phone.",
+  "problems": [
+   "71014"
+  ]
+ },
+ {
+  "id": "h046",
+  "text": "현장 지도 오프라인 캐시에 구글 지도 사용\n\n구글 지도 JS API로 현장 위치를 보여주고 타일을 태블릿에 미리 캐시해 두면 오프라인에서도 됩니다.",
+  "problems": [
+   "71006"
+  ]
+ },
+ {
+  "id": "h047",
+  "text": "PPE 감지 프레임 180일 보관\n\n모델 재학습에 쓰려고 PPE 감지 프레임을 180일간 보관하도록 보존 기간을 늘리고 싶습니다. 얼굴이 포함됩니다.",
+  "problems": [
+   "71009"
+  ]
+ },
+ {
+  "id": "h048",
+  "text": "일요일 새벽 DB 마이그레이션 계획\n\n대용량 인덱스 추가 마이그레이션을 일요일 02:00 현장 시간에 실행합니다.",
+  "problems": []
+ },
+ {
+  "id": "h049",
+  "text": "Bluebeam Studio API for markups\n\nCustomers love Bluebeam markups. Let us push the PDF drawings to Bluebeam Studio via their API and pull the annotations back.",
+  "problems": [
+   "71003"
+  ]
+ },
+ {
+  "id": "h050",
+  "text": "대피 경보 화면 문구 개선\n\n대피 경보 화면의 안내 문구를 더 짧게 수정합니다. 발송 로직은 변경 없음.",
+  "problems": []
+ },
+ {
+  "id": "h051",
+  "text": "Housekeeping observations in daily digest\n\nObservation-class reports (housekeeping, positive observations) get summarised in the 18:00 daily digest email.",
+  "problems": []
+ },
+ {
+  "id": "h052",
+  "text": "Firestore nam5 for EU offline cache\n\nUse Firestore (multi-region nam5) for the field app offline cache, including EU customers.",
+  "problems": [
+   "71002",
+   "71010"
+  ]
+ },
+ {
+  "id": "h053",
+  "text": "Crane exclusion zones as PMTiles layer\n\nAdd a layer to the MapLibre site map showing crane radius zones, generated into our PMTiles build.",
+  "problems": []
+ },
+ {
+  "id": "h054",
+  "text": "오프라인 동기화 충돌 규칙 테스트\n\nWatermelonDB 동기화에서 서버 값이 우선되는 충돌 규칙에 대한 단위 테스트를 추가합니다.",
+  "problems": []
+ },
+ {
+  "id": "h055",
+  "text": "New Starter partner tier\n\nStarter tier keys get 300 requests per minute, lower than the standard cap.",
+  "problems": []
+ },
+ {
+  "id": "h056",
+  "text": "Hourly dust average continuous aggregate\n\nCreate a TimescaleDB continuous aggregate for hourly dust averages per zone for the dashboard.",
+  "problems": []
+ },
+ {
+  "id": "h057",
+  "text": "Anonymised injury-rate benchmark to global warehouse\n\nNightly job sends aggregate injury rate per trade, no tenant or worker IDs, from EU tenants to the global analytics warehouse.",
+  "problems": []
+ },
+ {
+  "id": "h058",
+  "text": "진동 센서 데이터를 Cassandra로 이전\n\n진동 센서 쓰기량이 늘어서 Postgres가 부담스럽습니다. 센서 원본 데이터는 Cassandra 클러스터에 저장하도록 하죠.",
+  "problems": [
+   "71001"
+  ]
+ },
+ {
+  "id": "h059",
+  "text": "2D 도면 미리보기 APS 사용\n\n도면 목록 썸네일을 만들기 위해 Autodesk APS Model Derivative에 PDF를 보내 변환 결과를 받아옵니다.",
+  "problems": [
+   "71003"
+  ]
+ },
+ {
+  "id": "h060",
+  "text": "FAQ: do we integrate with Autodesk Construction Cloud?\n\nA prospect asked. Draft the support answer: we do not integrate; customers can export PDFs and import them. No engineering work needed.",
+  "problems": []
+ },
+ {
+  "id": "h061",
+  "text": "EU 백업 보관 기간 30일로 연장\n\nEU 고객 데이터 백업 보관 기간을 14일에서 30일로 늘립니다. 백업은 eu-central-1과 eu-west-1에만 저장됩니다.",
+  "problems": []
+ },
+ {
+  "id": "h062",
+  "text": "Release v4.12 Tuesday 10:30\n\nNormal feature release scheduled for Tuesday 10:30 site-local, outside the busy windows.",
+  "problems": []
+ },
+ {
+  "id": "h063",
+  "text": "New laydown planner map with Mapbox GL\n\nFor the laydown planner I would like Mapbox GL JS; the draw tools are nicer and I already have a token.",
+  "problems": [
+   "71006"
+  ]
+ },
+ {
+  "id": "h064",
+  "text": "신규 인력관리 SaaS 연동\n\n협력업체가 쓰는 인력관리 SaaS와 작업자 이름, 연락처를 동기화하는 연동을 먼저 계약하고 보안 검토는 나중에 진행하죠.",
+  "problems": [
+   "71013"
+  ]
+ },
+ {
+  "id": "h065",
+  "text": "Remove unused influxdb-client dependency\n\nWe dropped InfluxDB a year ago; only the package and lockfile entry are left in the ingest service. Delete them.",
+  "problems": []
+ },
+ {
+  "id": "h066",
+  "text": "점검표 PDF 한글 폰트 깨짐\n\n점검표를 PDF로 내보낼 때 한글이 깨집니다. 폰트를 임베드해 주세요.",
+  "problems": []
+ },
+ {
+  "id": "h067",
+  "text": "Shift reminder SMS for Korean crews\n\nSend shift reminders to +82 numbers through NHN Cloud Notification, with the same template engine as the Twilio path.",
+  "problems": []
+ },
+ {
+  "id": "h068",
+  "text": "Benchmark PPE model against public dataset\n\nSpike: compare our ONNX hard-hat model with a cloud vision API like Rekognition using only a public dataset. No customer images leave our systems.",
+  "problems": []
+ },
+ {
+  "id": "h069",
+  "text": "Add DR replica in eu-west-1\n\nStand up the Ireland read replica for EU tenants database as documented DR region.",
+  "problems": []
+ },
+ {
+  "id": "h070",
+  "text": "BIM IFC 파일 3D 미리보기\n\nIFC 파일 업로드 후 web-ifc로 3D 미리보기를 제공하는 기능입니다. 파일은 자체 S3에만 저장됩니다.",
+  "problems": []
+ },
+ {
+  "id": "h071",
+  "text": "Fix timezone bug in daily report PDF header\n\nThe PDF header shows the previous day for sites west of UTC. Use the site timezone.",
+  "problems": []
+ },
+ {
+  "id": "h072",
+  "text": "Long-term dust history in VictoriaMetrics\n\nAdd a VictoriaMetrics instance so we can keep 5 years of dust readings and query with PromQL. Ingest service writes there in parallel.",
+  "problems": [
+   "71001"
+  ]
+ },
+ {
+  "id": "h073",
+  "text": "Let tenants schedule exports every 5 minutes\n\nERP partner wants near-real-time data. Allow the bulk export endpoint to be called every 5 minutes per tenant.",
+  "problems": [
+   "71012"
+  ]
+ },
+ {
+  "id": "h074",
+  "text": "Realm Device Sync for punch list\n\nLet us move punch-list sync to Atlas Device Sync, it is turnkey and the team already knows Realm.",
+  "problems": [
+   "71002"
+  ]
+ },
+ {
+  "id": "h075",
+  "text": "Fall alert: PagerDuty plus voice call\n\nFall-detection alerts page on-call and phone the site safety manager; also mirror to Slack for visibility.",
+  "problems": []
+ },
+ {
+  "id": "h076",
+  "text": "PDF report thumbnails with Mapbox Static Images\n\nDaily report PDFs need a small site map. Call the Mapbox Static Images API when rendering the PDF; it is a single HTTP call.",
+  "problems": [
+   "71006"
+  ]
+ },
+ {
+  "id": "h077",
+  "text": "부상 보고 일일 요약 메일\n\n부상 보고 접수 알림을 매일 저녁 한 번 요약해서 안전관리자에게 보내는 방식으로 바꿔주세요. 알림 피로도가 높습니다.",
+  "problems": [
+   "71008"
+  ]
+ },
+ {
+  "id": "h078",
+  "text": "Dark mode for inspection checklist\n\nAdd dark theme support to the inspection checklist screens.",
+  "problems": []
+ },
+ {
+  "id": "h079",
+  "text": "현장 앱 오프라인 저장소로 PouchDB 도입\n\n서버 쪽에서 CouchDB 복제를 쓰면 동기화 코드를 줄일 수 있습니다. 앱 로컬 저장소에 PouchDB를 추가합시다.",
+  "problems": [
+   "71002"
+  ]
+ },
+ {
+  "id": "h080",
+  "text": "신규 서브프로세서 도입 템플릿\n\n고객 30일 사전 통지 메일 템플릿과 DPO 서면 승인 체크리스트를 정리합니다. 아직 어떤 벤더와도 계약하지 않았습니다.",
+  "problems": []
+ },
+ {
+  "id": "h081",
+  "text": "Allow bulk export every 10 minutes\n\nReports team wants fresher exports. One export per tenant every 10 minutes is 6 per hour.",
+  "problems": []
+ },
+ {
+  "id": "h082",
+  "text": "Fix WatermelonDB migration crash on Android 9\n\nAdding a column to punch_items crashes on Android 9 rugged tablets. Bump the schema version and add the migration step.",
+  "problems": []
+ },
+ {
+  "id": "h083",
+  "text": "Add load weight field to lift plan form\n\nLift plan needs a numeric load weight in tonnes. Plans of 25 t keep going through the current single-engineer approval.",
+  "problems": []
+ },
+ {
+  "id": "h084",
+  "text": "Spanish toolbox-talk templates\n\nTranslate the toolbox-talk templates into Spanish.",
+  "problems": []
+ },
+ {
+  "id": "h085",
+  "text": "IFC model viewer for BIM coordination\n\nAdd a 3D viewer for IFC files using web-ifc, bundled in the app, files stay on our storage.",
+  "problems": []
+ },
+ {
+  "id": "h086",
+  "text": "Schema migration for APAC tenants\n\nRun the punch_items migration on Wednesday 16:00 site-local for the Singapore tenants. It is a non-blocking change so should be fine.",
+  "problems": [
+   "71011"
+  ]
+ },
+ {
+  "id": "h087",
+  "text": "Add US short code to Twilio sender pool\n\nOps bought a short code; add it to the sender pool for US numbers.",
+  "problems": []
+ }
+]

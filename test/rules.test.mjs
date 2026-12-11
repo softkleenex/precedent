@@ -320,3 +320,38 @@ test('polling faster than a minimum interval conflicts, slower or push-based doe
   assert.equal(check(p, 'Faster previews\n\nPoll all meters every 30 minutes.'), 'clear');
   assert.equal(check(p, 'Faster previews\n\nSubscribe to push events from the meters, no polling.'), 'clear');
 });
+
+test('a count or money ceiling is broken by a bigger number of the same unit, not by a smaller one', () => {
+  const p = page('<h2>Policy</h2><p>A single production export job may contain at most 50,000 documents.</p>', 'DEC-6: Export batch cap');
+  assert.equal(check(p, 'Bigger exports\n\nAllow one export job of up to 200,000 documents.'), 'conflict');
+  assert.equal(check(p, 'Bigger exports\n\nExport 20,000 documents per job.'), 'clear');
+  const m = page('<h2>Policy</h2><p>Online card payments through the resident portal must not exceed $5,000 per transaction.</p>', 'DEC-7: Payment cap');
+  assert.equal(check(m, 'Raise online payment limit to $15,000\n\nAllow card payments in the resident portal up to $15,000.'), 'conflict');
+  assert.equal(check(m, 'Lower online payment limit\n\nCard payments in the resident portal drop to $2,000.'), 'clear');
+});
+
+test('a rate ceiling compares rates, and Korean per-minute counters count', () => {
+  const p = page('<h2>Policy</h2><p>Every key on the partner API is limited to a maximum of 100 requests per minute.</p>', 'DEC-8: Partner API rate limit');
+  assert.equal(check(p, 'Raise partner API limit\n\nAllow 300 requests per minute per key on the partner API.'), 'conflict');
+  assert.equal(check(p, 'Partner API usage\n\nAllow 60 requests per minute per key on the partner API.'), 'clear');
+});
+
+test('"only in <region>" is broken by sending that data to another place, not by unrelated regions', () => {
+  const p = page('<h2>Policy</h2><p>Personal information of residents must be stored and processed only in Canadian cloud regions.</p>', 'DEC-9: Residents stay in Canada');
+  assert.equal(check(p, 'Back up resident database to us-east-1\n\nNightly copy of the resident database.'), 'conflict');
+  assert.equal(check(p, 'CDN for the marketing site\n\nServe static assets from us-east-1.'), 'clear');
+  assert.equal(check(p, 'Add US tenant\n\nProvision the US customer resident tenant in us-east-1.'), 'clear');
+  assert.equal(check(p, 'Canadian French labels\n\nTranslate resident form labels into Canadian French.'), 'clear');
+});
+
+test('a banned weekday is broken by a deploy on that day only', () => {
+  const p = page('<h2>Policy</h2><p>Production deployments are not allowed on Fridays (UTC).</p>', 'DEC-10: No Friday deploys');
+  assert.equal(check(p, 'Ship the report builder\n\nDeploy the new tool to production this Friday afternoon.'), 'conflict');
+  assert.equal(check(p, 'Ship the report builder\n\nDeploy the new tool to production on Tuesday.'), 'clear');
+});
+
+test('approving your own request breaks a "second person must approve" rule', () => {
+  const p = page('<h2>Policy</h2><p>Any export that includes privileged documents must be approved by two different attorneys before release.</p>', 'DEC-11: Two-person approval');
+  assert.equal(check(p, 'Faster exports\n\nLet paralegals approve their own privileged exports.'), 'conflict');
+  assert.equal(check(p, 'Faster exports\n\nSend a second attorney a reminder to approve the privileged export.'), 'clear');
+});
