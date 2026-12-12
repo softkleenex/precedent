@@ -355,3 +355,32 @@ test('approving your own request breaks a "second person must approve" rule', ()
   assert.equal(check(p, 'Faster exports\n\nLet paralegals approve their own privileged exports.'), 'conflict');
   assert.equal(check(p, 'Faster exports\n\nSend a second attorney a reminder to approve the privileged export.'), 'clear');
 });
+
+// --- Rules v11 mechanisms ---------------------------------------------------------------
+
+const decide = (title, body) => parseDecisions({ id: '9', title, storage: body }).map((d, i) => ({ ...d, id: `9:${i + 1}`, pageTitle: title }));
+
+test('v11: broader vendor knowledge base flags a sibling SMS provider and a sibling maps library', () => {
+  const sms = decide('ADR-4: Twilio for SMS alerts', '<p>Status: Accepted</p><h2>Decision</h2><p>SMS and voice notifications are sent through Twilio. Do not integrate another SMS provider.</p>');
+  assert.equal(ruleCheck('Add a Vonage adapter\n\nSend the pilot sites gas alerts through Vonage.', sms).findings.length, 1);
+  const maps = decide('ADR-6: MapLibre GL', '<p>Status: Accepted</p><h2>Decision</h2><p>All site maps use MapLibre GL JS with self-hosted tiles.</p>');
+  assert.equal(ruleCheck('Use Mapbox GL JS for the laydown planner', maps).findings.length, 1);
+  assert.equal(ruleCheck('Use MapLibre GL JS for the laydown planner', maps).findings.length, 0);
+});
+
+test('v11: a limit rule without its own subject still applies through the title subject words', () => {
+  const d = decide('Policy: worker photo retention 90 days', '<p>Status: Accepted</p><h2>Rule</h2><p>Site photos showing workers are deleted automatically after 90 days. Photo retention must not exceed 90 days.</p>');
+  assert.equal(ruleCheck('Keep worker photos for training\n\nRaise the retention of worker photos to 365 days.', d).findings.length, 1);
+  assert.equal(ruleCheck('Raise the retention of the logs bucket to 365 days.', d).findings.length, 0);
+});
+
+test('v11: a doc that only compares against a rejected option is not a violation', () => {
+  const d = decide('ADR-2: WatermelonDB offline store', '<p>Status: Accepted</p><h2>Decision</h2><p>The field app keeps its local data in WatermelonDB. Realm was rejected: sync service end of life.</p>');
+  assert.equal(ruleCheck('Docs: how our offline sync compares to Realm and Firestore', d).findings.length, 0);
+});
+
+test('v11: a rule against relying on one channel flags "email only" but not "email and phone"', () => {
+  const d = decide('Critical alert routing', '<p>Status: Accepted</p><h2>Rule</h2><p>Critical safety alerts must be routed to both the on-call pager and a voice call. A critical alert must never rely on a single channel such as email or push alone.</p>');
+  assert.equal(ruleCheck('Simplify critical alert routing\n\nSend critical safety alerts by email only to save cost.', d).findings.length, 1);
+  assert.equal(ruleCheck('Add an email copy of critical safety alerts in addition to the pager and voice call.', d).findings.length, 0);
+});
