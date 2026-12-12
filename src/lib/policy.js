@@ -95,9 +95,20 @@ export function policyClauses(decision) {
   const key = `${decision.id}|${decision.title}|${decision.decision}|${decision.quote}|${decision.body}`;
   if (CLAUSE_CACHE.has(key)) return CLAUSE_CACHE.get(key);
   const out = buildClauses(decision);
+  // A limit clause often omits its subject ("Do not keep them longer than 90 days"): the subject lives in the title
+  // and first rule sentence. Keep those nouns as extra evidence that a work item is about the same thing.
+  const topic = subjectGroups(`${decision.title || ''}. ${decision.decision || ''}`);
+  for (const c of out) if (c.kind === 'limit') c.topic = topic.filter((g) => !c.groups.some((cg) => cg.some((w) => g.includes(w))));
   if (CLAUSE_CACHE.size > 2000) CLAUSE_CACHE.clear();
   CLAUSE_CACHE.set(key, out);
   return out;
+}
+
+/** Distinct subject words (one group per source word, with its English gloss) of a title/rule sentence. */
+function subjectGroups(text) {
+  return tokens(text.replace(QTY, ' '))
+    .filter((t) => t.length >= 3 && !SKIP_WORDS.test(t) && !/^\d/.test(t) && !GENERIC.test(t) && !LIMIT_NOISE.test(t))
+    .map((t) => [...new Set(gloss([t]).map(wstem))]);
 }
 
 function buildClauses(decision) {
@@ -240,7 +251,7 @@ function quantities(text) {
   return out;
 }
 const LIMIT_NOISE = /^(kept|keep|longer|more|than|exceed|after|before|least|maximum|max|only|regardless|same|plan|plans|tier|tiers|있다|없다|초과할|동일하다|관계없이)$/i;
-const MAX_WORDS = /\b(?:kept|retained|stored|held)\s+(?:for\s+)?(?:longer|more) than\b|\b(?:cannot|can't|may not|must not|must never|never|not)\s+(?:be\s+)?(?:exceed|longer than|more than|kept longer than|go above|be kept longer than)\b|\b(?:at most|no more than|no longer than|up to|maximum(?: of)?|max\.?)\b|초과할 수 없|넘을 수 없|최대|이하|까지만/i;
+const MAX_WORDS = /\b(?:kept|retained|stored|held)\s+(?:for\s+)?(?:longer|more) than\b|\b(?:cannot|can't|may not|must not|must never|never|not)\s+(?:be\s+)?(?:exceed|longer than|more than|kept longer than|go above|be kept longer than)\b|\b(?:at most|no more than|no longer than|up to|maximum(?: of)?|max\.?)\b|초과할 수 없|넘을 수 없|초과하여|초과해서|넘겨서|최대|이하|까지만/i;
 // "No live-event config changes go out between Friday 18:00 and Monday 10:00 KST": days fully inside the window.
 const DAYS = [/\b(sun(?:day)?)\b|일요일/i, /\b(mon(?:day)?)\b|월요일/i, /\b(tue(?:sday)?)\b|화요일/i, /\b(wed(?:nesday)?)\b|수요일/i, /\b(thu(?:rsday)?)\b|목요일/i, /\b(fri(?:day)?)\b|금요일/i, /\b(sat(?:urday)?)\b|토요일/i];
 const DAYNAME = 'sunday|monday|tuesday|wednesday|thursday|friday|saturday';
@@ -485,6 +496,7 @@ const KO_EN = {
   플레이어: 'player', 메시지: 'message', 원문: 'raw', 섀도: 'shadow', 모드: 'mode', 레이트: 'rate', 리밋: 'limit', 확률: 'rate',
   영수증: 'receipt', 준비금: 'reserve', 감독자: 'supervisor', 청구: 'claim', 수취인: 'payee', 계좌: 'account', 확인: 'verification', 지급: 'payment', 검증: 'validation', 크래시: 'crash', 덤프: 'dump', 실명: 'name', 공지: 'notice', 엔드포인트: 'endpoint', 매치: 'match', 랭킹: 'leaderboard', 채팅: 'chat', 아이템: 'item', 치트: 'cheat', 성적: 'grade',
   링크: 'link', 외부: 'external', 만료: 'expiry', 유효: 'validity', 사건: 'matter', 종결: 'closed', 문서: 'document', 개인정보: 'personal', 주민: 'resident', 해외: 'overseas', 리전: 'region', 복제: 'replicate', 운영: 'production', 내보내기: 'export', 작업: 'job', 허가: 'permit', 신청서: 'application', 첨부파일: 'attachment', 긴급: 'emergency', 요청: 'request', 파트너: 'partner', 상한: 'limit', 계량: 'metering',
+  사진: 'photo', 얼굴: 'face', 작업자: 'worker', 근로자: 'worker', 현장: 'site', 경보: 'alert', 알람: 'alert', 부상: 'injury', 사고: 'incident', 보고서: 'report', 보고: 'report', 본문: 'body', 크기: 'size', 용량: 'size', 보존: 'retention', 자동: 'automatic', 학습: 'training', 도면: 'drawing', 지도: 'map', 차량: 'vehicle', 환자: 'patient', 진료: 'visit', 처방: 'prescription', 약: 'medication', 계약: 'contract', 벤더: 'vendor', 업체: 'vendor', 협력업체: 'vendor', 공급업체: 'vendor', 구독: 'subscription', 예약: 'booking', 로그인: 'login', 접근: 'access', 권한: 'permission', 암호화: 'encryption', 전송: 'transfer', 수집: 'collect', 업로드: 'upload', 다운로드: 'download', 발송: 'send', 전달: 'deliver', 통지: 'notification', 통보: 'notification', 신고: 'report', 당직: 'oncall', 전화: 'call', 음성: 'voice', 문자메시지: 'sms', 슬랙: 'slack', 푸시: 'push',
 };
 function gloss(words) {
   const out = [];
@@ -842,10 +854,32 @@ function selfApproveBroken(c, workText, work, decision) {
   return null;
 }
 
+// A rule that forbids relying on one delivery channel ("must never rely on a single channel such as email, Slack or push alone").
+const MULTI_CHANNEL_RULE = /\b(?:never|not|no)\s+(?:rely|depend)\w*\s+(?:up)?on\s+(?:a\s+|any\s+)?(?:single|one|sole)\s+(?:channel|path|route|provider)|\bmore than one (?:channel|path)\b|\b(?:routed|sent|delivered|paged)\s+to\s+both\b|단일\s*(?:채널|경로)|두 (?:개의 )?채널/i;
+// Work that sends something through exactly one named channel: "email only", "only via Slack", "메일로만".
+const SINGLE_CHANNEL_WORK = /\b(?:only|alone|solely|just|exclusively)\s+(?:via|through|by|to|as|over|in|using|with|on)?\s*(?:an?\s+|the\s+)?(?:[\w#-]+\s+){0,2}?(?:e-?mail|emails|slack|sms|text messages?|in-app push|push notifications?|push|teams|digest)\b|\b(?:e-?mail|slack|sms|in-app push|push notifications?|push)\s+(?:only|alone)\b|(?:메일|이메일|문자|슬랙|푸시|앱 푸시)(?:로|으로)?\s?만(?!약)/i;
+
+/** "Send gas alerts by email only" breaks "critical alerts must never rely on a single channel". */
+function singleChannelBroken(decision, work, workText) {
+  const source = [decision.decision, decision.quote, decision.body].filter(Boolean).join('. ');
+  if (!MULTI_CHANNEL_RULE.test(source)) return null;
+  const subject = subjectGroups(`${decision.title || ''}. ${decision.decision || ''}`);
+  const ws = new Set(gloss(tokens(workText)).map(wstem));
+  if (subject.filter((g) => g.some((w) => ws.has(w))).length < 2) return null;
+  for (const s of work) {
+    if (SINGLE_CHANNEL_WORK.test(s) && !/\b(?:both|in addition|as well|on top of|besides|and also)\b|함께|동시에|추가로/i.test(s) && !NEGATED.test(s.slice(0, SINGLE_CHANNEL_WORK.exec(s).index))) {
+      return { s, clause: { text: source.split(/(?<=[.!?])\s/).find((t) => MULTI_CHANNEL_RULE.test(t)) || source.slice(0, 120) }, why: 'This decision requires more than one delivery channel for these messages.' };
+    }
+  }
+  return null;
+}
+
 export function policyViolation(workText, decision) {
   const clauses = policyClauses(decision);
-  if (clauses.length === 0) return null;
   const work = sentences(workText.replace(/\n+/g, '. '));
+  const channel = singleChannelBroken(decision, work, workText);
+  if (channel) return channel;
+  if (clauses.length === 0) return null;
   const defs = clauses.find((c) => c.defs)?.defs || [];
   const workConcepts = withDefs(workText, defs);
 
@@ -941,7 +975,9 @@ export function policyViolation(workText, decision) {
     if (c.kind === 'limit') {
       const ws = new Set(gloss(tokens(workText)).map(wstem));
       const hits = c.groups.filter((g) => g.some((w) => ws.has(w))).length;
-      if (hits < Math.min(2, c.groups.length)) continue;
+      // Subject words from the title count too, but at least two distinct subject words plus one more piece of evidence.
+      const topicHits = (c.topic || []).filter((g) => g.some((w) => ws.has(w))).length;
+      if (hits < Math.min(2, c.groups.length) && !(topicHits >= 2 && hits + topicHits >= 3)) continue;
       for (const s of work) {
         const over = quantities(s).find((q) => q.secs > c.max);
         if (over && !NEGATED.test(s.slice(0, over.index))) return { s, clause: c, why: `The decision sets a limit: "${c.text}".` };
