@@ -384,3 +384,24 @@ test('v11: a rule against relying on one channel flags "email only" but not "ema
   assert.equal(ruleCheck('Simplify critical alert routing\n\nSend critical safety alerts by email only to save cost.', d).findings.length, 1);
   assert.equal(ruleCheck('Add an email copy of critical safety alerts in addition to the pager and voice call.', d).findings.length, 0);
 });
+
+// ---- v12 mechanisms (written against development data only) ----
+test('v12: a time-window rule recognises sending verbs and short acronym subjects, and ignores a channel the ticket rules out', () => {
+  const d = decide('SMS sending hours', '<p>Status: Accepted</p><h2>Decision</h2><p>Customer SMS may be sent only between 08:00 and 21:00 recipient local time.</p>');
+  assert.equal(ruleCheck('Early reminders\n\nSend the reminder SMS at 06:30 recipient time.', d).findings.length, 1);
+  assert.equal(ruleCheck('Weekly digest\n\nSend the digest email at 23:00 local time. Email only, no SMS.', d).findings.length, 0);
+  assert.equal(ruleCheck('Reminder SMS\n\nSend the reminder SMS at 10:00 recipient time.', d).findings.length, 0);
+});
+
+test('v12: a rate cap compares frequencies ("once per second") and fan-out ("20 workers x 10 per minute")', () => {
+  const d = decide('Partner claims API throttling', '<p>Status: Accepted</p><h2>Decision</h2><p>Calls to the partner claims API are limited to 30 requests per minute across the whole platform.</p>');
+  assert.equal(ruleCheck('Live status\n\nPoll the partner claims API for every open claim once per second.', d).findings.length, 1);
+  assert.equal(ruleCheck('Backfill\n\nRun 20 parallel workers against the partner claims API, each doing about 10 requests per minute.', d).findings.length, 1);
+  assert.equal(ruleCheck('Status check\n\nPoll the partner claims API once every 5 minutes.', d).findings.length, 0);
+});
+
+test('v12: a Korean minimum-retention rule flags early deletion but not an approved deletion of old records', () => {
+  const d = decide('진료 기록 최소 5년 보존', '<p>상태: 승인됨</p><h2>결정</h2><p>진료 기록(차트, 처방)은 마지막 진료일로부터 최소 5년간 보존하며, 이 기간 안에는 삭제를 하지 않습니다.</p>');
+  assert.equal(ruleCheck('오래된 기록 정리\n\n마지막 진료일로부터 2년이 지난 차트와 처방 기록을 삭제하는 야간 배치를 추가합니다.', d).findings.length, 1);
+  assert.equal(ruleCheck('영구 삭제 작업\n\n5년이 지난 기록을 담당자 승인 후에만 영구 삭제하는 작업을 만듭니다.', d).findings.length, 0);
+});

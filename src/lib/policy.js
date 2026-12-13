@@ -322,6 +322,8 @@ function minimums(source) {
     const body = sent.replace(MIN_WORDS, ' ').replace(QTY, ' ');
     const groups = tokens(body)
       .filter((t) => t.length >= 4 && !SKIP_WORDS.test(t) && !/^\d/.test(t) && !GENERIC.test(t) && !LIMIT_NOISE.test(t) && !/^(minimum|years?|after|closes?|closed)$/i.test(t))
+      // Korean words without an English gloss are filler (verb endings, "기간 안") and can never match English work text.
+      .filter((t) => !/[가-힣]/.test(t) || gloss([t]).length > 1)
       .map((t) => [...new Set(gloss([t]).map(wstem))]);
     if (groups.length) out.push({ text: sent.replace(/[.\s]+$/, ''), kind: 'minimum', min: q.secs, groups, scope: [], required: [] });
   }
@@ -484,6 +486,7 @@ const GENERIC = /^(after|before|first|then|each|every|other|some|time|times|way|
 
 // Small Korean -> English engineering glossary, so a Korean ticket can match an English rule and back.
 const KO_EN = {
+  기록: 'record', 차트: 'chart', 서명: 'signature',
   토큰: 'token', 저장: 'store', 로그: 'log', 이메일: 'email', 판매자: 'seller', 구매자: 'buyer', 리뷰: 'review', 수정: 'edit',
   가격: 'price', 정산: 'payout', 배송: 'shipment', 주소: 'address', 전화번호: 'phone', 이름: 'name', 사용자: 'user',
   고객: 'customer', 운영자: 'ops', 관리자: 'admin', 배포: 'deploy', 승인: 'approval', 검토: 'review', 삭제: 'delete', 숨김: 'hide',
@@ -579,6 +582,8 @@ export function clockTimesIn(text) {
   }
   return out;
 }
+// Verbs that mean "do this at a given time" - sending, dispatching, polling, syncing as well as deploying.
+const ONLY_WINDOW_VERB = /\b(push\w*|deploy\w*|roll(?:ing)?\s*out|ship\w*|release\w*|schedul\w*|run|runs|start\w*|trigger\w*|apply|applies|upgrade\w*|install\w*|send\w*|dispatch\w*|notif\w*|text|texts|email\w*|sync\w*|poll\w*|batch\w*|restart\w*|reboot\w*|publish\w*|export\w*|import\w*)\b|배포|예약|실행|시작|적용|교체|발송|전송|보내|보낼|설정|동기화|발행/i;
 function onlyWindows(source) {
   const out = [];
   for (const sent of sentences(source)) {
@@ -587,8 +592,12 @@ function onlyWindows(source) {
     const m = ONLY_RANGE.exec(sent);
     if (!m) continue;
     const body = sent.replace(ONLY_RANGE, ' ');
+    // Short upper-case acronyms such as SMS or API name the subject even though they are under four letters.
+    const acronyms = new Set((sent.match(/\b[A-Z]{3}\b/g) || []).map((a) => a.toLowerCase()));
     const groups = tokens(body)
-      .filter((t) => t.length >= 4 && !SKIP_WORDS.test(t) && !/^\d/.test(t) && !GENERIC.test(t) && !LIMIT_NOISE.test(t) && !/^(between|local|time|pushed|building|window)$/i.test(t))
+      .filter((t) => (t.length >= 4 || acronyms.has(t)) && !SKIP_WORDS.test(t) && !/^\d/.test(t) && !GENERIC.test(t) && !LIMIT_NOISE.test(t) && !/^(between|local|time|pushed|building|window)$/i.test(t))
+      // Korean words without an English gloss ("사이", "기준") are filler that can never match English work text.
+      .filter((t) => !/[가-힣]/.test(t) || gloss([t]).length > 1)
       .map((t) => [...new Set(gloss([t]).map(wstem))]);
     if (out.some((o) => o.text === sent.replace(/[.\s]+$/, ''))) continue;
     out.push({
@@ -689,6 +698,15 @@ export function amountsIn(text = '') {
     const p = after ? after[1].toLowerCase() : before ? before[1] : null;
     if (p) a.per = PERIOD[p];
   }
+  // Rates written as frequencies: "once per second", "every 5 seconds", "초당 한 번" count as one call per period.
+  for (const m of text.matchAll(/\b(?:once|1x)\s+(?:per|a|every)\s+(second|sec|minute|min|hour|hr)\b|\bevery\s+(\d+(?:\.\d+)?)\s*(seconds?|secs?|minutes?|mins?|hours?|hrs?)\b/gi)) {
+    const unit = (m[1] || m[3]).toLowerCase().replace(/s$/, '');
+    const secs = (PERIOD[unit] || 1) * (m[2] ? parseFloat(m[2]) : 1);
+    out.push({ kind: 'count', value: 1, unit: '*', per: secs, index: m.index, end: m.index + m[0].length });
+  }
+  // "20 parallel workers, each doing 10 requests per minute": the real rate is the product.
+  const fan = /\b(\d+)\s+(?:parallel\s+|concurrent\s+)?(?:workers?|threads?|processes|instances?|clients?|consumers?|pollers?|jobs?)\b/i.exec(text);
+  if (fan) for (const a of out) if (a.kind === 'count' && a.per !== undefined && a.index > fan.index) a.value *= Number(fan[1]);
   return out.sort((x, y) => x.index - y.index);
 }
 const CAP_WORDS = /\b(?:at most|no more than|not more than|up to|maximum(?: of)?|max\.?|capped (?:at|to)|limited to|cannot exceed|can't exceed|may not exceed|must not exceed|must never exceed|never exceed|not exceed|no greater than)\b|최대|초과할 수 없|넘을 수 없|이하|까지만/i;
@@ -709,7 +727,10 @@ function capBroken(c, workText, work, decision) {
   if (coveredByException(decision, workText, c.groups)) return null;
   for (const s of work) {
     for (const a of amountsIn(s)) {
-      if (a.kind !== c.cap.kind || !(a.value > c.cap.value)) continue;
+      if (a.kind !== c.cap.kind) continue;
+      // Two rates compare per second ("once per second" is 60 a minute); anything else compares raw values.
+      const bothRates = a.per !== undefined && c.cap.per !== undefined;
+      if (!(bothRates ? a.value / a.per > c.cap.value / c.cap.per : a.value > c.cap.value)) continue;
       if (a.kind === 'count' && !(a.unit === c.cap.unit || a.unit === '*' || c.cap.unit === '*')) continue;
       // A rate only compares with a rate, after converting both to "per second".
       if ((a.per === undefined) !== (c.cap.per === undefined)) continue;
@@ -950,10 +971,12 @@ export function policyViolation(workText, decision) {
     }
     if (c.kind === 'only-window') {
       if (coveredByException(decision, workText, c.groups)) continue;
-      const ws = new Set(gloss(tokens(workText)).map(wstem));
+      // A channel the ticket explicitly rules out ("email only, no SMS", "문자 제외") is not part of the work.
+      const affirmed = workText.replace(/\b(?:no|not|without|excluding|except|instead of|rather than)\s+(?:\w+\s+)?[\w-]+|[\w가-힣-]+\s*(?:제외|아님|아니라|없이)/gi, ' ');
+      const ws = new Set(gloss(tokens(affirmed)).map(wstem));
       if (c.groups.filter((g) => g.some((w) => ws.has(w))).length < Math.min(2, c.groups.length)) continue;
       for (const s of work) {
-        const verb = /\b(push\w*|deploy\w*|roll(?:ing)?\s*out|ship\w*|release\w*|schedul\w*|run|runs|start\w*|trigger\w*|apply|applies|upgrade\w*|install\w*)\b|배포|예약|실행|시작|적용|교체/i.exec(s);
+        const verb = ONLY_WINDOW_VERB.exec(s);
         if (!verb || NEGATED.test(s)) continue;
         const times = clockTimesIn(s);
         const w = c.window;
@@ -992,7 +1015,10 @@ export function policyViolation(workText, decision) {
         if (!DELETE_VERB.test(s) || NEGATED.test(s.slice(0, DELETE_VERB.exec(s).index))) continue;
         if (/\b(staging|test|synthetic|fake|dummy|sandbox|demo)\b|테스트|스테이징|합성/i.test(s)) continue;
         const q = quantities(s).find((x) => x.secs < c.min);
-        const now = /\b(immediately|permanently|right away|on request)\b|즉시|영구/i.test(s);
+        // "Permanently" alone is not a breach when the record is already older than the minimum or a named approver gates it.
+        const old = quantities(s).some((x) => x.secs >= c.min);
+        const gated = /\b(?:approv\w*|sign-?off|authori[sz]\w*)\b|승인/i.test(s);
+        const now = !old && !gated && /\b(immediately|permanently|right away|on request)\b|즉시|영구/i.test(s);
         if (q || now) return { s, clause: c, why: `The decision sets a minimum retention: "${c.text}".` };
       }
       continue;
