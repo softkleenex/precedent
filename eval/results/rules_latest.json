@@ -36,7 +36,6 @@
    "date": "2026-02-11",
    "quote": "We use PostgreSQL as the single system of record for all ledger and account data. We will not introduce MongoDB or any other document database for ledger, transaction or account data.",
    "exceptions": "Flexible metadata may be stored in a JSONB column instead of a new database.",
-   "scope": "",
    "revisitWhen": "",
    "chosen": [
     "PostgreSQL"
@@ -60,7 +59,6 @@
    "date": "2026-03-04",
    "quote": "We use Amazon SQS queues for asynchronous work. Kafka was rejected: running and upgrading a Kafka cluster is more operational load than a six-person team can carry, and we do not need event replay today.",
    "exceptions": "",
-   "scope": "",
    "revisitWhen": "Revisit if we need ordered event replay across services or exceed 5,000 messages per second.",
    "chosen": [
     "SQS"
@@ -84,7 +82,6 @@
    "date": "2026-04-22",
    "quote": "The public partner API is REST described by an OpenAPI 3.1 spec, versioned in the URL (/v1/). We decided not to offer GraphQL to partners, because per-field authorization and query cost limits are hard to audit for a regulated payments API.",
    "exceptions": "Internal tools may use whatever fits, but anything partners call must be in the OpenAPI spec.",
-   "scope": "",
    "revisitWhen": "",
    "chosen": [
     "REST"
@@ -110,7 +107,6 @@
    "date": "2026-05-09",
    "quote": "All user sign-in goes through Auth0 using OIDC. We will not store passwords or build our own login, password reset or MFA flows.",
    "exceptions": "",
-   "scope": "",
    "revisitWhen": "",
    "chosen": [
     "Auth0"
@@ -134,7 +130,6 @@
    "date": "2026-06-17",
    "quote": "New frontend code uses TanStack Query for server state. Redux is superseded and must not be added to new screens; existing Redux slices are migrated when touched.",
    "exceptions": "",
-   "scope": "",
    "revisitWhen": "",
    "chosen": [
     "TanStack Query"
@@ -156,7 +151,6 @@
    "date": "2026-10-14",
    "quote": "Every endpoint that moves money must require an Idempotency-Key header, and retries must reuse the same key.",
    "exceptions": "",
-   "scope": "",
    "revisitWhen": "",
    "chosen": [],
    "keywords": [],
@@ -173,7 +167,6 @@
    "date": "2026-10-14",
    "quote": "No new microservices until the ledger monolith has full test coverage on transfers; new features go into the existing ledger service.",
    "exceptions": "",
-   "scope": "",
    "revisitWhen": "",
    "chosen": [
     "monolith"
