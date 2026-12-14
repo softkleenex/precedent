@@ -384,3 +384,11 @@ test('v11: a rule against relying on one channel flags "email only" but not "ema
   assert.equal(ruleCheck('Simplify critical alert routing\n\nSend critical safety alerts by email only to save cost.', d).findings.length, 1);
   assert.equal(ruleCheck('Add an email copy of critical safety alerts in addition to the pager and voice call.', d).findings.length, 0);
 });
+
+test('archiving or winding down the rejected option is not adopting it', () => {
+  const [d] = parseDecisions(adr);
+  const decisions = [{ ...d, id: '1:1' }];
+  assert.equal(ruleCheck('Archive the Kafka runbook now that it is superseded.', decisions).findings.length, 0);
+  assert.equal(ruleCheck('Phase out Kafka consumers over the next quarter.', decisions).findings.length, 0);
+  assert.ok(ruleCheck('Use Kafka for the new audit job queue.', decisions).findings.length > 0);
+});
