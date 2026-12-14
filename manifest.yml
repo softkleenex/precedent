@@ -170,6 +170,13 @@ permissions:
     - read:confluence-content.summary
 
 app:
+  rovo:
+    tag: precdnt
+    description: Checks Jira issues and coding-agent plans against your team's recorded Confluence decisions.
+    keywords:
+      - decisions
+      - adr
+      - conflict-check
   runtime:
     name: nodejs24.x
     memoryMB: 256
