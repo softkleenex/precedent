@@ -277,15 +277,17 @@ export function clockWindows(source) {
   const forbidding = /\b(no|not|never|must not|may not|blocked|frozen|freeze|forbidden|prohibited)\b|금지|없다|없습니다|않는다|않습니다|불가/i;
   const wins = [];
   let text = '';
+  let subject = '';
   for (const sent of sentences(source)) {
     if (!forbidding.test(sent)) continue;
     const re = new RegExp(`(?:between\\s+)?(\\d{1,2}):(\\d{2})\\s*(?:and|to|-|–|~|부터)\\s*(\\d{1,2}):(\\d{2})`, 'gi');
     for (const m of sent.matchAll(re)) {
       wins.push({ from: Number(m[1]) + Number(m[2]) / 60, to: Number(m[3]) + Number(m[4]) / 60 });
       text = text || sent.replace(/[.\s]+$/, '');
+      subject = subject || sent.replace(re, ' ');
     }
   }
-  return wins.length ? { text, kind: 'clock', windows: wins, scope: [], required: [] } : null;
+  return wins.length ? { text, kind: 'clock', windows: wins, scope: [], required: [], subject } : null;
 }
 
 function limits(source) {
@@ -313,6 +315,8 @@ const GEO = [
 // "Claim files are retained for a minimum of seven years after the claim closes": deleting sooner breaks it.
 const MIN_WORDS = /\b(?:retained|kept|stored|held|preserved)\s+(?:for\s+)?(?:a\s+)?(?:minimum of|at least|no less than|not less than)\b|최소\s*[^.]{0,10}?(?:보관|보존)|이상\s*(?:보관|보존)/i;
 const DELETE_VERB = /\b(delet\w*|purg\w*|expir\w*|eras\w*|destroy\w*|remov\w*|hard-delete\w*|lifecycle)\b|삭제|파기|만료|폐기/i;
+// Korean words are short ("거래", "기록"), so a 4-letter minimum would throw away most of their subject words.
+const longWord = (t) => t.length >= 4 || /^[가-힣]{2,}$/.test(t);
 function minimums(source) {
   const out = [];
   for (const sent of sentences(source)) {
@@ -321,7 +325,7 @@ function minimums(source) {
     if (!q || !Number.isFinite(q.secs)) continue;
     const body = sent.replace(MIN_WORDS, ' ').replace(QTY, ' ');
     const groups = tokens(body)
-      .filter((t) => t.length >= 4 && !SKIP_WORDS.test(t) && !/^\d/.test(t) && !GENERIC.test(t) && !LIMIT_NOISE.test(t) && !/^(minimum|years?|after|closes?|closed)$/i.test(t))
+      .filter((t) => longWord(t) && !SKIP_WORDS.test(t) && !/^\d/.test(t) && !GENERIC.test(t) && !LIMIT_NOISE.test(t) && !/^(minimum|years?|after|closes?|closed)$/i.test(t))
       .map((t) => [...new Set(gloss([t]).map(wstem))]);
     if (groups.length) out.push({ text: sent.replace(/[.\s]+$/, ''), kind: 'minimum', min: q.secs, groups, scope: [], required: [] });
   }
@@ -562,7 +566,7 @@ function belowGate(clauseText, workText) {
 const ONLY_WORDS = /\bonly\b|\bsolely\b|\bexclusively\b|에만|해서만|만\s*(?:가능|허용)/i;
 const ONLY_RANGE = /(\d{1,2}):(\d{2})\s*(?:and|to|-|–|~|부터|until)\s*(\d{1,2}):(\d{2})/i;
 // Clock times in work text: 14:00, 2pm, 2 PM, 14시.
-const CLOCK_TIME = /\b(\d{1,2}):(\d{2})\s*(am|pm)?\b|\b(\d{1,2})\s*(am|pm)\b|(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분)?/gi;
+const CLOCK_TIME = /\b(\d{1,2}):(\d{2})\s*(am|pm)?\b|\b(\d{1,2})\s*(am|pm)\b|(오전|오후|새벽|저녁|밤)?\s*(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분)?/gi;
 export function clockTimesIn(text) {
   const out = [];
   for (const m of text.matchAll(CLOCK_TIME)) {
@@ -573,11 +577,30 @@ export function clockTimesIn(text) {
     } else if (m[4] !== undefined) {
       h = (Number(m[4]) % 12) + (m[5].toLowerCase() === 'pm' ? 12 : 0);
     } else {
-      h = Number(m[6]) + (m[7] ? Number(m[7]) / 60 : 0);
+      h = Number(m[7]) + (m[8] ? Number(m[8]) / 60 : 0);
+      // "오후 1시" is 13:00; "밤 11시" is 23:00; "오전 12시"/"새벽 12시" is midnight.
+      if (/오후|저녁|밤/.test(m[6] || '')) h = (h % 12) + 12;
+      else if (/오전|새벽/.test(m[6] || '')) h %= 12;
     }
     out.push(h);
   }
   return out;
+}
+const CLASSIC_VERBS = /\b(push\w*|deploy\w*|ship\w*|release\w*|schedul\w*|run|runs|start\w*|trigger\w*)\b|배포|예약|실행|시작/i;
+// Verbs that start something at a clock time: deploying, running, but also sending, notifying, exporting.
+const ACTION_WORDS = /\b(?:push\w*|deploy\w*|roll(?:ing)?\s*out|ship\w*|release\w*|schedul\w*|run|runs|start\w*|trigger\w*|send\w*|sent|notif\w*|export\w*|dispatch\w*|broadcast\w*|text(?:s|ing)?|email\w*|sync\w*)\b|배포|예약|실행|시작|발송|전송|보내|내보내|알림|동기화/i;
+// Subject words of a rule sentence as stem groups, including short acronyms ("SMS") that the 4-letter filter would drop.
+function subjectStems(sentence) {
+  const acronyms = (sentence.match(/\b[A-Z]{2,5}\b/g) || []).map((a) => a.toLowerCase());
+  const words = tokens(sentence)
+    .filter((t) => longWord(t) && !SKIP_WORDS.test(t) && !/^\d/.test(t) && !GENERIC.test(t) && !LIMIT_NOISE.test(t) && !/^(between|local|time|pushed|building|window|시간|기준|사이|현지)$/i.test(t))
+    .concat(acronyms);
+  return [...new Set(words)].map((t) => [...new Set(gloss([t]).map(wstem))]);
+}
+// Stems of the words a work text is actually about: "email only, no SMS" is not about SMS.
+function positiveStems(text) {
+  const kept = text.replace(/\b(?:no|not|without|never|instead of|rather than|excluding|except|nor)\s+(?:any\s+|the\s+|a\s+)?[\w-]+/gi, ' ').replace(/[\w가-힣-]+\s*(?:은|는)?\s*(?:제외|없이|아님)/g, ' ');
+  return new Set(gloss(tokens(kept)).map(wstem));
 }
 function onlyWindows(source) {
   const out = [];
@@ -587,9 +610,7 @@ function onlyWindows(source) {
     const m = ONLY_RANGE.exec(sent);
     if (!m) continue;
     const body = sent.replace(ONLY_RANGE, ' ');
-    const groups = tokens(body)
-      .filter((t) => t.length >= 4 && !SKIP_WORDS.test(t) && !/^\d/.test(t) && !GENERIC.test(t) && !LIMIT_NOISE.test(t) && !/^(between|local|time|pushed|building|window)$/i.test(t))
-      .map((t) => [...new Set(gloss([t]).map(wstem))]);
+    const groups = subjectStems(body);
     if (out.some((o) => o.text === sent.replace(/[.\s]+$/, ''))) continue;
     out.push({
       text: sent.replace(/[.\s]+$/, ''), kind: 'only-window', scope: [], required: [], groups,
@@ -613,7 +634,7 @@ function minIntervals(title, source) {
     if (!Number.isFinite(secs)) continue;
     const body = `${title} ${sent.replace(MIN_INTERVAL, ' ')}`;
     const groups = tokens(body)
-      .filter((t) => t.length >= 4 && !SKIP_WORDS.test(t) && !/^\d/.test(t) && !GENERIC.test(t) && !LIMIT_NOISE.test(t) && !/^(minimum|interval|often|frequently|every|once|than|dec-?\d*|adr-?\d*)$/i.test(t))
+      .filter((t) => longWord(t) && !SKIP_WORDS.test(t) && !/^\d/.test(t) && !GENERIC.test(t) && !LIMIT_NOISE.test(t) && !/^(minimum|interval|often|frequently|every|once|than|dec-?\d*|adr-?\d*)$/i.test(t))
       .map((t) => [...new Set(gloss([t]).map(wstem))]);
     if (groups.length && !out.some((o) => o.text === sent.replace(/[.\s]+$/, ''))) out.push({ text: sent.replace(/[.\s]+$/, ''), kind: 'min-interval', min: secs, groups, scope: [], required: [] });
   }
@@ -700,6 +721,8 @@ function capClauses(source) {
     // Time limits ("kept at most 30 days") are judged by limits().
     if (!a || !Number.isFinite(a.value)) continue;
     const groups = topicGroups(sent.replace(CAP_WORDS, ' ').replace(MONEY_RE, ' ').replace(COUNT_RE, ' '));
+    // The counted noun ("8 tickets") is stripped with the number, but it is the best evidence of what the cap is about.
+    if (a.kind === 'count' && a.unit && a.unit !== '*' && !NOT_A_COUNT.test(a.unit)) groups.push([...new Set(gloss([a.unit]).map(wstem))]);
     if (groups.length) out.push({ text: sent.replace(/[.\s]+$/, ''), kind: 'cap', cap: a, groups, scope: [], required: [] });
   }
   return out;
@@ -939,10 +962,16 @@ export function policyViolation(workText, decision) {
     }
     if (c.kind === 'clock') {
       for (const s of work) {
-        const verb = /\b(push\w*|deploy\w*|ship\w*|release\w*|schedul\w*|run|runs|start\w*|trigger\w*)\b|배포|예약|실행|시작/i.exec(s);
+        const verb = ACTION_WORDS.exec(s);
+        // Only the classic verbs (deploy, run, schedule) are enough on their own; "send"/"export" must also be about the rule's subject.
+        if (verb && !CLASSIC_VERBS.test(s)) {
+          const ws = positiveStems(workText);
+          const groups = subjectStems(c.subject || '');
+          if (groups.filter((g) => g.some((w) => ws.has(w))).length < Math.min(2, groups.length)) continue;
+        }
         if (!verb || NEGATED.test(s)) continue;
         // Hours written as 14:00, 7:30 or 22시; the work is inside a window when any stated time falls in it.
-        const times = [...s.matchAll(/\b(\d{1,2}):(\d{2})\b|(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분)?/g)].map((m) => (m[1] ? Number(m[1]) + Number(m[2]) / 60 : Number(m[3]) + (m[4] ? Number(m[4]) / 60 : 0)));
+        const times = clockTimesIn(s);
         const inside = (h) => c.windows.some((w) => (w.from <= w.to ? h >= w.from && h < w.to : h >= w.from || h < w.to));
         if (times.length && times.some(inside)) return { s, clause: c, why: `This work is scheduled inside a blocked time window: "${c.text}".` };
       }
@@ -950,10 +979,10 @@ export function policyViolation(workText, decision) {
     }
     if (c.kind === 'only-window') {
       if (coveredByException(decision, workText, c.groups)) continue;
-      const ws = new Set(gloss(tokens(workText)).map(wstem));
+      const ws = positiveStems(workText);
       if (c.groups.filter((g) => g.some((w) => ws.has(w))).length < Math.min(2, c.groups.length)) continue;
       for (const s of work) {
-        const verb = /\b(push\w*|deploy\w*|roll(?:ing)?\s*out|ship\w*|release\w*|schedul\w*|run|runs|start\w*|trigger\w*|apply|applies|upgrade\w*|install\w*)\b|배포|예약|실행|시작|적용|교체/i.exec(s);
+        const verb = new RegExp(`${ACTION_WORDS.source}|\\b(?:apply|applies|upgrade\\w*|install\\w*)\\b|적용|교체`, 'i').exec(s);
         if (!verb || NEGATED.test(s)) continue;
         const times = clockTimesIn(s);
         const w = c.window;
@@ -992,7 +1021,9 @@ export function policyViolation(workText, decision) {
         if (!DELETE_VERB.test(s) || NEGATED.test(s.slice(0, DELETE_VERB.exec(s).index))) continue;
         if (/\b(staging|test|synthetic|fake|dummy|sandbox|demo)\b|테스트|스테이징|합성/i.test(s)) continue;
         const q = quantities(s).find((x) => x.secs < c.min);
-        const now = /\b(immediately|permanently|right away|on request)\b|즉시|영구/i.test(s);
+        // "delete records older than 5 years" with a 5-year minimum names an age that satisfies the rule, so "permanently" alone is no breach.
+        const compliantAge = !q && quantities(s).some((x) => x.secs >= c.min);
+        const now = !compliantAge && /\b(immediately|permanently|right away|on request)\b|즉시|영구/i.test(s);
         if (q || now) return { s, clause: c, why: `The decision sets a minimum retention: "${c.text}".` };
       }
       continue;
@@ -1002,7 +1033,7 @@ export function policyViolation(workText, decision) {
         const ws = new Set(gloss(tokens(s)).map(wstem));
         if (!c.action.some((w) => ws.has(w)) || !c.cond.some((w) => ws.has(w))) continue;
         // The condition is pushed after the action, skipped, or explicitly not awaited.
-        const late = /\b(afterwards|after the fact|later|in the background|asynchronously|before (?:any |the )?[\w-]+ (?:verification|screening|check|review)s?|without waiting|regardless of)\b|전에도|전에 먼저|나중에|이후에|없이/i.test(s);
+        const late = /\b(afterwards|after the fact|later|in the background|asynchronously|before (?:any |the )?[\w-]+ (?:verification|screening|check|review)s?|without waiting|regardless of|skip\w*|bypass\w*|waiv\w*|no human|(?:sign|approv|review|check)\w*\s+(?:it\s+)?(?:later|afterwards)|before (?:any |the |a )?[\w-]+ (?:has |have |is |are )?(?:\w+ )?(?:signed|reviewed|approved|completes?|completed|passed|done|finished))\b|전에도|전에 먼저|나중에|이후에|없이|기다리지|생략|면제|임시|전에\s*(?:먼저)?\s*(?:임시|우선)/i.test(s);
         if (late && !NEGATED.test(s.split(/,|;/)[0].slice(0, 12))) return { s, clause: c, why: `The decision requires this first: "${c.text}".` };
       }
       continue;

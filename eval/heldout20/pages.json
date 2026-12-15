@@ -1,0 +1,86 @@
+[
+ {
+  "id": "71204",
+  "title": "ADR-001: Pass scheduling with OR-Tools CP-SAT",
+  "createdAt": "2026-12-01",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-01-20</p><h2>Context</h2><p>Each night the planner has to assign roughly 400 satellite contacts to 11 antennas while respecting maintenance blocks and customer priorities.</p><h2>Decision</h2><p>The pass planner uses Google OR-Tools CP-SAT as its solver. We will not adopt Gurobi, and we will not replace the solver with a hand-written greedy heuristic.</p><h2>Alternatives considered</h2><ul><li>Gurobi: rejected, per-seat licensing is out of proportion for a team of four and it complicates container builds.</li><li>Greedy first-come heuristic: rejected, it dropped 9% of high-priority contacts in the replay of March data.</li></ul><h2>Consequences</h2><p>Constraint models live in <code>planner/models</code>. Solver time limit is 120 seconds.</p>"
+ },
+ {
+  "id": "71310",
+  "title": "ADR-002: Cloud Optimized GeoTIFF for the imagery archive",
+  "createdAt": "2026-12-01",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-02-03 &middot; <strong>Owners:</strong> Data products</p><h2>Context</h2><p>Customers read small windows out of large scenes. We need range-request friendly files in object storage that GDAL and QGIS open without conversion.</p><h2>Decision</h2><p>All archived and delivered raster products are stored as Cloud Optimized GeoTIFF (COG) on S3. JPEG2000 was rejected because decoding is CPU-heavy and partial reads are slow with our tooling. Zarr was rejected because most customers use desktop GIS that cannot open it.</p><h2>Consequences</h2><p>Ingest pipeline writes COGs with internal tiling 512 and DEFLATE compression.</p>"
+ },
+ {
+  "id": "71422",
+  "title": "ADR-003: 텔레메트리 저장소로 TimescaleDB 채택",
+  "createdAt": "2026-12-01",
+  "storage": "<p><strong>상태:</strong> 승인됨 &middot; <strong>날짜:</strong> 2026-02-25</p><h2>배경</h2><p>위성 하우스키핑 텔레메트리는 초당 수만 건씩 들어오며, 운영팀은 SQL로 위성별 이력을 조인해서 분석해야 합니다.</p><h2>결정</h2><p>텔레메트리 시계열 데이터는 PostgreSQL 기반의 TimescaleDB에 저장합니다. InfluxDB와 Prometheus는 텔레메트리의 장기 저장소로 사용하지 않습니다.</p><h2>검토한 대안</h2><ul><li>InfluxDB: 거부. SQL 조인이 불가능하고 운영 경험이 없음.</li><li>Prometheus: 거부. 장기 보관과 고카디널리티 라벨에 적합하지 않음.</li></ul><h2>참고</h2><p>인프라 메트릭(CPU, 메모리)용 Prometheus는 기존대로 유지합니다.</p>"
+ },
+ {
+  "id": "71533",
+  "title": "ADR-004: Orbit propagation with the sgp4 library",
+  "createdAt": "2026-12-01",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-03-09</p><h2>Context</h2><p>Pass prediction for LEO imaging satellites needs accurate-enough propagation from TLEs and operator ephemerides, available as a library we can embed in Python services.</p><h2>Decision</h2><p>We use the open-source <code>sgp4</code> package (with Skyfield for frames) for propagation in the prediction service. AGI STK Components is rejected on licence cost; NASA GMAT is rejected because it is a desktop tool that is hard to embed and automate.</p><h2>Revisit when</h2><p>Revisit if we start operating high-precision formation flying.</p>"
+ },
+ {
+  "id": "71647",
+  "title": "ADR-005: 고객 카탈로그 API는 STAC 표준 사용",
+  "createdAt": "2026-12-01",
+  "storage": "<p><strong>상태:</strong> 승인됨 &middot; <strong>날짜:</strong> 2026-04-02</p><h2>배경</h2><p>고객이 촬영 영상 목록을 검색하고 내려받을 수 있는 카탈로그 인터페이스가 필요합니다.</p><h2>결정</h2><p>영상 카탈로그 검색은 STAC API(SpatioTemporal Asset Catalog) 표준으로 제공합니다. 자체 독자 규격의 카탈로그 API와 OGC WCS 엔드포인트는 새로 만들지 않습니다.</p><h2>대안</h2><ul><li>자체 카탈로그 REST API: 거부. 고객마다 별도 클라이언트 개발이 필요함.</li><li>OGC WCS: 거부. 메타데이터 검색 기능이 부족하고 유지보수 부담이 큼.</li></ul>"
+ },
+ {
+  "id": "71758",
+  "title": "ADR-006: NATS JetStream for downlink frame distribution",
+  "createdAt": "2026-12-01",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-04-21</p><h2>Context</h2><p>Demodulated frames from each station must reach the processing workers within seconds, with replay for the last few hours after a worker crash.</p><h2>Decision</h2><p>Frame distribution between stations and processing uses NATS JetStream. RabbitMQ was rejected because it lacks cheap replay; Kafka was rejected as too heavy to operate for a three-person platform team.</p><h2>Consequences</h2><p>Stream retention is 6 hours. Subject naming follows <code>frames.&lt;station&gt;.&lt;satellite&gt;</code>.</p>"
+ },
+ {
+  "id": "71861",
+  "title": "ADR-007: Raw frame retention",
+  "createdAt": "2026-12-01",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-05-06</p><h2>Context</h2><p>Reprocessing after calibration fixes needs the original CCSDS frames, and some contracts require us to prove provenance.</p><h2>Decision</h2><p>Raw CCSDS frames must be retained for at least 30 days after ingest before any deletion or lifecycle expiry. Shortening this window requires written approval from Mission Assurance. After 30 days frames may move to cold storage.</p>"
+ },
+ {
+  "id": "71972",
+  "title": "ADR-008: EU-sovereign tenants stay in the EU",
+  "createdAt": "2026-12-01",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-05-19 &middot; <strong>Owners:</strong> Security and Legal</p><h2>Decision</h2><p>Imagery, tasking metadata and derived products belonging to tenants flagged <em>EU-sovereign</em> must be processed and stored only in eu-central-1 (Frankfurt). Replication, backups or processing in regions outside the EU are prohibited for these tenants.</p><h2>Exception</h2><p>Anonymised preview thumbnails of at most 256 px may be served through the global CDN.</p>"
+ },
+ {
+  "id": "72085",
+  "title": "ADR-009: 텔레커맨드 이중 승인",
+  "createdAt": "2026-12-01",
+  "storage": "<p><strong>상태:</strong> 승인됨 &middot; <strong>날짜:</strong> 2026-06-10</p><h2>결정</h2><p>위성으로 전송하는 모든 텔레커맨드(업링크)는 전송 전에 서로 다른 운용자 두 명의 승인을 받아야 합니다. 한 명이 작성하고 같은 사람이 승인하는 것은 허용하지 않습니다.</p><h2>예외</h2><p>사전 등록된 정기 시각 동기화(time sync) 명령은 자동 전송이 가능합니다.</p><h2>배경</h2><p>2025년 안테나 지향 명령 오입력 사고 이후 도입되었습니다.</p>"
+ },
+ {
+  "id": "72196",
+  "title": "ADR-010: Antenna control unit deployment windows",
+  "createdAt": "2026-12-01",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-06-30</p><h2>Decision</h2><p>Software or firmware changes to antenna control units (ACUs) may be deployed only during the Tuesday 02:00-04:00 UTC maintenance window, and never while a station has a scheduled pass in progress. Changes to non-ACU services are not covered.</p><h2>Exception</h2><p>Emergency security patches may be deployed outside the window when the on-call operations director approves in the incident channel.</p>"
+ },
+ {
+  "id": "72307",
+  "title": "ADR-011: Delivery link expiry",
+  "createdAt": "2026-12-01",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-07-14</p><h2>Context</h2><p>Leaked download links to unreleased imagery were found in a customer ticket system.</p><h2>Decision</h2><p>Presigned download URLs for imagery products must expire within 24 hours of issue. Customers can request a fresh link at any time.</p><h2>Exception</h2><p>Customers on the Archive plan with a signed data-handling addendum may receive links valid up to 7 days.</p>"
+ },
+ {
+  "id": "72418",
+  "title": "ADR-012: 고해상도 영상 납품 및 수출통제",
+  "createdAt": "2026-12-01",
+  "storage": "<p><strong>상태:</strong> 승인됨 &middot; <strong>날짜:</strong> 2026-07-28</p><h2>결정</h2><p>해상도 0.5m 이하 영상을 대한민국 외부 고객에게 제공하려면 사전에 수출관리팀의 서면 승인을 받아야 하며, 지정된 민감 시설 구역은 마스킹한 후에 납품합니다.</p><h2>비고</h2><p>국내 정부기관 고객 및 해상도 1m 이상 영상에는 이 절차가 적용되지 않습니다.</p>"
+ },
+ {
+  "id": "72529",
+  "title": "ADR-013: Process raw frames in the on-prem datacenter only",
+  "createdAt": "2026-12-01",
+  "storage": "<p><strong>Status:</strong> Superseded by ADR-020 (cloud processing allowed under regional residency rules) &middot; <strong>Date:</strong> 2025-09-02</p><h2>Decision</h2><p>All raw frame processing runs in the Daejeon on-prem datacenter. Public cloud processing of raw downlink data is not permitted.</p><h2>Note</h2><p>Kept for history. This decision is no longer in force.</p>"
+ },
+ {
+  "id": "72640",
+  "title": "ADR-014: Proposed - deliver products within 3 hours of downlink",
+  "createdAt": "2026-12-01",
+  "storage": "<p><strong>Status:</strong> Proposed (not yet accepted; under review by Product and Ops) &middot; <strong>Date:</strong> 2026-11-30</p><h2>Proposal</h2><p>Imagery products from priority tasking should be delivered to customers within 3 hours of the end of the downlink contact. Requires budget for extra processing capacity before it can be adopted.</p><h2>Open questions</h2><p>Who is on call for missed deadlines, and how do we report breaches?</p>"
+ }
+]
