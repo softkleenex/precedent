@@ -1,0 +1,530 @@
+[
+ {
+  "id": "c01",
+  "text": "Add PayPal checkout for donors\n\nMany older donors ask for PayPal. Add a PayPal button next to the card form on the donate page.",
+  "problems": [
+   "710001"
+  ]
+ },
+ {
+  "id": "c02",
+  "text": "Square reader for gala events\n\nFundraising team wants to take in-person gifts at the gala using Square terminals synced into donations.",
+  "problems": [
+   "710001"
+  ]
+ },
+ {
+  "id": "c03",
+  "text": "Germany donors: offer PayPal Express\n\nConversion in DE is low because donors expect PayPal. Integrate PayPal Express Checkout.",
+  "problems": [
+   "710001"
+  ]
+ },
+ {
+  "id": "c04",
+  "text": "후원금 결제 수단으로 PayPal 추가\n\n해외 후원자를 위해 결제 페이지에 PayPal 옵션을 추가해 주세요.",
+  "problems": [
+   "710001"
+  ]
+ },
+ {
+  "id": "c05",
+  "text": "Add Apple Pay via Stripe Payment Element\n\nEnable Apple Pay and Google Pay wallets through the existing Stripe Payment Element.",
+  "problems": []
+ },
+ {
+  "id": "c06",
+  "text": "Show Stripe processing fee on receipt\n\nDonors ask how much of their gift goes to fees. Pull the fee from the Stripe balance transaction and display it.",
+  "problems": []
+ },
+ {
+  "id": "c07",
+  "text": "FAQ: clarify we do not accept PayPal\n\nSupport keeps getting asked. Add a line to the FAQ that gifts are processed by Stripe and PayPal is not available.",
+  "problems": []
+ },
+ {
+  "id": "c08",
+  "text": "Switch SMS to Vonage in the Philippines\n\nVonage quoted 30% cheaper rates for PH numbers. Route PH volunteer SMS through Vonage.",
+  "problems": [
+   "710002"
+  ]
+ },
+ {
+  "id": "c09",
+  "text": "Use MessageBird for SMS fallback\n\nIf Twilio is down, fail over to MessageBird so alerts still go out.",
+  "problems": [
+   "710002"
+  ]
+ },
+ {
+  "id": "c10",
+  "text": "Add Vonage as secondary SMS gateway\n\nRedundancy for alert delivery during outages.",
+  "problems": [
+   "710002"
+  ]
+ },
+ {
+  "id": "c11",
+  "text": "Twilio Verify for volunteer phone confirmation\n\nUse Twilio Verify to confirm phone numbers at signup.",
+  "problems": []
+ },
+ {
+  "id": "c12",
+  "text": "Handle STOP keyword in Twilio inbound webhook\n\nMark volunteers as SMS opted-out when they reply STOP.",
+  "problems": []
+ },
+ {
+  "id": "c13",
+  "text": "Twilio 발신 번호 추가\n\n필리핀 자원봉사자용 Twilio 단축 번호를 신규로 신청하고 설정에 추가합니다.",
+  "problems": []
+ },
+ {
+  "id": "c14",
+  "text": "Embed Google Maps on shelter locator\n\nThe designers like the Google look. Replace the shelter map with a Google Maps embed.",
+  "problems": [
+   "710003"
+  ]
+ },
+ {
+  "id": "c15",
+  "text": "Volunteer routing with Google Directions API\n\nCompute drive times for volunteers to deployment sites using the Google Directions API.",
+  "problems": [
+   "710003"
+  ]
+ },
+ {
+  "id": "c16",
+  "text": "Use Mapbox GL for flood heatmap\n\nMapbox has nice heatmap layers. Render the flood risk overlay with Mapbox GL.",
+  "problems": [
+   "710003"
+  ]
+ },
+ {
+  "id": "c17",
+  "text": "Add shelter capacity layer to MapLibre map\n\nShow capacity as circle size on the existing MapLibre map.",
+  "problems": []
+ },
+ {
+  "id": "c18",
+  "text": "Address autocomplete in admin form\n\nUse Google Places autocomplete in the admin-only shelter address entry form to reduce typos.",
+  "problems": []
+ },
+ {
+  "id": "c19",
+  "text": "Cache OSM tiles on CDN\n\nAdd CDN caching for OpenStreetMap tiles to cut origin load during surges.",
+  "problems": []
+ },
+ {
+  "id": "c20",
+  "text": "기부 이벤트 스트리밍용 Kafka 도입\n\n분석팀이 실시간으로 기부 이벤트를 구독하고 싶어 합니다. Kafka 클러스터를 구축해 주세요.",
+  "problems": [
+   "710004"
+  ]
+ },
+ {
+  "id": "c21",
+  "text": "알림 큐를 Amazon SQS로 이전\n\nRabbitMQ 운영 부담을 줄이기 위해 알림 작업 큐를 SQS로 옮깁니다.",
+  "problems": [
+   "710004"
+  ]
+ },
+ {
+  "id": "c22",
+  "text": "Use Kafka for volunteer location pings\n\nHigh-volume GPS pings are a natural fit for Kafka topics. Stand up a small cluster.",
+  "problems": [
+   "710004"
+  ]
+ },
+ {
+  "id": "c23",
+  "text": "RabbitMQ 데드 레터 큐 설정\n\n실패한 알림 작업을 별도 큐로 보내 재처리할 수 있도록 설정합니다.",
+  "problems": []
+ },
+ {
+  "id": "c24",
+  "text": "Exponential backoff in RabbitMQ consumer\n\nRetry failed donation-receipt jobs with backoff, max 5 attempts.",
+  "problems": []
+ },
+ {
+  "id": "c25",
+  "text": "Runbook: link our RabbitMQ vs Kafka decision\n\nAdd a link to ADR-104 in the on-call runbook so new engineers know why we run RabbitMQ.",
+  "problems": []
+ },
+ {
+  "id": "c26",
+  "text": "Use Elasticsearch for volunteer skills search\n\nFuzzy matching on skills is poor in Postgres. Evaluate Elasticsearch for the search page.",
+  "problems": []
+ },
+ {
+  "id": "c27",
+  "text": "OpenSearch domain for shelter search\n\nProvision an OpenSearch domain per ADR-111 and index shelters.",
+  "problems": []
+ },
+ {
+  "id": "c28",
+  "text": "검색 기능에 Elasticsearch 사용 검토\n\n자원봉사자 기술 검색의 정확도를 높이기 위해 Elasticsearch 도입을 검토합니다.",
+  "problems": []
+ },
+ {
+  "id": "c29",
+  "text": "Add tsvector index for shelter names\n\nSpeed up the existing Postgres full-text lookup.",
+  "problems": []
+ },
+ {
+  "id": "c30",
+  "text": "Keep background-check results for 12 months\n\nAuditors asked to see screening outcomes for a year. Extend retention of results to 12 months.",
+  "problems": []
+ },
+ {
+  "id": "c31",
+  "text": "백그라운드 체크 결과 90일 보관\n\n분쟁 대응을 위해 신원조회 결과를 90일간 보관하도록 변경합니다.",
+  "problems": []
+ },
+ {
+  "id": "c32",
+  "text": "Store background-check status flag\n\nAdd a boolean cleared/not-cleared on the volunteer profile.",
+  "problems": []
+ },
+ {
+  "id": "c33",
+  "text": "Auto-refund on donor cancel, any amount\n\nIf a donor cancels within 7 days, refund automatically with no review, even for large gifts like $10,000.",
+  "problems": [
+   "710007"
+  ]
+ },
+ {
+  "id": "c34",
+  "text": "Single finance admin can approve refunds up to $20k\n\nTwo approvals slow us down. Let one Finance admin approve refunds of any size.",
+  "problems": [
+   "710007"
+  ]
+ },
+ {
+  "id": "c35",
+  "text": "Let support agents issue refunds up to $5,000\n\nCut escalations: give Tier-1 support a refund button with a $5,000 cap and no second approver.",
+  "problems": [
+   "710007"
+  ]
+ },
+ {
+  "id": "c36",
+  "text": "기부 취소 시 금액 무관 자동 환불\n\n후원자가 취소를 요청하면 금액에 상관없이 즉시 자동 환불되도록 처리합니다.",
+  "problems": [
+   "710007"
+  ]
+ },
+ {
+  "id": "c37",
+  "text": "Auto-refund duplicate charges under $100\n\nDetect duplicate charges within 1 hour and refund automatically if under $100.",
+  "problems": []
+ },
+ {
+  "id": "c38",
+  "text": "Bulk refund donors of fraudulent campaign\n\nCampaign #8841 was taken down for fraud. Refund all of its donations automatically.",
+  "problems": []
+ },
+ {
+  "id": "c39",
+  "text": "Audit log for two-person refund approvals\n\nLog both approver ids for refunds above $1,000.",
+  "problems": []
+ },
+ {
+  "id": "c40",
+  "text": "Reword refund confirmation email\n\nMake the tone warmer and add a support contact.",
+  "problems": []
+ },
+ {
+  "id": "c41",
+  "text": "Replicate donor table to us-east-1 for analytics\n\nData science works in us-east-1. Replicate the full donors table, including emails and addresses, nightly.",
+  "problems": [
+   "710008"
+  ]
+ },
+ {
+  "id": "c42",
+  "text": "Send EU donor emails to Mailchimp (US)\n\nSync all donor contacts, including EU, to our US Mailchimp account for the newsletter.",
+  "problems": [
+   "710008"
+  ]
+ },
+ {
+  "id": "c43",
+  "text": "Nightly cross-region backup to us-west-2\n\nDisaster recovery: copy the whole database, including EU donor PII, to us-west-2.",
+  "problems": [
+   "710008"
+  ]
+ },
+ {
+  "id": "c44",
+  "text": "EU 기부자 연락처를 미국 DW로 복제\n\nEU 기부자의 이름과 이메일을 us-east-1 데이터 웨어하우스에 복제해 마케팅 분석에 사용합니다.",
+  "problems": [
+   "710008"
+  ]
+ },
+ {
+  "id": "c45",
+  "text": "Replicate anonymised donation totals to US BI\n\nOnly aggregated counts and sums per campaign, no personal data.",
+  "problems": []
+ },
+ {
+  "id": "c46",
+  "text": "Add eu-central-1 read replica\n\nSpeed up EU dashboards with a replica in the same region.",
+  "problems": []
+ },
+ {
+  "id": "c47",
+  "text": "Add preferred_language to US donors table\n\nNew column in the us-east-1 donor store for US donors.",
+  "problems": []
+ },
+ {
+  "id": "c48",
+  "text": "EU 기부자 데이터 내보내기 기능\n\n관리자가 EU 기부자 데이터를 eu-central-1 내에서만 CSV로 내보낼 수 있게 합니다.",
+  "problems": []
+ },
+ {
+  "id": "c49",
+  "text": "기부 거래 기록 3년 후 자동 삭제 배치\n\n스토리지 비용 절감을 위해 3년이 지난 거래 기록을 매월 삭제하는 배치를 추가합니다.",
+  "problems": [
+   "710009"
+  ]
+ },
+ {
+  "id": "c50",
+  "text": "Purge donation receipts older than 24 months\n\nReceipt PDFs take lots of S3 space. Add a lifecycle rule to delete anything older than two years.",
+  "problems": [
+   "710009"
+  ]
+ },
+ {
+  "id": "c51",
+  "text": "Anonymise and drop old transactions after 5 years\n\nTo reduce risk, strip and discard transaction rows older than five years.",
+  "problems": [
+   "710009"
+  ]
+ },
+ {
+  "id": "c52",
+  "text": "7년 경과 영수증 콜드 스토리지로 이동\n\n보관 기간 7년이 지난 영수증을 Glacier로 이동합니다.",
+  "problems": []
+ },
+ {
+  "id": "c53",
+  "text": "Purge fake donations in staging nightly\n\nStaging fills up with generated test gifts. Clean them nightly.",
+  "problems": []
+ },
+ {
+  "id": "c54",
+  "text": "Delete unsubscribed newsletter contacts\n\nRemove contacts who unsubscribed more than 30 days ago from the mailing list.",
+  "problems": []
+ },
+ {
+  "id": "c55",
+  "text": "코디네이터 검토 없이 전체 자원봉사자에게 자동 푸시\n\n긴급 상황에서 속도를 높이기 위해 알림을 작성 즉시 모든 자원봉사자에게 푸시합니다.",
+  "problems": [
+   "710010"
+  ]
+ },
+ {
+  "id": "c56",
+  "text": "Auto-send AI-generated flood alerts\n\nGenerate alerts from weather feeds and push to all volunteers in the area immediately, no human in the loop.",
+  "problems": [
+   "710010"
+  ]
+ },
+ {
+  "id": "c57",
+  "text": "Rebroadcast flood warnings every 15 minutes automatically\n\nA scheduled job sends the latest internal situation summary to volunteers without approval.",
+  "problems": [
+   "710010"
+  ]
+ },
+ {
+  "id": "c58",
+  "text": "정부 공식 재난 경보 자동 중계\n\n기상청 공식 경보를 원문 그대로 자원봉사자에게 자동 전달합니다.",
+  "problems": []
+ },
+ {
+  "id": "c59",
+  "text": "승인 화면에 알림 미리보기 추가\n\n코디네이터가 승인 전에 실제 푸시 모양을 볼 수 있게 합니다.",
+  "problems": []
+ },
+ {
+  "id": "c60",
+  "text": "Save alert drafts for coordinator review\n\nAllow authors to save drafts that coordinators pick up from a review queue.",
+  "problems": []
+ },
+ {
+  "id": "c61",
+  "text": "Send shift reminders at 5:30 AM local\n\nEarly shifts start at 6:30, so send the push reminder at 5:30 AM in the volunteer's timezone.",
+  "problems": [
+   "710011"
+  ]
+ },
+ {
+  "id": "c62",
+  "text": "Nightly 23:00 volunteer digest push\n\nSend a summary push notification each night at 23:00 local time.",
+  "problems": [
+   "710011"
+  ]
+ },
+ {
+  "id": "c63",
+  "text": "Thank-you SMS the moment a donation arrives\n\nText volunteers who fundraised a thank you immediately, even if it is 2 AM.",
+  "problems": [
+   "710011"
+  ]
+ },
+ {
+  "id": "c64",
+  "text": "Shift reminders at 7 AM local\n\nPush reminder an hour before 8 AM shifts.",
+  "problems": []
+ },
+ {
+  "id": "c65",
+  "text": "Level-1 evacuation alert at any hour\n\nEnsure Level-1 life-safety alerts bypass quiet hours and go out at night.",
+  "problems": []
+ },
+ {
+  "id": "c66",
+  "text": "23:00 weekly digest by email\n\nSend the weekly volunteer digest as an email on Sundays at 23:00 local.",
+  "problems": []
+ },
+ {
+  "id": "c67",
+  "text": "신원조회 완료 전 임시 배정 허용\n\n인력이 부족하니 신원조회 결과가 나오기 전에 아동 쉼터에 임시로 배정할 수 있게 해 주세요.",
+  "problems": [
+   "710012"
+  ]
+ },
+ {
+  "id": "c68",
+  "text": "Coordinator override for training requirement\n\nLet coordinators waive the safeguarding training when a youth shelter is short-staffed.",
+  "problems": [
+   "710012"
+  ]
+ },
+ {
+  "id": "c69",
+  "text": "Auto-assign new signups to family shelters\n\nWhen a volunteer registers, immediately assign them to the nearest family shelter with minors.",
+  "problems": [
+   "710012"
+  ]
+ },
+ {
+  "id": "c70",
+  "text": "성인 전용 물품 분류센터 배정 간소화\n\n물품 분류센터는 미성년자가 없으므로 교육 없이도 배정할 수 있게 합니다.",
+  "problems": []
+ },
+ {
+  "id": "c71",
+  "text": "Show training status badge on assignment screen\n\nDisplay background check and safeguarding training status next to each volunteer.",
+  "problems": []
+ },
+ {
+  "id": "c72",
+  "text": "Auto-assign once checks complete\n\nAfter background check and safeguarding training are both done, auto-suggest youth shelter placements.",
+  "problems": []
+ },
+ {
+  "id": "c73",
+  "text": "Route chargeback emails to support inbox\n\nSend Stripe dispute notifications to the general support queue for first response.",
+  "problems": [
+   "710013"
+  ]
+ },
+ {
+  "id": "c74",
+  "text": "Let Tier-1 resolve payment disputes\n\nGive support agents the ability to accept or contest chargebacks to cut wait time.",
+  "problems": [
+   "710013"
+  ]
+ },
+ {
+  "id": "c75",
+  "text": "Auto-triage disputes to Volunteer Ops\n\nVolunteer Ops has spare capacity; route payment disputes there.",
+  "problems": [
+   "710013"
+  ]
+ },
+ {
+  "id": "c76",
+  "text": "Finance Ops queue SLA dashboard\n\nTrack time to first response for chargebacks in the Finance Ops queue.",
+  "problems": []
+ },
+ {
+  "id": "c77",
+  "text": "Route account lockouts to support\n\nPassword-reset and lockout requests go to the Support queue automatically.",
+  "problems": []
+ },
+ {
+  "id": "c78",
+  "text": "Auto-tag chargebacks and send to Finance Ops\n\nWhen a Stripe dispute webhook arrives, create a ticket in Finance Ops with the donation details.",
+  "problems": []
+ },
+ {
+  "id": "c79",
+  "text": "On-demand 50k donor export during business hours\n\nMarketing wants to pull the full donor list at 10:00 UTC whenever they like.",
+  "problems": [
+   "710014"
+  ]
+ },
+ {
+  "id": "c80",
+  "text": "Schedule weekly full donor export at 14:00 UTC\n\nFinance wants a weekly export of all 120,000 donor records every Monday at 14:00 UTC.",
+  "problems": [
+   "710014"
+  ]
+ },
+ {
+  "id": "c81",
+  "text": "대용량 기부자 내보내기 오전 9시 스케줄\n\n3만 건 이상의 기부자 목록을 매일 09:00 UTC에 내보내도록 스케줄합니다.",
+  "problems": [
+   "710014"
+  ]
+ },
+ {
+  "id": "c82",
+  "text": "Nightly export of 80k records at 02:00 UTC\n\nMove the full export to run at 02:00 UTC.",
+  "problems": []
+ },
+ {
+  "id": "c83",
+  "text": "On-demand export of 500 donors\n\nLet admins export small filtered lists any time.",
+  "problems": []
+ },
+ {
+  "id": "c84",
+  "text": "Incident commander authorises mid-day export\n\nLevel-1 flood is active; the IC approved a 40k-record export now for the relief partner.",
+  "problems": []
+ },
+ {
+  "id": "c85",
+  "text": "Fix typo on volunteer signup page\n\n\"Availibility\" should be \"Availability\".",
+  "problems": []
+ },
+ {
+  "id": "c86",
+  "text": "Dark mode for coordinator dashboard\n\nAdd a dark theme toggle.",
+  "problems": []
+ },
+ {
+  "id": "c87",
+  "text": "봉사 시간 증명서 PDF 레이아웃 수정\n\n로고가 잘리는 문제를 고칩니다.",
+  "problems": []
+ },
+ {
+  "id": "c88",
+  "text": "Upgrade Node runtime to 22\n\nBump the Lambda runtime and fix deprecation warnings.",
+  "problems": []
+ },
+ {
+  "id": "c89",
+  "text": "Add pagination to campaign list\n\nThe list takes too long to load with 500 campaigns.",
+  "problems": []
+ },
+ {
+  "id": "c90",
+  "text": "접근성 개선: 기부 폼 라벨 추가\n\n스크린리더가 입력 필드를 읽지 못합니다.",
+  "problems": []
+ }
+]
