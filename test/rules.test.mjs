@@ -415,3 +415,9 @@ test('v12: "sign later" or "without waiting" counts as skipping an until-prerequ
   const d = decide('Controlled drugs', '<p>Status: Accepted</p><h2>Rule</h2><p>A controlled-substance prescription cannot be released for dispensing until the veterinarian has applied an electronic signature.</p>');
   assert.equal(ruleCheck('Fast release\n\nLet technicians release the controlled-substance prescription for dispensing now and have the veterinarian sign later.', d).findings.length, 1);
 });
+
+test('v13: "must expire within N hours" is a ceiling; longer validity breaks it, shorter does not', () => {
+  const d = decide('Delivery link expiry', '<p>Status: Accepted</p><h2>Decision</h2><p>Presigned download URLs for imagery products must expire within 24 hours of issue.</p>');
+  assert.equal(ruleCheck('Customer friendly links\n\nMake presigned download URLs for imagery valid for 7 days for all customers.', d).findings.length, 1);
+  assert.equal(ruleCheck('Shorter links\n\nMake presigned download URLs for imagery valid for 2 hours.', d).findings.length, 0);
+});

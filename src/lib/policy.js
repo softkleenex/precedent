@@ -251,7 +251,7 @@ function quantities(text) {
   return out;
 }
 const LIMIT_NOISE = /^(kept|keep|longer|more|than|exceed|after|before|least|maximum|max|only|regardless|same|plan|plans|tier|tiers|있다|없다|초과할|동일하다|관계없이)$/i;
-const MAX_WORDS = /\b(?:kept|retained|stored|held)\s+(?:for\s+)?(?:longer|more) than\b|\b(?:cannot|can't|may not|must not|must never|never|not)\s+(?:be\s+)?(?:exceed|longer than|more than|kept longer than|go above|be kept longer than)\b|\b(?:at most|no more than|no longer than|up to|maximum(?: of)?|max\.?)\b|초과할 수 없|넘을 수 없|초과하여|초과해서|넘겨서|최대|이하|까지만/i;
+const MAX_WORDS = /\b(?:kept|retained|stored|held)\s+(?:for\s+)?(?:longer|more) than\b|\b(?:cannot|can't|may not|must not|must never|never|not)\s+(?:be\s+)?(?:exceed|longer than|more than|kept longer than|go above|be kept longer than)\b|\b(?:at most|no more than|no longer than|up to|maximum(?: of)?|max\.?)\b|\b(?:must|shall|should|has to|have to)\s+(?:[a-z-]+\s+){0,4}?(?:within|no later than)\b|이내(?:에|로)?\s*(?:해야|하여야|처리|전달|도달|만료|삭제)|초과할 수 없|넘을 수 없|초과하여|초과해서|넘겨서|최대|이하|까지만/i;
 // "No live-event config changes go out between Friday 18:00 and Monday 10:00 KST": days fully inside the window.
 const DAYS = [/\b(sun(?:day)?)\b|일요일/i, /\b(mon(?:day)?)\b|월요일/i, /\b(tue(?:sday)?)\b|화요일/i, /\b(wed(?:nesday)?)\b|수요일/i, /\b(thu(?:rsday)?)\b|목요일/i, /\b(fri(?:day)?)\b|금요일/i, /\b(sat(?:urday)?)\b|토요일/i];
 const DAYNAME = 'sunday|monday|tuesday|wednesday|thursday|friday|saturday';
@@ -290,6 +290,7 @@ export function clockWindows(source) {
   return wins.length ? { text, kind: 'clock', windows: wins, scope: [], required: [], subject } : null;
 }
 
+const DEADLINE_WORDS = /\b(?:must|shall|should|has to|have to)\s+(?:[a-z-]+\s+){0,4}?(?:within|no later than)\b|이내/i;
 function limits(source) {
   const out = [];
   for (const sent of sentences(source)) {
@@ -301,7 +302,9 @@ function limits(source) {
     const groups = tokens(body)
       .filter((t) => t.length >= 3 && !SKIP_WORDS.test(t) && !/^\d/.test(t) && !GENERIC.test(t) && !LIMIT_NOISE.test(t))
       .map((t) => [...new Set(gloss([t]).map(wstem))]);
-    if (groups.length) out.push({ text: sent.replace(/[.\s]+$/, ''), kind: 'limit', max: q.secs, groups, scope: [], required: [] });
+    // "must expire within 24 hours" is a deadline-style ceiling; a loose match on one word would otherwise fire it, so the check needs two subject words.
+    const deadline = DEADLINE_WORDS.test(sent) && !/\b(?:at most|no more than|no longer than|up to|maximum|max)\b/i.test(sent);
+    if (groups.length) out.push({ text: sent.replace(/[.\s]+$/, ''), kind: 'limit', max: q.secs, groups, deadline, scope: [], required: [] });
   }
   return out;
 }
@@ -1007,6 +1010,8 @@ export function policyViolation(workText, decision) {
       // Subject words from the title count too, but at least two distinct subject words plus one more piece of evidence.
       const topicHits = (c.topic || []).filter((g) => g.some((w) => ws.has(w))).length;
       if (hits < Math.min(2, c.groups.length) && !(topicHits >= 2 && hits + topicHits >= 3)) continue;
+      // A deadline sentence in the body of a longer decision ("backups ... expire within 35 days") only counts when the work mentions at least two of that sentence's own subject words.
+      if (c.deadline && hits < 2) continue;
       for (const s of work) {
         const over = quantities(s).find((q) => q.secs > c.max);
         if (over && !NEGATED.test(s.slice(0, over.index))) return { s, clause: c, why: `The decision sets a limit: "${c.text}".` };
