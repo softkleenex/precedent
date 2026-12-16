@@ -384,3 +384,34 @@ test('v11: a rule against relying on one channel flags "email only" but not "ema
   assert.equal(ruleCheck('Simplify critical alert routing\n\nSend critical safety alerts by email only to save cost.', d).findings.length, 1);
   assert.equal(ruleCheck('Add an email copy of critical safety alerts in addition to the pager and voice call.', d).findings.length, 0);
 });
+
+// ---- v12 mechanisms ----
+
+test('v12: Korean retention minimum is matched on short Korean subject words', () => {
+  const d = decide('기록 7년 보관', '<p>Status: Accepted</p><h2>Decision</h2><p>기부 영수증 및 거래 기록은 최소 7년간 보존해야 하며, 7년이 지나기 전에는 삭제해서는 안 됩니다.</p>');
+  assert.equal(ruleCheck('오래된 기록 정리\n\n3년이 지난 거래 기록을 매월 삭제하는 배치를 추가합니다.', d).findings.length, 1);
+  // Deleting at an age that satisfies the minimum is fine, even when it is "permanent".
+  assert.equal(ruleCheck('기록 정리\n\n7년이 지난 거래 기록을 영구 삭제하는 배치를 추가합니다.', d).findings.length, 0);
+});
+
+test('v12: "send" at a clock time breaks an "only between" window, but not when the ticket is about another channel', () => {
+  const d = decide('Reminder hours', '<p>Status: Accepted</p><h2>Rule</h2><p>SMS reminders to owners are sent only between 08:00 and 21:00 in the recipient\'s local time.</p>');
+  assert.equal(ruleCheck('Early reminders\n\nSend vaccine SMS reminders to owners at 06:30.', d).findings.length, 1);
+  assert.equal(ruleCheck('Weekly tips\n\nSend the weekly tips email at 23:00. This is email only, no SMS.', d).findings.length, 0);
+});
+
+test('v12: Korean 오후/오전 clock times are converted to 24-hour time', async () => {
+  const { clockTimesIn } = await import('../src/lib/policy.js');
+  assert.deepEqual(clockTimesIn('오후 1시에 시작, 오전 9시, 밤 11시'), [13, 9, 23]);
+});
+
+test('v12: a cap also uses the counted noun as evidence of its topic', () => {
+  const d = decide('Order caps', '<p>Status: Accepted</p><h2>Decision</h2><p>To limit scalping, a single order may contain at most 8 tickets per event.</p>');
+  assert.equal(ruleCheck('Family bundle\n\nAdd a bundle of 9 tickets in one order at a discount.', d).findings.length, 1);
+  assert.equal(ruleCheck('Family bundle\n\nAdd a bundle of 6 tickets in one order at a discount.', d).findings.length, 0);
+});
+
+test('v12: "sign later" or "without waiting" counts as skipping an until-prerequisite', () => {
+  const d = decide('Controlled drugs', '<p>Status: Accepted</p><h2>Rule</h2><p>A controlled-substance prescription cannot be released for dispensing until the veterinarian has applied an electronic signature.</p>');
+  assert.equal(ruleCheck('Fast release\n\nLet technicians release the controlled-substance prescription for dispensing now and have the veterinarian sign later.', d).findings.length, 1);
+});

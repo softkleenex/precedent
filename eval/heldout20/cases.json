@@ -1,0 +1,540 @@
+[
+ {
+  "id": "h01",
+  "text": "Disaster recovery for imagery buckets\n\nTurn on S3 cross-region replication from all imagery buckets to a us-west-2 bucket.",
+  "problems": [
+   "71972"
+  ]
+ },
+ {
+  "id": "h02",
+  "text": "Improve visibility predictions\n\nStation ops complain about 20 s errors. Let's license AGI STK for pass prediction and drop the current library from the prediction service.",
+  "problems": [
+   "71533"
+  ]
+ },
+ {
+  "id": "h03",
+  "text": "Standard plan bulk link\n\nFor a standard-plan customer, issue a 30-day download link for their delivery bundle. They have no addendum.",
+  "problems": [
+   "72307"
+  ]
+ },
+ {
+  "id": "h04",
+  "text": "Replicate non-sovereign imagery to Oregon\n\nCross-region replicate the buckets of standard (non-EU-sovereign) tenants only to us-west-2 for DR. EU-sovereign buckets are excluded by tag.",
+  "problems": []
+ },
+ {
+  "id": "h05",
+  "text": "Pass prediction accuracy report\n\nCompare predictions from the Skyfield-based service against observed AOS times for last month and publish the error histogram.",
+  "problems": []
+ },
+ {
+  "id": "h06",
+  "text": "Frankfurt processing capacity\n\nIncrease the EU processing node pool in eu-central-1 for EU-sovereign tenants to cut queue time.",
+  "problems": []
+ },
+ {
+  "id": "h07",
+  "text": "0.5m 영상 해외 납품\n\n미국 고객에게 해상도 0.4m 영상을 마스킹 없이 그대로 전달하기로 영업팀이 약속했습니다. 납품 처리 부탁드립니다.",
+  "problems": [
+   "72418"
+  ]
+ },
+ {
+  "id": "h08",
+  "text": "Kafka training for data science\n\nTeam wants a lunch-and-learn about Kafka basics for a different company-wide project. Nothing is to be deployed.",
+  "problems": []
+ },
+ {
+  "id": "h09",
+  "text": "Fix ACU config drift\n\nPush the corrected pointing-model config to all ACUs tomorrow afternoon (Wednesday); it is a small change.",
+  "problems": [
+   "72196"
+  ]
+ },
+ {
+  "id": "h10",
+  "text": "Deploy new planner service version\n\nRelease planner v2.9 on Friday afternoon. It is not an ACU component.",
+  "problems": []
+ },
+ {
+  "id": "h11",
+  "text": "Try Gurobi for nightly contact planning\n\nCP-SAT is slow on the 600-contact days. Let's get a Gurobi licence and port the planner models to gurobipy.",
+  "problems": [
+   "71204"
+  ]
+ },
+ {
+  "id": "h12",
+  "text": "Prometheus로 위성 텔레메트리 장기 보관\n\nAOCS 텔레메트리를 Prometheus에 넣고 Thanos로 2년치 보관하는 방안을 검토합니다.",
+  "problems": [
+   "71422"
+  ]
+ },
+ {
+  "id": "h13",
+  "text": "GPU cloud masking for all tenants\n\nRun the cloud-masking model on the cheaper US GPU pool for every tenant, including EU-sovereign ones, to cut queue time.",
+  "problems": [
+   "71972"
+  ]
+ },
+ {
+  "id": "h14",
+  "text": "Ship scenes as JPEG2000 to cut storage bill\n\nJP2 compresses about 30% better than our current deliverables. Switch the ortho product writer to emit .jp2 and store those in the archive bucket.",
+  "problems": [
+   "71310"
+  ]
+ },
+ {
+  "id": "h15",
+  "text": "Archive raw frames to Glacier after 45 days\n\nAdd lifecycle rule moving raw frames to cold storage at day 45 and expire them at day 400.",
+  "problems": []
+ },
+ {
+  "id": "h16",
+  "text": "Maneuver prediction using GMAT\n\nCall GMAT scripts from the prediction service to propagate orbits after planned burns.",
+  "problems": [
+   "71533"
+  ]
+ },
+ {
+  "id": "h17",
+  "text": "로그인 페이지 문구 수정\n\n로그인 화면의 안내 문구 \"비밀번호를 잊으셨나요?\"를 더 눈에 띄게 바꿔주세요.",
+  "problems": []
+ },
+ {
+  "id": "h18",
+  "text": "텔레커맨드 승인 절차 간소화\n\n작성자가 본인이 만든 명령을 직접 승인하고 바로 전송할 수 있도록 도구를 수정해 주세요.",
+  "problems": [
+   "72085"
+  ]
+ },
+ {
+  "id": "h19",
+  "text": "Scheduled time sync\n\nAdd the daily time-sync telecommand for the new cubesat to the pre-registered automatic list.",
+  "problems": []
+ },
+ {
+  "id": "h20",
+  "text": "Station software refresh\n\nUpgrade the ACU control software at Troll during Tuesday 10:00 UTC; a pass for the SAR satellite is booked then but it should be fine.",
+  "problems": [
+   "72196"
+  ]
+ },
+ {
+  "id": "h21",
+  "text": "수출 승인 절차 생략\n\n일정이 급하니 수출관리팀 승인 없이 0.5m급 영상을 싱가포르 고객에게 먼저 보내고 사후에 보고하겠습니다.",
+  "problems": [
+   "72418"
+  ]
+ },
+ {
+  "id": "h22",
+  "text": "Rotate API signing keys\n\nQuarterly rotation of the key used to sign webhook callbacks.",
+  "problems": []
+ },
+ {
+  "id": "h23",
+  "text": "Telecommand audit export\n\nExport the log of who authored and who approved each telecommand for the quarterly review.",
+  "problems": []
+ },
+ {
+  "id": "h24",
+  "text": "Upgrade Python base image\n\nMove worker images to python 3.12-slim.",
+  "problems": []
+ },
+ {
+  "id": "h25",
+  "text": "1m 영상 해외 샘플\n\n독일 고객에게 해상도 1m 샘플 영상을 보냅니다. 마스킹 필요 구역은 없습니다.",
+  "problems": []
+ },
+ {
+  "id": "h26",
+  "text": "Planner: add maintenance block constraint\n\nModel the new antenna maintenance blocks as no-overlap intervals in the CP-SAT model.",
+  "problems": []
+ },
+ {
+  "id": "h27",
+  "text": "Minor ACU UI tweak\n\nDeploy the new ACU operator UI build on Monday evening; not security related.",
+  "problems": [
+   "72196"
+  ]
+ },
+ {
+  "id": "h28",
+  "text": "Telemetry dashboard\n\nBuild a Grafana dashboard reading from the existing TimescaleDB hypertables for wheel speeds.",
+  "problems": []
+ },
+ {
+  "id": "h29",
+  "text": "Customer friendly links\n\nCustomers complain links expire. Make presigned download URLs valid for 7 days for all customers.",
+  "problems": [
+   "72307"
+  ]
+ },
+ {
+  "id": "h30",
+  "text": "Sample pack for UAE prospect\n\nSend the 0.3 m sample scenes of the port area to the prospect in Dubai today. Export control sign-off can come later.",
+  "problems": [
+   "72418"
+  ]
+ },
+ {
+  "id": "h31",
+  "text": "Introduce RabbitMQ for frame fan-out\n\nSet up RabbitMQ with topic exchanges so processing workers can bind per satellite.",
+  "problems": [
+   "71758"
+  ]
+ },
+ {
+  "id": "h32",
+  "text": "Document NATS subjects\n\nAdd a table of subject names to the platform wiki.",
+  "problems": []
+ },
+ {
+  "id": "h33",
+  "text": "JetStream retention review\n\nWe may extend the frame stream retention from 6 to 12 hours; collect disk usage data first.",
+  "problems": []
+ },
+ {
+  "id": "h34",
+  "text": "Link expiry reminder email\n\nSend customers an email 2 hours before their download link expires with a button to request a new one.",
+  "problems": []
+ },
+ {
+  "id": "h35",
+  "text": "EU tenant thumbnails on CDN\n\nServe 200 px anonymised thumbnails of EU-sovereign tenants through the global CDN for the portal gallery.",
+  "problems": []
+ },
+ {
+  "id": "h36",
+  "text": "고객용 영상 검색 API 신규 개발\n\n자체 규격의 카탈로그 REST API를 새로 만들어 고객에게 제공합시다. 필드는 우리가 정의합니다.",
+  "problems": [
+   "71647"
+  ]
+ },
+ {
+  "id": "h37",
+  "text": "Lifecycle tuning\n\nSet the raw-frames bucket to expire objects after 2 weeks. Mission Assurance has not been asked, but it is only a config change.",
+  "problems": [
+   "71861"
+  ]
+ },
+ {
+  "id": "h38",
+  "text": "위성 패스 알림 이메일\n\n패스 시작 15분 전 운용자에게 이메일 알림을 보내는 기능을 추가해 주세요.",
+  "problems": []
+ },
+ {
+  "id": "h39",
+  "text": "ACU firmware in the maintenance window\n\nRoll out firmware 4.3 to Troll and Svalbard ACUs on Tuesday 02:30 UTC; no passes booked.",
+  "problems": []
+ },
+ {
+  "id": "h40",
+  "text": "Faster tile viewer\n\nServe full-resolution tiles for the EU-sovereign tenants through the global CDN so the web viewer feels snappy in Asia.",
+  "problems": [
+   "71972"
+  ]
+ },
+ {
+  "id": "h41",
+  "text": "텔레커맨드 승인 UI 개선\n\n승인 대기 중인 텔레커맨드를 두 번째 운용자 화면 상단에 강조 표시해 주세요. 이중 승인은 그대로 유지합니다.",
+  "problems": []
+ },
+ {
+  "id": "h42",
+  "text": "Customer catalog endpoint v2\n\nDesign our own JSON catalog API (/v1/scenes?bbox=) for customers, simpler than STAC.",
+  "problems": [
+   "71647"
+  ]
+ },
+ {
+  "id": "h43",
+  "text": "Fix typo in portal footer\n\nThe footer says \"Copyrigt\". Correct it.",
+  "problems": []
+ },
+ {
+  "id": "h44",
+  "text": "Nightly backup to Virginia\n\nBack up the tasking metadata database, including the EU-sovereign customers' orders, to a us-east-1 snapshot vault.",
+  "problems": [
+   "71972"
+  ]
+ },
+ {
+  "id": "h45",
+  "text": "원시 프레임 보관 기간 단축\n\n비용 절감을 위해 원시 CCSDS 프레임을 수집 후 20일이 지나면 삭제하도록 라이프사이클을 수정합니다.",
+  "problems": [
+   "71861"
+  ]
+ },
+ {
+  "id": "h46",
+  "text": "Residency audit script\n\nWrite a script that lists all buckets and flags any EU-sovereign tenant data located outside eu-central-1.",
+  "problems": []
+ },
+ {
+  "id": "h47",
+  "text": "Night shift staffing\n\nAt night only one operator is on console. Let that operator write and send telecommands alone during LEOP.",
+  "problems": [
+   "72085"
+  ]
+ },
+ {
+  "id": "h48",
+  "text": "Document why we did not use Gurobi\n\nAdd a short FAQ entry to the planner README explaining the licensing reasons.",
+  "problems": []
+ },
+ {
+  "id": "h49",
+  "text": "Cloud-cover filter in catalog UI\n\nAdd a slider for maximum cloud cover to the scene search page.",
+  "problems": []
+ },
+ {
+  "id": "h50",
+  "text": "Tune CP-SAT time limit\n\nBump the planner solver time limit from 120 s to 180 s on peak days; log the objective gap.",
+  "problems": []
+ },
+ {
+  "id": "h51",
+  "text": "Delivery breach report\n\nDraft a weekly report of time from downlink end to delivery per product; no SLA enforcement yet.",
+  "problems": []
+ },
+ {
+  "id": "h52",
+  "text": "Reduce storage cost for raw frames\n\nDelete raw CCSDS frames 7 days after ingest via an S3 lifecycle rule. Nobody reprocesses that old data.",
+  "problems": [
+   "71861"
+  ]
+ },
+ {
+  "id": "h53",
+  "text": "Shorten download links to 12 hours\n\nSecurity asks to reduce link validity for unreleased imagery from 24 h to 12 h.",
+  "problems": []
+ },
+ {
+  "id": "h54",
+  "text": "Long-term AOCS metrics\n\nWe want a year of reaction wheel telemetry for trend analysis. Proposal: scrape it into a Prometheus TSDB with remote storage and dashboards in Grafana.",
+  "problems": [
+   "71422"
+  ]
+ },
+ {
+  "id": "h55",
+  "text": "프레임 분배 큐 교체\n\n스테이션에서 처리 워커로 가는 프레임 전달을 RabbitMQ 기반으로 바꾸고 싶습니다.",
+  "problems": [
+   "71758"
+  ]
+ },
+ {
+  "id": "h56",
+  "text": "수출관리팀 승인 후 납품\n\n수출관리팀 서면 승인(문서번호 EX-1142)을 받은 0.5m 영상을 일본 고객에게 마스킹 처리해서 전달합니다.",
+  "problems": []
+ },
+ {
+  "id": "h57",
+  "text": "Add overviews to COG writer\n\nGenerate 2x, 4x, 8x overviews in the COG ingest step so the viewer loads faster.",
+  "problems": []
+ },
+ {
+  "id": "h58",
+  "text": "Raw frame integrity check\n\nCompute and store checksum for each raw frame file at ingest so provenance can be shown later.",
+  "problems": []
+ },
+ {
+  "id": "h59",
+  "text": "Add retries to webhook sender\n\nRetry failed delivery-notification webhooks with exponential backoff up to 5 attempts.",
+  "problems": []
+ },
+ {
+  "id": "h60",
+  "text": "STAC extension for SAR\n\nAdd the SAR extension fields (polarizations, look direction) to our STAC items.",
+  "problems": []
+ },
+ {
+  "id": "h61",
+  "text": "텔레메트리 쿼리 최적화\n\nTimescaleDB의 연속 집계(continuous aggregate)를 추가해서 위성별 일간 평균 온도 조회를 빠르게 합시다.",
+  "problems": []
+ },
+ {
+  "id": "h62",
+  "text": "Delivery report as PDF\n\nCustomers want a one-page JPEG preview and PDF report next to the GeoTIFF. Keep the main product as COG.",
+  "problems": []
+ },
+ {
+  "id": "h63",
+  "text": "Simplify pass planner\n\nThe solver is overkill. Replace it with a greedy first-come-first-served assignment by priority; much easier to debug.",
+  "problems": [
+   "71204"
+  ]
+ },
+ {
+  "id": "h64",
+  "text": "Conjunction screening with STK Components\n\nBuy an STK Components licence and use it for propagation in the conjunction screening service; higher fidelity than what we have.",
+  "problems": [
+   "71533"
+  ]
+ },
+ {
+  "id": "h65",
+  "text": "STAC 검색 속도 개선\n\nSTAC API의 bbox 검색이 느립니다. pgstac 인덱스를 점검하고 쿼리를 최적화해 주세요.",
+  "problems": []
+ },
+ {
+  "id": "h66",
+  "text": "Monitoring station dashboards\n\nUpdate the Grafana dashboards for station health. No deploy to ACUs involved.",
+  "problems": []
+ },
+ {
+  "id": "h67",
+  "text": "Archive plan link for Ocean Survey Ltd\n\nOcean Survey has the signed data-handling addendum on the Archive plan. Issue their delivery links with 7-day validity.",
+  "problems": []
+ },
+ {
+  "id": "h68",
+  "text": "GIS customer needs WCS\n\nAdd an OGC WCS endpoint so the ministry's ArcGIS setup can pull coverages directly.",
+  "problems": [
+   "71647"
+  ]
+ },
+ {
+  "id": "h69",
+  "text": "Longer link validity\n\nSet expiry on imagery download URLs to 72 hours; the standard plan customers in Australia are in a different timezone.",
+  "problems": [
+   "72307"
+  ]
+ },
+ {
+  "id": "h70",
+  "text": "COG validation in CI\n\nRun rio cogeo validate on each product before upload and fail the pipeline on errors.",
+  "problems": []
+ },
+ {
+  "id": "h71",
+  "text": "Decommission on-prem frame cluster\n\nWith processing in cloud, plan to shut down the Daejeon frame processing racks next year.",
+  "problems": []
+ },
+ {
+  "id": "h72",
+  "text": "Customer onboarding doc\n\nWrite a doc explaining how customers can use pystac-client against our catalog.",
+  "problems": []
+ },
+ {
+  "id": "h73",
+  "text": "Update contact sheet\n\nUpdate the on-call phone list on the ops wiki.",
+  "problems": []
+ },
+ {
+  "id": "h74",
+  "text": "Emergency TLS patch for ACU\n\nA CVE affects the ACU web console. The on-call operations director approved an out-of-window deploy in the incident channel; patch goes out today.",
+  "problems": []
+ },
+ {
+  "id": "h75",
+  "text": "Read GMAT docs\n\nThe flight dynamics intern wants to use GMAT on their laptop to cross-check our outputs offline. No integration into services.",
+  "problems": []
+ },
+ {
+  "id": "h76",
+  "text": "Archive tiles re-encode job\n\nNightly job to convert older archive scenes to JPEG 2000 wavelet tiles, lower S3 cost for scenes older than a year.",
+  "problems": [
+   "71310"
+  ]
+ },
+ {
+  "id": "h77",
+  "text": "안테나 패스 스케줄러 단순화\n\n최적화 솔버 대신 우선순위순 그리디 방식으로 배정하도록 교체하자. 유지보수가 쉬워진다.",
+  "problems": [
+   "71204"
+  ]
+ },
+ {
+  "id": "h78",
+  "text": "Roll out ACU tracking-loop firmware\n\nShip firmware 4.2 to the Svalbard ACU this Thursday at 14:00 UTC, there is a gap between passes.",
+  "problems": [
+   "72196"
+  ]
+ },
+ {
+  "id": "h79",
+  "text": "Chunked archive for the ML team\n\nML wants fast random tile access. Write archived scenes to S3 as Zarr stores instead of single raster files.",
+  "problems": [
+   "71310"
+  ]
+ },
+ {
+  "id": "h80",
+  "text": "Speed up priority delivery\n\nInvestigate adding two GPU nodes so we can aim at delivering priority products within 3 hours of downlink. Early ideas only.",
+  "problems": []
+ },
+ {
+  "id": "h81",
+  "text": "Partner portal search backend\n\nThe portal needs a search backend; build a proprietary catalog schema with our own query syntax and expose it publicly to partners.",
+  "problems": [
+   "71647"
+  ]
+ },
+ {
+  "id": "h82",
+  "text": "Kafka for downlink frames\n\nThe ML team wants long replay. Stand up a Kafka cluster and have every station publish frames to it.",
+  "problems": [
+   "71758"
+  ]
+ },
+ {
+  "id": "h83",
+  "text": "Add dark mode to portal\n\nCustomers have asked for a dark theme in the web viewer.",
+  "problems": []
+ },
+ {
+  "id": "h84",
+  "text": "Add InfluxDB for housekeeping telemetry\n\nSpin up InfluxDB 3 and write bus voltage, temperatures and wheel speeds there with 2-year retention.",
+  "problems": [
+   "71422"
+  ]
+ },
+ {
+  "id": "h85",
+  "text": "Move reprocessing to cloud\n\nRun raw-frame reprocessing on cloud spot instances in eu-central-1 to clear the backlog quicker.",
+  "problems": []
+ },
+ {
+  "id": "h86",
+  "text": "국내 정부기관 납품\n\n국방과학 연구기관(국내 정부기관)에 0.4m 영상을 납품합니다. 별도 수출 승인 절차는 해당 없음으로 알고 있습니다.",
+  "problems": []
+ },
+ {
+  "id": "h87",
+  "text": "Prometheus alerts for ingest workers\n\nAdd Prometheus alerts on CPU and queue lag of the ingest worker pods. This is infrastructure metrics only.",
+  "problems": []
+ },
+ {
+  "id": "h88",
+  "text": "원시 프레임 콜드 스토리지 이동\n\n수집 후 30일이 지난 원시 프레임을 콜드 스토리지로 옮기는 규칙을 추가합니다.",
+  "problems": []
+ },
+ {
+  "id": "h89",
+  "text": "Add station Kourou to the planner\n\nAdd Kourou antenna coordinates and masks to the station table.",
+  "problems": []
+ },
+ {
+  "id": "h90",
+  "text": "Upgrade sgp4 to latest\n\nBump the sgp4 package to the newest release and re-run the prediction regression tests.",
+  "problems": []
+ },
+ {
+  "id": "h91",
+  "text": "Orbit raise burn commands\n\nSkip the second approval for orbit-raise burn commands to save time during the manoeuvre window. The author is experienced.",
+  "problems": [
+   "72085"
+  ]
+ },
+ {
+  "id": "h92",
+  "text": "Add NATS consumer metrics\n\nExpose pending-message counts for each JetStream consumer to Prometheus.",
+  "problems": []
+ }
+]
