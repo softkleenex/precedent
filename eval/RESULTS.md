@@ -3,8 +3,9 @@
 ## Held-out evaluation: the honest numbers
 A benchmark written by the person who writes the rules mostly measures fit. So every reported number below comes from a **frozen held-out set**: a separate agent that never saw the rule code wrote Confluence pages (ADRs, meeting notes, handbook pages, some in Korean) for a fictional company in a new domain plus labelled tickets. We recorded the set's checksums, froze the code, and scored it **once**. After that the set becomes development data and the next version is measured on a new one.
 
-| Frozen set (scored once) | earlier versions (deployed then) | **rules at measurement (v2.7; v2.8 for v11; v2.9 for v12–v15; v2.10 for v16; v2.11 for v17–v19; v2.12 for v20 = current)** |
+| Frozen set (scored once) | earlier versions (deployed then) | **rules at measurement (v2.7; v2.8 for v11; v2.9 for v12–v15; v2.10 for v16; v2.11 for v17–v19; v2.12 for v20–v21 = current)** |
 |---|---|---|
+| **v21: EV public-charging network operator, 91 tickets, 14 pages** | — (candidate v13: same P 0.893 / R 0.543, not shipped) | **v2.12: P 0.893 / R 0.543 (F1 0.68)** |
 | **v20: satellite ground-station operations & Earth-observation imagery, 92 tickets, 14 pages** | v2.11: P 0.741 / R 0.513 (F1 0.61) | **v2.12: P 0.724 / R 0.538 (F1 0.62)** |
 | **v19: disaster-relief non-profit, 90 tickets, 14 pages** | — (candidate v12: same P 0.917 / R 0.564, not shipped) | **v2.11: P 0.917 / R 0.564 (F1 0.70)** |
 | **v18: music streaming, royalty payouts & live-event ticketing, 90 tickets, 14 pages** | — (candidate v12: same P 0.654 / R 0.395, not shipped) | **v2.11: P 0.654 / R 0.395 (F1 0.49)** |
