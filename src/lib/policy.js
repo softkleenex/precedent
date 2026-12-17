@@ -692,6 +692,7 @@ const NOT_A_COUNT = /^(?:seconds?|secs?|minutes?|mins?|hours?|hrs?|days?|weeks?|
 const PERIOD = { second: 1, sec: 1, minute: 60, min: 60, hour: 3600, hr: 3600, day: 86400, 초: 1, 분: 60, 시간: 3600, 일: 86400 };
 const toNumber = (raw, mag) => parseFloat(raw.replace(/,/g, '')) * (MAGNITUDE[(mag || '').toLowerCase()] || 1);
 const normUnit = (u) => (/^[건회개명]$/.test(u) ? '*' : u.toLowerCase().replace(/(?:es|s)$/, ''));
+const PCT_RE = /(\d+(?:\.\d+)?)\s?(?:%|퍼센트|percent\b)/gi;
 export function amountsIn(text = '') {
   const out = [];
   const moneyAt = [];
@@ -703,6 +704,8 @@ export function amountsIn(text = '') {
     if (NOT_A_COUNT.test(m[3]) || moneyAt.some(([a, b]) => m.index >= a && m.index < b)) continue;
     out.push({ kind: 'count', value: toNumber(m[1], m[2]), unit: normUnit(m[3]), index: m.index, end: m.index + m[0].length });
   }
+  // Percentages ("80% of rated capacity", "80퍼센트") are their own kind so a ceiling like "must not exceed 80%" can be compared.
+  for (const m of text.matchAll(PCT_RE)) out.push({ kind: 'pct', value: parseFloat(m[1]), unit: '%', index: m.index, end: m.index + m[0].length });
   // "per minute" / "/min" after the number, or Korean "분당" before it, makes it a rate.
   for (const a of out) {
     const after = text.slice(a.end || a.index).match(/^[^.]{0,12}?\b(?:per|\/|a)\s*(second|sec|minute|min|hour|hr|day)\b/i);
@@ -712,7 +715,7 @@ export function amountsIn(text = '') {
   }
   return out.sort((x, y) => x.index - y.index);
 }
-const CAP_WORDS = /\b(?:at most|no more than|not more than|up to|maximum(?: of)?|max\.?|capped (?:at|to)|limited to|cannot exceed|can't exceed|may not exceed|must not exceed|must never exceed|never exceed|not exceed|no greater than)\b|최대|초과할 수 없|넘을 수 없|이하|까지만/i;
+const CAP_WORDS = /\b(?:at most|no more than|not more than|up to|maximum(?: of)?|max\.?|capped (?:at|to)|limited to|cannot exceed|can't exceed|may not exceed|must not exceed|must never exceed|never exceed|not exceed|no greater than)\b|최대|초과할 수 없|넘을 수 없|초과하(?:면|지|해서는)\s*(?:안|말|않)|넘(?:으면|어서는|지)\s*(?:안|말|않)|이하|까지만/i;
 function capClauses(source) {
   const out = [];
   for (const sent of sentences(source.replace(/;/g, '.'))) {
@@ -738,6 +741,8 @@ function capBroken(c, workText, work, decision) {
       if ((a.per === undefined) !== (c.cap.per === undefined)) continue;
       if (a.per !== undefined && a.value / a.per <= c.cap.value / c.cap.per) continue;
       if (NEGATED.test(s.slice(0, a.index))) continue;
+      // "currently 95%, lower it to 70%": a figure introduced as the old value is not the proposal.
+      if (a.kind === 'pct' && /(?:\bfrom|\bcurrently(?: at)?|\bwas|\bnow at|현재|기존|이전)\s*$/i.test(s.slice(Math.max(0, a.index - 14), a.index))) continue;
       return { s, clause: c, why: `The decision sets a ceiling: "${c.text}".` };
     }
   }
