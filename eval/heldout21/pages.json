@@ -1,0 +1,86 @@
+[
+{
+"id": "71002",
+"title": "ADR-004: TimescaleDB for charger telemetry",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-01-20 &middot; <strong>Owners:</strong> Data platform</p><h2>Context</h2><p>Chargers send MeterValues and status notifications every 1-5 seconds. We already run PostgreSQL and need time-bucketed queries for uptime and energy reports.</p><h2>Decision</h2><p>All charger telemetry (meter values, connector status, fault codes) is stored in TimescaleDB hypertables on our existing PostgreSQL estate. We will not adopt InfluxDB or Cassandra for telemetry.</p><h2>Alternatives considered</h2><ul><li>InfluxDB: rejected. A second query language and a separate backup story for a team of five.</li><li>Cassandra: rejected. Operating a ring is too heavy and ad-hoc joins to the asset registry are painful.</li></ul><h2>Consequences</h2><p>Retention and downsampling use Timescale continuous aggregates and compression policies.</p>"
+},
+{
+"id": "71015",
+"title": "ADR-007: NATS JetStream as the internal message bus",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-02-09</p><h2>Context</h2><p>Session events, billing triggers and OCPP command acknowledgements need durable delivery between services.</p><h2>Decision</h2><p>Internal asynchronous messaging goes over NATS JetStream. We decided against RabbitMQ and Kafka: neither is justified at our volume (about 4k msg/s peak) and we do not want to staff another stateful cluster.</p><h2>Revisit when</h2><p>Sustained traffic above 50k msg/s, or a need for multi-year event replay.</p>"
+},
+{
+"id": "71027",
+"title": "ADR-009: Adyen is our only payment service provider",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-02-23 &middot; <strong>Owners:</strong> Billing</p><h2>Context</h2><p>Ad-hoc card payments at the charger, app wallet top-ups and subscriptions all need acquiring, tokenisation and terminal support.</p><h2>Decision</h2><p>Adyen handles all card and wallet payments, including terminals on the charge points. Stripe and Worldpay were evaluated and rejected: Stripe has no in-person terminal story for our hardware and Worldpay's onboarding took four months in the pilot country. Do not integrate a second PSP.</p><h2>Consequences</h2><p>Reconciliation reads Adyen settlement reports only.</p>"
+},
+{
+"id": "71033",
+"title": "ADR-010: Roaming through direct OCPI peer connections",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-03-12 &middot; <strong>Owners:</strong> Roaming squad</p><h2>Context</h2><p>Other mobility service providers (MSPs) need to start sessions on our chargers and receive CDRs.</p><h2>Decision</h2><p>We connect to each roaming partner directly using OCPI 2.2.1 peer-to-peer. We do not route traffic through commercial roaming hubs because per-session hub fees erase the margin on our low-power AC sites.</p><h2>Exception</h2><p>Germany only: Hubject may be used, since several large German MSPs are reachable solely through it. No other country qualifies without a new ADR.</p>"
+},
+{
+"id": "71040",
+"title": "ADR-012: React Native for the driver app",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-03-30</p><h2>Context</h2><p>We ship a driver app on iOS and Android with a team of four mobile engineers.</p><h2>Decision</h2><p>The driver app is one React Native (TypeScript) codebase. Flutter was rejected because nobody on the team knows Dart and we would lose our shared validation code with the web portal. Separate native Swift and Kotlin apps were also rejected as too expensive to keep in parity.</p><h2>Consequences</h2><p>Small native modules wrapped for React Native are fine where the platform requires them (Wallet, Live Activities).</p>"
+},
+{
+"id": "71048",
+"title": "ADR-013: 푸시 알림은 Firebase Cloud Messaging 사용",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>상태:</strong> 승인됨 &middot; <strong>날짜:</strong> 2026-04-08 &middot; <strong>담당:</strong> 모바일팀</p><h2>배경</h2><p>충전 시작, 충전 완료, 과금 알림을 운전자 앱으로 보내야 합니다. 현재 알림 발송량은 하루 약 20만 건입니다.</p><h2>결정</h2><p>모든 푸시 알림은 Firebase Cloud Messaging(FCM)과 APNs를 통해서만 발송합니다. OneSignal과 Pusher Beams는 검토 후 채택하지 않기로 했습니다. 제3자 알림 서비스에 운전자 식별자가 복제되는 것을 피하기 위함입니다.</p><h2>결과</h2><p>알림 토픽 관리는 자체 백엔드에서 수행합니다.</p>"
+},
+{
+"id": "71055",
+"title": "ADR-015: EU driver personal data stays in the EEA",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-04-22 &middot; <strong>Owners:</strong> Security and Legal</p><h2>Context</h2><p>Customer contracts and our DPIA commit us to keeping EU driver data inside the European Economic Area.</p><h2>Decision</h2><p>Personal data of drivers in EU markets (name, email, phone, vehicle plate, payment tokens, per-driver session history) must be stored and processed only in eu-central-1 (Frankfurt) and its EEA backup region eu-west-1. It must not be replicated, mirrored or synced to any region or vendor outside the EEA.</p><h2>Exception</h2><p>Fully anonymised aggregates (no driver or card identifiers, cohorts of at least 50 sessions) may be exported to the analytics workspace in us-east-1.</p>"
+},
+{
+"id": "71061",
+"title": "ADR-016: 충전 세션 원본 로그 보관기간 13개월",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>상태:</strong> 승인됨 &middot; <strong>날짜:</strong> 2026-05-06 &middot; <strong>담당:</strong> 보안/법무</p><h2>배경</h2><p>OCPP 원본 메시지 로그에는 RFID 토큰과 위치 정보가 포함되어 있어 개인정보 최소 보관 원칙이 적용됩니다.</p><h2>결정</h2><p>충전 세션 원본 로그는 생성일로부터 최대 13개월까지만 보관하고, 이후 자동 삭제 작업으로 영구 삭제합니다. 13개월을 넘는 보관은 허용하지 않습니다.</p><h2>예외</h2><p>법무팀이 서면으로 승인한 소송 또는 규제기관 요청에 따른 법적 보류(legal hold) 건에 한해, 해당 범위의 로그만 보류 기간 동안 연장 보관할 수 있습니다.</p>"
+},
+{
+"id": "71068",
+"title": "ADR-018: Charger firmware rollout rules",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-05-19 &middot; <strong>Owners:</strong> Hardware and SRE</p><h2>Context</h2><p>A bad firmware push in the pilot took 140 chargers offline during peak hours.</p><h2>Decision</h2><p>Every firmware image must be code-signed by the release key before it is accepted by the charge-point management system. Rollouts are staged: no more than 5% of the installed fleet may be updated in any rolling 24 hours, and installs may only be scheduled between 01:00 and 05:00 local site time.</p><h2>Exception</h2><p>A security hotfix may bypass the 5% cap and the time window when the CISO has approved it in writing. The signing requirement is never waived.</p>"
+},
+{
+"id": "71074",
+"title": "ADR-019: 변압기 부하 상한 및 급속충전기 증설 승인",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>상태:</strong> 승인됨 &middot; <strong>날짜:</strong> 2026-06-02 &middot; <strong>담당:</strong> 에너지 관리팀</p><h2>배경</h2><p>일부 거점에서 변압기 과부하로 차단기가 동작한 사례가 있었습니다.</p><h2>결정</h2><p>충전소 합산 피크 부하는 연결된 변압기 정격 용량의 80%를 초과하면 안 됩니다. 또한 DC 급속충전기를 추가하거나 증설하기 전에 반드시 해당 지역 배전사업자(DSO)의 접속 승인을 서면으로 받아야 합니다.</p><h2>결과</h2><p>동적 부하 제어 설정값의 상한은 80%로 고정합니다.</p>"
+},
+{
+"id": "71080",
+"title": "ADR-020: High-voltage work safety for field service",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-06-17 &middot; <strong>Owners:</strong> Field operations</p><h2>Context</h2><p>Our DC cabinets carry up to 920 V. Two near-miss incidents occurred last year during solo maintenance.</p><h2>Decision</h2><p>Any work that opens a high-voltage cabinet must be done by at least two technicians, and every technician must hold a current lockout-tagout (LOTO) certificate. The work order must carry written sign-off from the Safety Officer before the visit is dispatched. Contractors are bound by the same rules.</p>"
+},
+{
+"id": "71086",
+"title": "ADR-021: 지원 티켓 라우팅 및 안전 사고 알림",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>상태:</strong> 승인됨 &middot; <strong>날짜:</strong> 2026-07-01 &middot; <strong>담당:</strong> 고객지원/SRE</p><h2>배경</h2><p>결제 분쟁이 일반 큐에 섞여 처리 지연과 환불 누락이 발생했습니다.</p><h2>결정</h2><p>결제 분쟁 및 이중 청구 티켓은 항상 Billing Tier 2 큐로 라우팅하며 일반 지원 큐로 보내지 않습니다. 충전기 화재, 연기, 감전 등 안전 사고 알림은 감지 후 5분 이내에 온콜 담당자를 호출(페이징)해야 하며, 이메일이나 채팅 알림만으로 대체할 수 없습니다.</p>"
+},
+{
+"id": "71092",
+"title": "ADR-006: 30 days notice for tariff changes",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>Status:</strong> Superseded &middot; <strong>Date:</strong> 2025-09-10 &middot; <strong>Superseded:</strong> 2026-06-25 by the revised consumer-notice policy (14 days)</p><h2>Context</h2><p>Drivers complained about price rises appearing at the charger without warning.</p><h2>Decision (historical)</h2><p>Any change to public per-kWh or idle-fee prices must be announced to drivers in the app at least 30 days before it takes effect. This rule no longer applies; the notice period was shortened to 14 days after legal review.</p>"
+},
+{
+"id": "71099",
+"title": "ADR-022 (Proposed): Plug and Charge mandatory on new DC chargers",
+"createdAt": "2026-11-24",
+"storage": "<p><strong>Status:</strong> Proposed &middot; <strong>Not yet accepted</strong> &middot; <strong>Date:</strong> 2026-11-03 &middot; <strong>Owners:</strong> Hardware</p><h2>Proposal</h2><p>From Q2 2027 every newly purchased DC charger model must support ISO 15118-2 Plug and Charge with contract certificates, and chargers without it must not be bought.</p><h2>Open questions</h2><ul><li>Vendor certificate costs are unknown.</li><li>Review meeting is scheduled for January; the proposal is still a draft and binds nobody.</li></ul>"
+}
+]

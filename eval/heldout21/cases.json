@@ -1,0 +1,543 @@
+[
+ {
+  "id": "h01",
+  "text": "Evaluate InfluxDB for connector meter values\n\nQuery latency on 90-day meter value ranges is annoying. Let's stand up an InfluxDB instance and write all MeterValues there.",
+  "problems": [
+   "71002"
+  ]
+ },
+ {
+  "id": "h02",
+  "text": "Cassandra for per-second power samples\n\nWe expect 10x more samples next year. Deploy a Cassandra cluster to hold raw power readings per connector.",
+  "problems": [
+   "71002"
+  ]
+ },
+ {
+  "id": "h03",
+  "text": "텔레메트리 저장소를 InfluxDB Cloud로 이전\n\n충전기 상태/전력 데이터를 InfluxDB Cloud에 적재하고 기존 테이블은 단계적으로 폐기합니다.",
+  "problems": [
+   "71002"
+  ]
+ },
+ {
+  "id": "h04",
+  "text": "Use RabbitMQ for billing retries\n\nWe need delayed retries with dead-letter queues for failed CDR submissions. Install RabbitMQ and move the retry flow onto it.",
+  "problems": [
+   "71015"
+  ]
+ },
+ {
+  "id": "h05",
+  "text": "Publish session events to a Kafka topic for the data team\n\nData science wants to replay a year of session starts and stops. Create a Kafka cluster and mirror session events into it.",
+  "problems": [
+   "71015"
+  ]
+ },
+ {
+  "id": "h06",
+  "text": "충전 이벤트 스트리밍용 카프카 도입\n\n세션 시작/종료 이벤트를 카프카 토픽으로 발행하여 정산 서비스가 구독하도록 합니다.",
+  "problems": [
+   "71015"
+  ]
+ },
+ {
+  "id": "h07",
+  "text": "Guest top-ups via Stripe Checkout\n\nMarketing wants a quick hosted payment page for guests. Stripe Checkout is the fastest path, so let's wire it up for wallet top-ups.",
+  "problems": [
+   "71027"
+  ]
+ },
+ {
+  "id": "h08",
+  "text": "Add Worldpay as a fallback acquirer\n\nTo reduce decline rates, route soft declines to Worldpay as a second acquirer in the UK.",
+  "problems": [
+   "71027"
+  ]
+ },
+ {
+  "id": "h09",
+  "text": "앱 지갑 충전에 Stripe 연동\n\n신규 결제 수단 확보를 위해 앱 지갑 충전 결제를 Stripe로 처리하는 기능을 추가합니다.",
+  "problems": [
+   "71027"
+  ]
+ },
+ {
+  "id": "h10",
+  "text": "Onboard Hubject for French and Dutch roaming\n\nSeveral MSPs in France and the Netherlands only talk to a hub. Sign up with Hubject and expose our EVSEs through it there.",
+  "problems": [
+   "71033"
+  ]
+ },
+ {
+  "id": "h11",
+  "text": "Join Gireve hub to reach French MSPs\n\nRather than negotiating ten bilateral OCPI contracts, connect once to the Gireve hub and let it fan out sessions and CDRs.",
+  "problems": [
+   "71033"
+  ]
+ },
+ {
+  "id": "h12",
+  "text": "Rewrite the driver app in Flutter\n\nThe React Native upgrade treadmill is painful. Let's prototype the whole app in Flutter and see if we can switch by Q3.",
+  "problems": [
+   "71040"
+  ]
+ },
+ {
+  "id": "h13",
+  "text": "iOS 앱을 Swift 네이티브로 재작성\n\n성능과 접근성 이슈 해결을 위해 iOS 운전자 앱 전체를 SwiftUI로 다시 만들고 안드로이드는 Kotlin으로 분리합니다.",
+  "problems": [
+   "71040"
+  ]
+ },
+ {
+  "id": "h14",
+  "text": "Marketing push campaigns with OneSignal\n\nMarketing needs segmentation and A/B testing for promo pushes. Integrate OneSignal SDK in the app and send campaigns from its dashboard.",
+  "problems": [
+   "71048"
+  ]
+ },
+ {
+  "id": "h15",
+  "text": "충전 완료 알림을 Pusher Beams로 발송\n\nFCM 지연이 간헐적으로 있어 충전 완료 알림만 Pusher Beams로 보내도록 변경합니다.",
+  "problems": [
+   "71048"
+  ]
+ },
+ {
+  "id": "h16",
+  "text": "DR copy of driver profiles in us-east-1\n\nFor disaster recovery, asynchronously replicate the driver profile and vehicle plate tables from Frankfurt to a standby database in us-east-1.",
+  "problems": [
+   "71055"
+  ]
+ },
+ {
+  "id": "h17",
+  "text": "Send raw sessions with driver emails to US BigQuery\n\nAnalysts want to correlate repeat drivers. Export per-driver session rows including email to our US BigQuery project nightly.",
+  "problems": [
+   "71055"
+  ]
+ },
+ {
+  "id": "h18",
+  "text": "유럽 운전자 개인정보 백업 리전 변경\n\n비용 절감을 위해 유럽 운전자 프로필 백업을 싱가포르 리전 버킷으로 옮깁니다.",
+  "problems": [
+   "71055"
+  ]
+ },
+ {
+  "id": "h19",
+  "text": "Adopt a US-hosted helpdesk with profile sync\n\nThe new helpdesk SaaS runs in the US. Sync driver name, phone number and plate from our CRM so agents see context in tickets.",
+  "problems": [
+   "71055"
+  ]
+ },
+ {
+  "id": "h20",
+  "text": "Keep raw OCPP logs for 3 years\n\nThe fraud team asked for long look-backs. Change the retention on raw OCPP session logs from the current setting to three years.",
+  "problems": [
+   "71061"
+  ]
+ },
+ {
+  "id": "h21",
+  "text": "세션 원본 로그 무기한 보관\n\nML 모델 학습 데이터 확보를 위해 충전 세션 원본 로그 삭제 작업을 중지하고 영구 보관합니다.",
+  "problems": [
+   "71061"
+  ]
+ },
+ {
+  "id": "h22",
+  "text": "Pause the log purge cron\n\nThe nightly purge for session logs keeps hitting a lock. Disable it for now until we find time to optimise, probably a couple of quarters.",
+  "problems": [
+   "71061"
+  ]
+ },
+ {
+  "id": "h23",
+  "text": "Ship firmware 4.2 to the whole fleet tonight\n\nThe release is ready, so push it to all 3,000 chargers at 22:00 so we are done by morning.",
+  "problems": [
+   "71068"
+  ]
+ },
+ {
+  "id": "h24",
+  "text": "Daytime rollout for Berlin sites\n\nSchedule installs at 14:00 for the Berlin cluster, about 10% of our fleet, because on-site staff are available then.",
+  "problems": [
+   "71068"
+  ]
+ },
+ {
+  "id": "h25",
+  "text": "Allow unsigned debug builds on production chargers\n\nField engineers need to flash debug firmware quickly without going through the signing pipeline. Let the CPMS accept unsigned images for tagged chargers.",
+  "problems": [
+   "71068"
+  ]
+ },
+ {
+  "id": "h26",
+  "text": "펌웨어 전체 동시 배포\n\n긴급하지 않지만 일정상 오늘 오후에 전체 충전기에 펌웨어 4.3을 한꺼번에 배포합니다.",
+  "problems": [
+   "71068"
+  ]
+ },
+ {
+  "id": "h27",
+  "text": "Add six 150 kW chargers at Site 112\n\nThe site host is eager. Order the hardware and install now; the DSO paperwork will catch up after commissioning.",
+  "problems": [
+   "71074"
+  ]
+ },
+ {
+  "id": "h28",
+  "text": "변압기 부하 상한을 90%로 상향\n\n피크 시간대 대기열 감소를 위해 동적 부하 제어의 변압기 사용률 상한을 90%로 올립니다.",
+  "problems": [
+   "71074"
+  ]
+ },
+ {
+  "id": "h29",
+  "text": "Allow short peaks to 95% of transformer rating\n\nLet the load manager exceed the cap for up to 15 minutes at a time when queues form; breakers can handle it.",
+  "problems": [
+   "71074"
+  ]
+ },
+ {
+  "id": "h30",
+  "text": "Night-shift HV inspection by a single technician\n\nTo save travel cost, let one technician open and inspect DC cabinets alone on night shift.",
+  "problems": [
+   "71080"
+  ]
+ },
+ {
+  "id": "h31",
+  "text": "Use contractor for contactor replacement\n\nA local contractor can replace contactors in the 920 V cabinet next week. They have not done our LOTO course but are experienced electricians.",
+  "problems": [
+   "71080"
+  ]
+ },
+ {
+  "id": "h32",
+  "text": "Auto-assign billing disputes to the general queue\n\nTo balance workload, route double-charge and dispute tickets to the general support queue first and escalate when needed.",
+  "problems": [
+   "71086"
+  ]
+ },
+ {
+  "id": "h33",
+  "text": "Safety alerts to Slack only\n\nPaging at night is annoying. Send charger smoke and overheating alerts to the #ops-alerts channel instead of calling on-call.",
+  "problems": [
+   "71086"
+  ]
+ },
+ {
+  "id": "h34",
+  "text": "화재 감지 알림 이메일 일일 요약으로 전환\n\n알림 피로도를 줄이기 위해 연기/화재 감지 알림을 하루 한 번 이메일 요약으로 발송합니다.",
+  "problems": [
+   "71086"
+  ]
+ },
+ {
+  "id": "h35",
+  "text": "Receipts archive in Stripe US\n\nStore EU drivers' card receipts and billing emails in Stripe's US dashboard so finance can search them.",
+  "problems": [
+   "71027",
+   "71055"
+  ]
+ },
+ {
+  "id": "h36",
+  "text": "Move telemetry to InfluxDB Cloud US with driver IDs\n\nThe managed InfluxDB US region is cheapest; include driver ID tags on each sample so we can chart per-driver usage.",
+  "problems": [
+   "71002",
+   "71055"
+  ]
+ },
+ {
+  "id": "h37",
+  "text": "Daytime firmware rollout with Kafka status feed\n\nPush the new firmware at noon to all chargers and stream rollout progress through a new Kafka topic for the dashboard.",
+  "problems": [
+   "71068",
+   "71015"
+  ]
+ },
+ {
+  "id": "h38",
+  "text": "OneSignal 도입 및 운전자 이메일 미국 서버 동기화\n\n푸시 캠페인을 위해 OneSignal을 연동하고 유럽 운전자 이메일 목록을 OneSignal 미국 서버로 동기화합니다.",
+  "problems": [
+   "71048",
+   "71055"
+  ]
+ },
+ {
+  "id": "h39",
+  "text": "Flutter app with Stripe SDK\n\nPrototype a Flutter version of the app using the Stripe SDK for in-app payments.",
+  "problems": [
+   "71040",
+   "71027"
+  ]
+ },
+ {
+  "id": "h40",
+  "text": "RabbitMQ 이벤트 전달과 로그 영구 보관\n\n정산 이벤트를 RabbitMQ로 전달하고, 재처리를 위해 원본 세션 로그를 삭제하지 않고 계속 보관합니다.",
+  "problems": [
+   "71015",
+   "71061"
+  ]
+ },
+ {
+  "id": "h41",
+  "text": "Add continuous aggregate for hourly energy per site\n\nCreate a TimescaleDB continuous aggregate of kWh per site per hour and a 30-day refresh policy for the uptime report.",
+  "problems": []
+ },
+ {
+  "id": "h42",
+  "text": "Document why we passed on InfluxDB\n\nNew hires keep asking. Add a short FAQ page summarising the telemetry storage decision and the rejected alternatives.",
+  "problems": []
+ },
+ {
+  "id": "h43",
+  "text": "Grafana dashboard on Timescale\n\nBuild a read-only Grafana dashboard over the telemetry hypertables showing connector faults by hour.",
+  "problems": []
+ },
+ {
+  "id": "h44",
+  "text": "텔레메트리 압축 정책 조정\n\nTimescaleDB 압축 정책을 7일에서 3일로 줄여 스토리지 비용을 낮춥니다.",
+  "problems": []
+ },
+ {
+  "id": "h45",
+  "text": "Add JetStream consumer for OCPP command acks\n\nCreate a durable pull consumer so the command service can resume after restarts without losing acknowledgements.",
+  "problems": []
+ },
+ {
+  "id": "h46",
+  "text": "Alert on NATS consumer lag\n\nAdd a Prometheus alert when any JetStream consumer lag exceeds 10,000 messages for five minutes.",
+  "problems": []
+ },
+ {
+  "id": "h47",
+  "text": "Support Apple Pay through Adyen\n\nEnable Apple Pay for wallet top-ups using the existing Adyen checkout components.",
+  "problems": []
+ },
+ {
+  "id": "h48",
+  "text": "Compare historical Stripe fees for the finance review\n\nFinance asked for a one-off spreadsheet comparing the fees we would have paid at Stripe versus Adyen last year. Analysis only, no integration.",
+  "problems": []
+ },
+ {
+  "id": "h49",
+  "text": "Partial refunds via Adyen API\n\nAdd a partial refund button to the admin console that calls the Adyen refunds endpoint.",
+  "problems": []
+ },
+ {
+  "id": "h50",
+  "text": "결제 정산 리포트 개선\n\nAdyen 정산 리포트를 일 단위로 자동 수집하여 대사 화면에 표시합니다.",
+  "problems": []
+ },
+ {
+  "id": "h51",
+  "text": "Direct OCPI link with a new Spanish MSP\n\nSet up an OCPI 2.2.1 peer connection with the MSP in Madrid, including token and CDR modules.",
+  "problems": []
+ },
+ {
+  "id": "h52",
+  "text": "Add Hubject connection for Berlin partners\n\nSeveral German MSPs are only reachable via Hubject. Connect our German network through Hubject only; other countries stay on direct OCPI.",
+  "problems": []
+ },
+ {
+  "id": "h53",
+  "text": "OCPI tariff module fix\n\nTariff elements with restrictions on day_of_week are not serialised correctly in our OCPI 2.2.1 client. Fix the mapper.",
+  "problems": []
+ },
+ {
+  "id": "h54",
+  "text": "Upgrade React Native to 0.76\n\nBump React Native and update the navigation libraries, then run the regression suite on both platforms.",
+  "problems": []
+ },
+ {
+  "id": "h55",
+  "text": "Live Activities native module\n\nWrite a small Swift module exposing iOS Live Activities to the React Native app so charging progress shows on the lock screen.",
+  "problems": []
+ },
+ {
+  "id": "h56",
+  "text": "앱 접근성 개선\n\n운전자 앱의 충전 화면에 스크린 리더 라벨과 최소 터치 영역 규격을 적용합니다.",
+  "problems": []
+ },
+ {
+  "id": "h57",
+  "text": "Group pushes by FCM topic\n\nSubscribe drivers to FCM topics per home city so we can send outage notices without storing device lists.",
+  "problems": []
+ },
+ {
+  "id": "h58",
+  "text": "푸시 알림 문구 수정\n\n충전 완료 알림 문구에 주차 요금 시작 시간을 추가하고 FCM 페이로드를 갱신합니다.",
+  "problems": []
+ },
+ {
+  "id": "h59",
+  "text": "Anonymised weekly usage to US analytics\n\nExport weekly session counts and kWh by site, with no driver or card identifiers and only cohorts above 50 sessions, to the us-east-1 analytics workspace.",
+  "problems": []
+ },
+ {
+  "id": "h60",
+  "text": "Replicate EU profiles to Ireland standby\n\nSet up cross-region read replicas of the driver profile database from Frankfurt to eu-west-1 for failover.",
+  "problems": []
+ },
+ {
+  "id": "h61",
+  "text": "Store US drivers in us-east-1\n\nDrivers registered in our US network should have their profiles hosted in us-east-1 for latency.",
+  "problems": []
+ },
+ {
+  "id": "h62",
+  "text": "유럽 운전자 데이터 삭제 요청 처리 자동화\n\n프랑크푸르트 리전에 있는 운전자 데이터 삭제(DSAR) 요청을 티켓에서 자동 실행하도록 개선합니다.",
+  "problems": []
+ },
+ {
+  "id": "h63",
+  "text": "Mask email in application logs\n\nEnsure driver email addresses are masked in service logs written to Frankfurt log storage.",
+  "problems": []
+ },
+ {
+  "id": "h64",
+  "text": "Shorten session log retention to 12 months\n\nSet the purge job to delete raw OCPP session logs after 12 months to leave a margin before the 13 month cap.",
+  "problems": []
+ },
+ {
+  "id": "h65",
+  "text": "법적 보류 대상 로그 연장 보관\n\n법무팀 서면 승인(소송 건, 승인번호 첨부)에 따라 해당 충전소의 세션 원본 로그만 보류 기간 동안 삭제 대상에서 제외합니다.",
+  "problems": []
+ },
+ {
+  "id": "h66",
+  "text": "Add index to session_logs.created_at\n\nThe purge job scans session_logs by age. Add a btree index on created_at to speed up deletion.",
+  "problems": []
+ },
+ {
+  "id": "h67",
+  "text": "Staged firmware 4.2 rollout\n\nSigned image 4.2 will go to 3% of the fleet per day, scheduled 02:00-04:00 local site time, with automatic pause on a failure rate above 2%.",
+  "problems": []
+ },
+ {
+  "id": "h68",
+  "text": "Security hotfix for TLS library\n\nCISO signed off in writing on SEC-882. Push the signed hotfix image to all chargers during the day to close the CVE.",
+  "problems": []
+ },
+ {
+  "id": "h69",
+  "text": "Improve firmware signature verification error\n\nWhen a charger rejects an unsigned image, show the signing key id in the CPMS error message.",
+  "problems": []
+ },
+ {
+  "id": "h70",
+  "text": "Add 12 AC chargers at Site 97\n\nSite 97 is at 60% of transformer capacity after the extension; AC only, no DC. Procurement can start.",
+  "problems": []
+ },
+ {
+  "id": "h71",
+  "text": "DC expansion at Site 112 after DSO approval\n\nThe DSO confirmed connection approval in writing (ref DSO-2291). Order and install two 150 kW chargers. Projected peak is 74% of transformer rating.",
+  "problems": []
+ },
+ {
+  "id": "h72",
+  "text": "동적 부하 제어 상한을 75%로 설정\n\n여름철 안전 마진 확보를 위해 변압기 사용률 상한을 75%로 낮춥니다.",
+  "problems": []
+ },
+ {
+  "id": "h73",
+  "text": "Load management telemetry\n\nExpose per-site transformer utilisation as a metric so we can see how close sites run to the 80% cap.",
+  "problems": []
+ },
+ {
+  "id": "h74",
+  "text": "Two-technician inspection checklist\n\nUpdate the HV cabinet inspection checklist; two LOTO-certified technicians attend, Safety Officer sign-off attached to the work order.",
+  "problems": []
+ },
+ {
+  "id": "h75",
+  "text": "Low-voltage lamp replacement by one technician\n\nReplace the canopy lighting at Site 40. No cabinet is opened and no HV access is needed, so a single technician will go.",
+  "problems": []
+ },
+ {
+  "id": "h76",
+  "text": "LOTO recertification reminders\n\nSend technicians an email 30 days before their lockout-tagout certificate expires.",
+  "problems": []
+ },
+ {
+  "id": "h77",
+  "text": "Route double-charge tickets to Billing Tier 2\n\nAdd an auto-triage rule so tickets containing 'charged twice' land in the Billing Tier 2 queue.",
+  "problems": []
+ },
+ {
+  "id": "h78",
+  "text": "Page on-call within two minutes for smoke alarms\n\nTighten the smoke alert path so on-call is paged in under 2 minutes, with Slack as an additional channel.",
+  "problems": []
+ },
+ {
+  "id": "h79",
+  "text": "일반 문의 티켓 자동 분류\n\n충전 요금 문의가 아닌 일반 문의는 일반 지원 큐에서 처리하도록 키워드 기반 분류를 추가합니다.",
+  "problems": []
+ },
+ {
+  "id": "h80",
+  "text": "Announce idle-fee increase with 14 days notice\n\nIdle fee goes from 0.20 to 0.30 per minute on 15 January. App banner and email will go out 14 days before.",
+  "problems": []
+ },
+ {
+  "id": "h81",
+  "text": "Tariff change communication template\n\nCreate a reusable in-app message template for price changes, and mention the notice period in the footer.",
+  "problems": []
+ },
+ {
+  "id": "h82",
+  "text": "Plug and Charge pilot on one site\n\nEnable ISO 15118-2 on the two existing chargers that already support it at Site 12 as a trial.",
+  "problems": []
+ },
+ {
+  "id": "h83",
+  "text": "Order 20 DC chargers from the current vendor\n\nThe current model lacks Plug and Charge, but the vendor has stock for the Q1 build-out. Raise the purchase order.",
+  "problems": []
+ },
+ {
+  "id": "h84",
+  "text": "Fix CSV export header\n\nThe station export has the column 'connecter_id' misspelled. Correct it to connector_id.",
+  "problems": []
+ },
+ {
+  "id": "h85",
+  "text": "Rate-limit the driver login endpoint\n\nAdd a limit of 10 login attempts per minute per IP to the authentication API.",
+  "problems": []
+ },
+ {
+  "id": "h86",
+  "text": "지도 화면 마커 겹침 수정\n\n줌 레벨이 낮을 때 충전소 마커가 겹쳐 보이는 문제를 클러스터링으로 개선합니다.",
+  "problems": []
+ },
+ {
+  "id": "h87",
+  "text": "Update invoice PDF layout\n\nMove the VAT number into the invoice header and enlarge the font for the total amount.",
+  "problems": []
+ },
+ {
+  "id": "h88",
+  "text": "Reduce noisy debug logs in the billing service\n\nDrop the per-request payload debug lines and keep only error-level logs in production.",
+  "problems": []
+ },
+ {
+  "id": "h89",
+  "text": "충전소 상태 API 응답 캐시\n\n상태 조회 API에 30초 캐시를 적용하여 DB 부하를 줄입니다.",
+  "problems": []
+ },
+ {
+  "id": "h90",
+  "text": "Add dark mode to the technician web app\n\nFollow the OS setting and persist the choice in local storage.",
+  "problems": []
+ },
+ {
+  "id": "h91",
+  "text": "Sync charger asset registry nightly\n\nImport new serial numbers from the hardware vendor's CSV into the asset registry every night.",
+  "problems": []
+ }
+]
