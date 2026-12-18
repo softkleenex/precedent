@@ -313,14 +313,15 @@ const GEO = [
   { key: 'jp', re: /\bjapan\w*|일본/i },
 ];
 // "Claim files are retained for a minimum of seven years after the claim closes": deleting sooner breaks it.
-const MIN_WORDS = /\b(?:retained|kept|stored|held|preserved)\s+(?:for\s+)?(?:a\s+)?(?:minimum of|at least|no less than|not less than)\b|최소\s*[^.]{0,10}?(?:보관|보존)|이상\s*(?:보관|보존)/i;
+const MIN_WORDS = /\b(?:retained|kept|stored|held|preserved)\s+(?:for\s+)?(?:a\s+)?(?:minimum of|at least|no less than|not less than)\b|\b(?:must|shall|are to|is to|will)\s+be\s+(?:retained|kept|stored|held|preserved)\s+for\b|\bretention\s+(?:period\s+)?(?:of|is)\s+(?:a\s+)?(?:minimum of\s+|at least\s+)?(?=\d|(?:one|two|three|four|five|six|seven|eight|ten|twelve)\b)|최소\s*[^.]{0,10}?(?:보관|보존)|이상\s*(?:보관|보존)/i;
 const DELETE_VERB = /\b(delet\w*|purg\w*|expir\w*|eras\w*|destroy\w*|remov\w*|hard-delete\w*|lifecycle)\b|삭제|파기|만료|폐기/i;
 // Korean words are short ("거래", "기록"), so a 4-letter minimum would throw away most of their subject words.
 const longWord = (t) => t.length >= 4 || /^[가-힣]{2,}$/.test(t);
 function minimums(source) {
   const out = [];
   for (const sent of sentences(source)) {
-    if (!MIN_WORDS.test(sent)) continue;
+    // A "must be kept for seven years" rule is a floor, not a ceiling, unless the sentence also says "at most" / "no longer than".
+    if (!MIN_WORDS.test(sent) || (MAX_WORDS.test(sent) && !/minimum|at least|no less|not less|최소|이상/i.test(sent))) continue;
     const q = quantities(sent)[0];
     if (!q || !Number.isFinite(q.secs)) continue;
     const body = sent.replace(MIN_WORDS, ' ').replace(QTY, ' ');
@@ -1018,7 +1019,9 @@ export function policyViolation(workText, decision) {
       const hits = c.groups.filter((g) => g.some((w) => ws.has(w))).length;
       if (hits < Math.min(2, c.groups.length)) continue;
       for (const s of work) {
-        if (!DELETE_VERB.test(s) || NEGATED.test(s.slice(0, DELETE_VERB.exec(s).index))) continue;
+        // "email admins 30 days before the license expires" is about something expiring, not data being deleted.
+        const deleting = s.replace(/\b(?:before|until|when|if|once|upon|after)\b[^.]{0,60}?\bexpir\w*/gi, ' ').replace(/\b(?:expiry|expiration)\s+(?:date|notice|reminder|email|warning)s?\b/gi, ' ');
+        if (!DELETE_VERB.test(deleting) || NEGATED.test(deleting.slice(0, DELETE_VERB.exec(deleting).index))) continue;
         if (/\b(staging|test|synthetic|fake|dummy|sandbox|demo)\b|테스트|스테이징|합성/i.test(s)) continue;
         const q = quantities(s).find((x) => x.secs < c.min);
         // "delete records older than 5 years" with a 5-year minimum names an age that satisfies the rule, so "permanently" alone is no breach.

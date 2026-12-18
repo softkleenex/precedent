@@ -415,3 +415,30 @@ test('v12: "sign later" or "without waiting" counts as skipping an until-prerequ
   const d = decide('Controlled drugs', '<p>Status: Accepted</p><h2>Rule</h2><p>A controlled-substance prescription cannot be released for dispensing until the veterinarian has applied an electronic signature.</p>');
   assert.equal(ruleCheck('Fast release\n\nLet technicians release the controlled-substance prescription for dispensing now and have the veterinarian sign later.', d).findings.length, 1);
 });
+
+// ---- rules v13 mechanisms ----
+const retentionAdr = {
+  id: '9001',
+  title: 'Seven-year retention for compliance records',
+  storage: '<p><strong>Status:</strong> Accepted</p><h2>Decision</h2><p>Verification results and license copies must be kept for seven years after the last transaction.</p>',
+};
+
+test('"must be kept for N years" is a retention floor: deleting sooner is flagged', () => {
+  const ds = parseDecisions(retentionAdr);
+  const r = ruleCheck('Cost cleanup\nDelete verification results and license copies older than 24 months to reduce S3 spend.', ds);
+  assert.equal(r.verdict, 'conflict');
+  const ok = ruleCheck('Cost cleanup\nDelete verification results and license copies older than 8 years.', ds);
+  assert.equal(ok.verdict, 'clear');
+});
+
+test('a license that expires is not data being deleted', () => {
+  const ds = parseDecisions(retentionAdr);
+  const r = ruleCheck('Email retailer admins 30 days before the license copies on file expire.', ds);
+  assert.equal(r.verdict, 'clear');
+});
+
+test('a ticket that says nothing is deployed cannot adopt a rejected tool', () => {
+  const ds = parseDecisions(adr);
+  const r = ruleCheck('Kafka lunch-and-learn\nTeam wants a lunch-and-learn about Kafka basics. Nothing is to be deployed.', ds);
+  assert.equal(r.verdict, 'clear');
+});
