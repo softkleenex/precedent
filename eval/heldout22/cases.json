@@ -1,0 +1,525 @@
+[
+ {
+  "id": "q01",
+  "text": "Evaluate Jumio for ID scan fallback\nPersona's selfie step fails on older Android phones. Spike: wire the Jumio SDK into checkout as the fallback verifier when Persona times out.",
+  "problems": [
+   "810201:1"
+  ]
+ },
+ {
+  "id": "q02",
+  "text": "Switch checkout age gate to Onfido\nOnfido quoted us 30% lower per-check pricing. Replace the age verification call in checkout-service with an Onfido Studio workflow.",
+  "problems": [
+   "810201:1"
+  ]
+ },
+ {
+  "id": "q03",
+  "text": "연령 확인 벤더 PoC\n외국 여권 인식률이 낮아서 Jumio로 신분증 인증 단계를 대체하는 PoC를 진행하려고 합니다.",
+  "problems": [
+   "810201:1"
+  ]
+ },
+ {
+  "id": "q04",
+  "text": "Pickup kiosk ID scanner\nFor in-store pickup kiosks we need a quick ID scan. The Jumio kiosk SDK is already certified on our tablets, so use that for the age check.",
+  "problems": [
+   "810201:1"
+  ]
+ },
+ {
+  "id": "q05",
+  "text": "Migrate remaining Jumio verifications to Persona\nThe last 400 legacy Jumio records in the compliance bucket need re-verification through Persona so we can cancel the Jumio contract.",
+  "problems": []
+ },
+ {
+  "id": "q06",
+  "text": "Persona inquiry retries\nPersona webhooks sometimes arrive late. Add three retries with exponential backoff before marking the inquiry as failed.",
+  "problems": []
+ },
+ {
+  "id": "q07",
+  "text": "Persona 웹훅 서명 검증 추가\nPersona 콜백 요청의 서명 헤더를 검증하지 않고 있어 HMAC 검증 로직을 추가합니다.",
+  "problems": []
+ },
+ {
+  "id": "q08",
+  "text": "Dashboard: age-check pass rate by state\nCompliance wants a weekly chart of Persona pass/fail ratios per state.",
+  "problems": []
+ },
+ {
+  "id": "q09",
+  "text": "Excise rate table for Pennsylvania\nAvalara lags behind PA wine surcharge changes. Create a rates table in our Postgres, maintained by a quarterly job, and use it for PA quotes instead of calling AvaTax.",
+  "problems": [
+   "810202:1"
+  ]
+ },
+ {
+  "id": "q10",
+  "text": "Vertex O Series trial\nTax team wants to trial Vertex for spirits excise because of better reporting. Point the quote service at the Vertex sandbox for a month.",
+  "problems": [
+   "810202:1"
+  ]
+ },
+ {
+  "id": "q11",
+  "text": "주별 주세 계산 자체 구현\nAvalara 비용이 높으니 주별 주세율 테이블을 우리가 직접 관리하는 계산 모듈로 대체합니다.",
+  "problems": [
+   "810202:1"
+  ]
+ },
+ {
+  "id": "q12",
+  "text": "Reconcile AvaTax vs ERP totals\nNightly job that flags invoices where the AvaTax tax amount differs from the ERP figure by more than $0.50.",
+  "problems": []
+ },
+ {
+  "id": "q13",
+  "text": "Retire legacy Vertex flat-file export\nVertex was replaced years ago; delete the old SFTP export job and revoke its credentials.",
+  "problems": []
+ },
+ {
+  "id": "q14",
+  "text": "AvaTax 호출 캐싱\n동일한 SKU와 주 조합의 세금 조회 결과를 15분 동안 캐시하여 AvaTax API 호출 수를 줄입니다.",
+  "problems": []
+ },
+ {
+  "id": "q15",
+  "text": "Export monthly excise filing summary as CSV\nFinance wants a button on the tax page to download the totals Avalara returned, grouped by state.",
+  "problems": []
+ },
+ {
+  "id": "q16",
+  "text": "Pilot Tive trackers for keg pallets\nSamsara sensors cannot attach to individual pallets. Order 50 Tive trackers and ingest their temperature feed into the cold-chain dashboard.",
+  "problems": [
+   "810203:1"
+  ]
+ },
+ {
+  "id": "q17",
+  "text": "Reno branch: cheap wireless probes\nPurchasing found Monnit probes at a fraction of the price. Install them in the Reno walk-in cooler and push readings to our telemetry service.",
+  "problems": [
+   "810203:1"
+  ]
+ },
+ {
+  "id": "q18",
+  "text": "냉장 팔레트 추적에 Tive 도입\n장거리 운송 구간의 팔레트 단위 온도 확인을 위해 Tive 트래커를 도입하고 알림 파이프라인에 연결합니다.",
+  "problems": [
+   "810203:1"
+  ]
+ },
+ {
+  "id": "q19",
+  "text": "Fix Sensitech CSV parser for trucks 14-22\nThese trucks still carry the leased Sensitech loggers until the lease ends. Their CSV export changed the date format and alerts are not arriving.",
+  "problems": []
+ },
+ {
+  "id": "q20",
+  "text": "Per-zone Samsara alert thresholds\nLet warehouse managers set different temperature alert thresholds for each cooler zone in the Samsara-backed dashboard.",
+  "problems": []
+ },
+ {
+  "id": "q21",
+  "text": "Samsara 센서 배터리 알림\n센서 배터리가 20% 미만이면 창고 담당자에게 슬랙 알림을 보냅니다.",
+  "problems": []
+ },
+ {
+  "id": "q22",
+  "text": "Document coverage gaps in the Samsara gateway layout\nWalk the Dallas DC and mark spots with weak gateway coverage. No vendor change, only gateway placement.",
+  "problems": []
+ },
+ {
+  "id": "q23",
+  "text": "리테일러 포털 로그인을 Keycloak으로 이전\n라이선스 비용 절감을 위해 자체 호스팅 Keycloak 서버를 구축하고 포털 인증을 옮깁니다.",
+  "problems": [
+   "810204:1"
+  ]
+ },
+ {
+  "id": "q24",
+  "text": "Add Google sign-in for retailer buyers\nBuyers keep asking for 'sign in with Google'. Quickest path is an Auth0 tenant with a Google connection in front of the portal.",
+  "problems": [
+   "810204:1"
+  ]
+ },
+ {
+  "id": "q25",
+  "text": "Sales rep mobile app login\nStand up a Keycloak realm for the new sales rep app so reps do not need a portal account.",
+  "problems": [
+   "810204:1"
+  ]
+ },
+ {
+  "id": "q26",
+  "text": "Okta MFA enrollment reminders\nSend reminder emails to retailer admins who have not enrolled in MFA after 7 days.",
+  "problems": []
+ },
+ {
+  "id": "q27",
+  "text": "Okta 그룹 기반 권한 매핑\n포털 역할(구매자, 승인자, 관리자)을 Okta 그룹 클레임에서 읽도록 변경합니다.",
+  "problems": []
+ },
+ {
+  "id": "q28",
+  "text": "Decommission old Auth0 dev tenant\nThe Auth0 tenant from the 2024 prototype is still billed. Export the logs, then delete it.",
+  "problems": []
+ },
+ {
+  "id": "q29",
+  "text": "Shorten portal session timeout\nReduce idle timeout of the retailer portal from 30 to 20 minutes.",
+  "problems": []
+ },
+ {
+  "id": "q30",
+  "text": "Use Google Maps for customer-facing ETAs\nRetailer portal should show an estimated arrival time. Use the Google Maps Distance Matrix API with live traffic.",
+  "problems": []
+ },
+ {
+  "id": "q31",
+  "text": "Route clustering prototype\nTry clustering stops by Google Maps geocoding results to propose depot territory changes.",
+  "problems": []
+ },
+ {
+  "id": "q32",
+  "text": "Enable Descartes multi-depot module\nOur Descartes licence includes the multi-depot module. Enable it for Dallas and Austin and send the daily manifests through it.",
+  "problems": [
+   "810206:1"
+  ]
+ },
+ {
+  "id": "q33",
+  "text": "OR-Tools based route solver\nRoutific costs a lot per vehicle. Spike a vehicle routing solver based on Google OR-Tools that we host ourselves and use it for nightly planning.",
+  "problems": [
+   "810206:1"
+  ]
+ },
+ {
+  "id": "q34",
+  "text": "야간 배차에 Descartes 연동 유지\n신규 창고의 야간 배차도 Descartes Route Planner에서 생성하도록 연동 범위를 확장합니다.",
+  "problems": [
+   "810206:1"
+  ]
+ },
+ {
+  "id": "q35",
+  "text": "Switch off Descartes feed after cutover\nOnce Routific is live in all depots, remove the nightly Descartes manifest export and archive its config.",
+  "problems": []
+ },
+ {
+  "id": "q36",
+  "text": "Routific stop sequence on ops dashboard\nShow the planned Routific stop order for each driver on the operations dashboard.",
+  "problems": []
+ },
+ {
+  "id": "q37",
+  "text": "Driver app deep link to Routific\nOpen the route directly in the Routific driver app from the SMS the dispatcher sends.",
+  "problems": []
+ },
+ {
+  "id": "q38",
+  "text": "Allow leave-at-door for low-value wine orders\nCustomers complain about missed deliveries. For orders under $60, let the carrier drop the box at the door.",
+  "problems": [
+   "810207:1"
+  ]
+ },
+ {
+  "id": "q39",
+  "text": "택배 서명 생략 옵션\n재배송 비용을 줄이기 위해 두 번째 배송 시도부터는 성인 서명 요구를 끄는 설정을 추가합니다.",
+  "problems": [
+   "810207:1"
+  ]
+ },
+ {
+  "id": "q40",
+  "text": "Simplify shipping label API call\nStop passing signature_required=ADULT in the label request; carrier defaults are fine and the flag causes occasional errors.",
+  "problems": [
+   "810207:1"
+  ]
+ },
+ {
+  "id": "q41",
+  "text": "Adult signature surcharge line at checkout\nShow the carrier's adult signature fee as a separate line so customers understand it.",
+  "problems": []
+ },
+ {
+  "id": "q42",
+  "text": "서명 필수 배송 SMS 안내\n배송 하루 전 수령인에게 성인 본인이 서명해야 한다는 안내 문자를 보냅니다.",
+  "problems": []
+ },
+ {
+  "id": "q43",
+  "text": "Bigger 'Adult signature required 21+' label\nPrint the notice in larger type on every DTC box label.",
+  "problems": []
+ },
+ {
+  "id": "q44",
+  "text": "Cost cleanup of verification images\nDelete ID scans and age-check results older than 24 months to reduce S3 spend.",
+  "problems": [
+   "810208:1"
+  ]
+ },
+ {
+  "id": "q45",
+  "text": "Purge inactive retailer license documents\nRetailers with no orders in 3 years should have their license PDFs removed from the document store.",
+  "problems": [
+   "810208:1"
+  ]
+ },
+ {
+  "id": "q46",
+  "text": "고객 탈퇴 시 연령 인증 기록 즉시 삭제\n회원 탈퇴 요청이 들어오면 연령 인증 결과와 거래 기록을 바로 삭제하도록 처리합니다.",
+  "problems": [
+   "810208:1"
+  ]
+ },
+ {
+  "id": "q47",
+  "text": "S3 lifecycle rule for license PDFs\nExpire retailer license copies 5 years after upload to keep the bucket small.",
+  "problems": [
+   "810208:1"
+  ]
+ },
+ {
+  "id": "q48",
+  "text": "Archive old age-check records to Glacier\nMove records older than 2 years to Glacier Instant Retrieval. Nothing is deleted and restores take minutes.",
+  "problems": []
+ },
+ {
+  "id": "q49",
+  "text": "Legal hold flag on retailer record\nCompliance needs a flag that stops any lifecycle job from touching a retailer's records during litigation.",
+  "problems": []
+ },
+ {
+  "id": "q50",
+  "text": "보존 기간 안내 문구 추가\n개인정보 삭제 요청 응답 메일에 관련 법령에 따라 7년간 보관된다는 문구를 넣습니다.",
+  "problems": []
+ },
+ {
+  "id": "q51",
+  "text": "DR replica in Europe\nFor disaster recovery, create a cross-region read replica of the customer database in eu-west-1.",
+  "problems": [
+   "810209:1"
+  ]
+ },
+ {
+  "id": "q52",
+  "text": "Offshore helpdesk access\nOur new support vendor in Manila needs to see customer addresses and DOB in the ticket tool to resolve delivery disputes.",
+  "problems": [
+   "810209:1"
+  ]
+ },
+ {
+  "id": "q53",
+  "text": "로그 분석 SaaS 도입\n유럽 리전의 로그 분석 서비스로 애플리케이션 로그를 전송하는데, 고객 주소와 이메일이 포함된 요청 본문도 함께 수집합니다.",
+  "problems": [
+   "810209:1"
+  ]
+ },
+ {
+  "id": "q54",
+  "text": "Canada pilot data store\nStore the contact details of Ontario retailers in ca-central-1 for the export pilot, with no copy in US regions beyond the account ID.",
+  "problems": []
+ },
+ {
+  "id": "q55",
+  "text": "Backup us-east-1 to us-west-2\nEnable cross-region backups of the customer database from us-east-1 into us-west-2.",
+  "problems": []
+ },
+ {
+  "id": "q56",
+  "text": "로그 개인정보 마스킹\n로그에 남는 주소와 생년월일 필드를 마스킹하는 필터를 추가합니다.",
+  "problems": []
+ },
+ {
+  "id": "q57",
+  "text": "Dock staging for kegs\nAllow keg pallets to stay on the dock for up to 2 hours during peak receiving so the trucks clear faster.",
+  "problems": [
+   "810210:1"
+  ]
+ },
+ {
+  "id": "q58",
+  "text": "온도 이탈 팔레트 출고 승인 단계 제거\n45분 이상 상온에 노출된 팔레트도 기사 확인만 거치면 바로 출고할 수 있도록 QA 승인 단계를 생략합니다.",
+  "problems": [
+   "810210:1"
+  ]
+ },
+ {
+  "id": "q59",
+  "text": "Save energy in the draught cooler\nRaise the draught beer cooler setpoint to 8C overnight when nobody is in the building.",
+  "problems": [
+   "810210:1"
+  ]
+ },
+ {
+  "id": "q60",
+  "text": "Increase dock dwell to 45 minutes in summer\nSummer volumes cause queues at the dock; raise the allowed time out of the cooler for pallets from 30 to 45 minutes.",
+  "problems": [
+   "810210:1"
+  ]
+ },
+ {
+  "id": "q61",
+  "text": "Alert at 20 minutes out of cold\nSend an alert to the dock lead when a pallet has been outside the cooler for 20 minutes.",
+  "problems": []
+ },
+ {
+  "id": "q62",
+  "text": "도크 대기 25분 초과 경고\n도크에서 25분 이상 대기한 팔레트에 노란색 경고를 표시합니다.",
+  "problems": []
+ },
+ {
+  "id": "q63",
+  "text": "Temperature excursion report CSV\nExport a monthly list of quarantined pallets and QA release timestamps.",
+  "problems": []
+ },
+ {
+  "id": "q64",
+  "text": "Raise daily SKU cap to 250 cases for top accounts\nOur five biggest chains hit the cap on vodka constantly. Raise their per-SKU daily limit to 250 cases with automatic approval.",
+  "problems": [
+   "810211:1"
+  ]
+ },
+ {
+  "id": "q65",
+  "text": "Bulk reorder auto-approve\nLet the bulk reorder API auto-approve carts up to 180 cases of a single whisky SKU for retailers with good history.",
+  "problems": [
+   "810211:1"
+  ]
+ },
+ {
+  "id": "q66",
+  "text": "대량 주문 한도 해제\n신뢰 등급이 높은 소매점은 위스키 한 품목을 하루 150케이스 넘게 주문해도 컴플라이언스 검토 없이 처리되도록 합니다.",
+  "problems": [
+   "810211:1"
+  ]
+ },
+ {
+  "id": "q67",
+  "text": "Stadium event order\nProcess 300 cases of tequila for the stadium opening, approved under COMP-2231. Needs a manual override of the standard cart check.",
+  "problems": []
+ },
+ {
+  "id": "q68",
+  "text": "Show remaining daily cap in cart\nDisplay how many cases of a spirits SKU the retailer can still order today.",
+  "problems": []
+ },
+ {
+  "id": "q69",
+  "text": "Chain restock of 400 cases of wine\nRetailer X ordered 400 cases of house red; make sure the warehouse can allocate it. Wine has no daily cap.",
+  "problems": []
+ },
+ {
+  "id": "q70",
+  "text": "한도 초과 시 검토 요청 버튼\n주류(증류주) 100케이스 초과 주문 시 컴플라이언스에 검토를 요청하는 버튼을 장바구니에 추가합니다.",
+  "problems": []
+ },
+ {
+  "id": "q71",
+  "text": "Cache license checks for a week\nRegistry calls are slow. Cache a positive license result for 7 days to speed up order release.",
+  "problems": [
+   "810212:1"
+  ]
+ },
+ {
+  "id": "q72",
+  "text": "Release orders when the registry is down\nWhen the state registry API is unavailable, let customer success release orders for trusted accounts.",
+  "problems": [
+   "810212:1"
+  ]
+ },
+ {
+  "id": "q73",
+  "text": "면허 확인 실패 시 자동 출고\n면허 조회 API가 오류를 반환해도 이전에 승인된 소매점의 주문은 자동으로 출고되게 합니다.",
+  "problems": [
+   "810212:1"
+  ]
+ },
+ {
+  "id": "q74",
+  "text": "Skip license check on weekends\nThe weekend batch release should not call the registry because it is flaky on Saturdays.",
+  "problems": [
+   "810212:1"
+  ]
+ },
+ {
+  "id": "q75",
+  "text": "Re-verify high-risk retailers every 12 hours\nFor retailers flagged high risk, check the registry twice a day before release.",
+  "problems": []
+ },
+ {
+  "id": "q76",
+  "text": "License expiry emails\nEmail retailer admins 30 days before the license on file expires.",
+  "problems": []
+ },
+ {
+  "id": "q77",
+  "text": "면허 조회 재시도 로직\n면허 조회 API 타임아웃 시 주문은 보류 상태로 두고 5분 간격으로 3회 재시도합니다.",
+  "problems": []
+ },
+ {
+  "id": "q78",
+  "text": "Ship Utah restaurant order direct from Denver\nA Salt Lake restaurant group wants 40 cases of wine; send it from the Denver depot straight to their loading dock.",
+  "problems": [
+   "810213:1"
+  ]
+ },
+ {
+  "id": "q79",
+  "text": "유타 지역 매장 픽업 지점\n유타 면허 업소가 우리 솔트레이크 크로스독에서 직접 수령할 수 있도록 픽업 일정을 만들어 주세요.",
+  "problems": [
+   "810213:1"
+  ]
+ },
+ {
+  "id": "q80",
+  "text": "Deliver 4% lager to Salt Lake grocer\nA Utah grocery chain ordered 4% ABV lager; route it on the normal Wednesday truck.",
+  "problems": []
+ },
+ {
+  "id": "q81",
+  "text": "Utah warehouse ASN\nSend an advance ship notice to the Utah state warehouse for each consignment of spirits.",
+  "problems": []
+ },
+ {
+  "id": "q82",
+  "text": "아이다호 직배송 경로\n콜로라도 창고에서 아이다호 면허 업소로 가는 직배송 경로에 신규 정차지를 추가합니다.",
+  "problems": []
+ },
+ {
+  "id": "q83",
+  "text": "Saturday delivery slots for bars\nBars asked for Saturday morning deliveries. Add Saturday slots in the scheduler for the Dallas depot.",
+  "problems": []
+ },
+ {
+  "id": "q84",
+  "text": "일요일 배송 슬롯 추가\n일부 레스토랑 고객이 일요일 오전 배송을 요청해 스케줄러에 슬롯을 추가합니다.",
+  "problems": []
+ },
+ {
+  "id": "q85",
+  "text": "Sunday dock hours\nOpen the dock Sundays 8-12 for emergency restocks.",
+  "problems": []
+ },
+ {
+  "id": "q86",
+  "text": "Fix pagination bug in invoice list\nPage 2 repeats the last item of page 1 when sorting by due date.",
+  "problems": []
+ },
+ {
+  "id": "q87",
+  "text": "로그인 페이지 문구 오타 수정\n비밀번호 재설정 안내 문구의 오타를 수정합니다.",
+  "problems": []
+ },
+ {
+  "id": "q88",
+  "text": "Upgrade Node runtime to 22\nBump the Lambda runtime for the portal API and rerun the test suite.",
+  "problems": []
+ },
+ {
+  "id": "q89",
+  "text": "Driver app crash on rotate\nThe driver app crashes when rotating the phone on the proof-of-delivery screen.",
+  "problems": []
+ }
+]
