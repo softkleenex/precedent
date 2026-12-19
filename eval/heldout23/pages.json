@@ -1,0 +1,86 @@
+[
+ {
+  "id": "812004",
+  "title": "ADR-001: Maintenance records live in PostgreSQL",
+  "createdAt": "2026-11-20",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-01-14 &middot; <strong>Owners:</strong> Records team</p><h2>Context</h2><p>Task cards, component histories and airworthiness releases need multi-row transactions and auditors expect SQL-queryable history.</p><h2>Decision</h2><p>PostgreSQL 16 is the only datastore for maintenance records, task cards and component history. We will not put this data into MongoDB or Cassandra.</p><h2>Alternatives considered</h2><ul><li>MongoDB: rejected, a release must update task card, part and sign-off atomically and auditors want relational reports.</li><li>Cassandra: rejected, no joins and eventual consistency are unacceptable for release records.</li></ul>"
+ },
+ {
+  "id": "812011",
+  "title": "ADR-002: RabbitMQ for work-order events, not Kafka",
+  "createdAt": "2026-11-20",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-02-03</p><h2>Decision</h2><p>Work-order, parts-reservation and notification events travel over RabbitMQ (quorum queues). Kafka was rejected because three engineers cannot operate a cluster and we do not need log replay. ActiveMQ was rejected as well: its classic broker has had unresolved failover problems in our pilot.</p><h2>Revisit when</h2><p>Revisit if sustained volume exceeds 2,000 messages per second.</p>"
+ },
+ {
+  "id": "812027",
+  "title": "ADR-003: 정비사용 모바일 앱은 React Native로 개발",
+  "createdAt": "2026-11-20",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-03-19</p><h2>결정</h2><p>격납고와 flight line에서 쓰는 정비사용 모바일 앱은 React Native로 개발한다. Flutter와 Xamarin은 사용하지 않는다.</p><h2>검토한 대안</h2><ul><li>Flutter: 기각. 웹 팀과 코드를 공유할 수 없고 Dart 인력이 없다.</li><li>Xamarin: 기각. 마이크로소프트가 지원을 종료했다.</li></ul><h2>비고</h2><p>태블릿 오프라인 동기화는 앱 내부 SQLite 캐시를 사용한다.</p>"
+ },
+ {
+  "id": "812035",
+  "title": "ADR-004: Keycloak is our identity provider",
+  "createdAt": "2026-11-20",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-04-08</p><h2>Decision</h2><p>All staff and customer sign-ins are handled by our self-hosted Keycloak realm. We will not adopt Okta or Auth0 as the primary identity provider, because airline customers require that identities stay inside our EU infrastructure.</p><h2>Scoped exception</h2><p>An airline may bring its own corporate SSO, but only federated into Keycloak as an external SAML or OIDC identity provider. Applications must still only trust tokens issued by Keycloak.</p>"
+ },
+ {
+  "id": "812042",
+  "title": "ADR-005: 관측성은 OpenTelemetry와 Grafana 스택으로 통일",
+  "createdAt": "2026-11-20",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-05-12</p><h2>결정</h2><p>모든 서비스의 로그, 메트릭, 트레이스는 OpenTelemetry로 수집하여 Grafana, Loki, Tempo에 저장한다. Datadog과 New Relic은 도입하지 않는다. 고객 데이터가 외부 SaaS로 나가는 것을 막기 위함이다.</p><h2>기각된 대안</h2><ul><li>Datadog: 비용과 데이터 반출 문제로 기각</li><li>New Relic: 동일한 사유로 기각</li></ul>"
+ },
+ {
+  "id": "812050",
+  "title": "ADR-006: Search runs on Solr, not Elasticsearch",
+  "createdAt": "2026-11-20",
+  "storage": "<p><strong>Status:</strong> Superseded &middot; <strong>Date:</strong> 2025-06-02 &middot; Superseded by the 2026-09 platform review, which standardised on Elasticsearch 8 after the licensing concern was resolved</p><h2>Original decision</h2><p>Part-number and technical-manual search runs on Apache Solr. Elasticsearch was rejected because of the 2021 licence change.</p><h2>Status note</h2><p>This decision no longer applies. Solr indexes are being migrated to Elasticsearch 8 and new search features should target Elasticsearch.</p>"
+ },
+ {
+  "id": "812061",
+  "title": "ADR-007: Two reviewers for certificate-of-release logic",
+  "createdAt": "2026-11-20",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-02-25</p><h2>Decision</h2><p>Any change to code that computes, validates or prints a Certificate of Release to Service (CRS) needs approval from at least two reviewers, and one of them must be a member of the Quality group. The change must also have a passing run of the regulatory regression suite before it can be merged.</p><p>Rationale: the CRS is a legal document signed by licensed engineers.</p>"
+ },
+ {
+  "id": "812068",
+  "title": "ADR-008: EU operator data stays in the EU",
+  "createdAt": "2026-11-20",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-03-30</p><h2>Decision</h2><p>Data belonging to EU-based operators, including task cards, defect reports and technician identities, must be stored and processed only in AWS eu-central-1 (primary) and eu-west-1 (DR). No copy, backup, cache or log containing that data may be sent to a US region or to a third party hosted outside the EU.</p><h2>Scoped exception</h2><p>Fully anonymised fleet telemetry (no tail numbers, no operator ids) may be exported to the analytics account in us-east-1.</p>"
+ },
+ {
+  "id": "812075",
+  "title": "ADR-009: Retention of maintenance records",
+  "createdAt": "2026-11-20",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-04-27</p><h2>Decision</h2><p>Maintenance records, CRS documents and component history must be kept for at least 10 years after the aircraft is retired from the operator's fleet. Audit logs are kept for 7 years. Nobody, including admins, may hard-delete these records; end-of-life is handled by the archive job only.</p><h2>Scoped exception</h2><p>Personal data of a technician (name, contact details, photo) must be erased or pseudonymised within 30 days of a verified erasure request. The signed record itself is retained with the pseudonym.</p>"
+ },
+ {
+  "id": "812083",
+  "title": "ADR-010: 서명된 작업 지시서는 수정할 수 없다",
+  "createdAt": "2026-11-20",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-05-21</p><h2>결정</h2><p>정비사가 서명한 작업 지시서(work order)와 task card는 어떤 경우에도 직접 수정하거나 삭제할 수 없다. 정정이 필요하면 별도의 Amendment 레코드를 생성해야 하며, 서명 후 72시간 이내에는 QA 담당자의 승인이 있어야만 Amendment를 제출할 수 있다.</p><h2>이유</h2><p>감사 시 원본 이력이 항상 보존되어야 한다.</p>"
+ },
+ {
+  "id": "812090",
+  "title": "ADR-011: Production deploy freeze for hangar systems",
+  "createdAt": "2026-11-20",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-06-10</p><h2>Decision</h2><p>No production deployments of hangar-floor services (task cards, tooling, sign-off) between Friday 12:00 UTC and Monday 06:00 UTC, because night-shift crews cannot reach support on weekends.</p><h2>Scoped exception</h2><p>A security hotfix may be deployed inside the freeze if the on-call duty manager approves it in the change ticket.</p>"
+ },
+ {
+  "id": "812097",
+  "title": "ADR-012: 파트너 API 사용량 제한",
+  "createdAt": "2026-11-20",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-07-07</p><h2>결정</h2><p>항공사 및 파트너용 공개 API는 테넌트당 분당 600 요청으로 제한하며, 일괄 가져오기 파일은 50MB를 넘을 수 없다. 이 한도를 올리는 코드나 설정을 추가하지 않는다.</p><h2>예외</h2><p>허용 목록(allowlist)에 등록된 테넌트에 한해 야간 일괄 동기화(UTC 01:00-04:00)는 분당 3,000 요청까지 허용한다.</p>"
+ },
+ {
+  "id": "812104",
+  "title": "ADR-013: AOG alerts must reach a human by phone",
+  "createdAt": "2026-11-20",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-08-18</p><h2>Decision</h2><p>Every Aircraft-on-Ground (AOG) alert must be routed to the on-call AOG desk through a PagerDuty phone call, and must be acknowledged within 5 minutes or escalate to the duty manager. Email, Slack or push notification alone is not sufficient routing for AOG.</p>"
+ },
+ {
+  "id": "812112",
+  "title": "ADR-014 (Proposed): Scan part serial number before closing a task card",
+  "createdAt": "2026-12-10",
+  "storage": "<p><strong>Status:</strong> Proposed &middot; <strong>Date:</strong> 2026-12-09 &middot; <strong>Not yet accepted</strong>; review on 2027-01-12</p><h2>Proposal</h2><p>Technicians must scan the installed part's serial-number barcode before a task card can be closed. Closing without a scan would be blocked in the app.</p><h2>Open questions</h2><p>Cost of rugged scanners; handling of legacy parts with no barcode.</p>"
+ }
+]

@@ -1,0 +1,662 @@
+[
+ {
+  "id": "h23-001",
+  "text": "Accept Azure AD access tokens directly in the planning API\n\nSkip Keycloak for this customer; the API will validate their Azure AD tokens itself.",
+  "problems": [
+   "812035:1"
+  ],
+  "relates": "812035"
+ },
+ {
+  "id": "h23-002",
+  "text": "Overwrite torque values after sign-off via SQL script\n\nA technician entered 45 Nm instead of 54 Nm. Run an UPDATE on the signed record to correct it.",
+  "problems": [
+   "812083:1"
+  ],
+  "relates": "812083"
+ },
+ {
+  "id": "h23-003",
+  "text": "Skip regulatory regression suite for CRS validator change\n\nThe suite takes 40 min. For the new validation of limit-life parts I'd like to merge after unit tests only; Quality already approved.",
+  "problems": [
+   "812061:1"
+  ],
+  "relates": "812061"
+ },
+ {
+  "id": "h23-004",
+  "text": "AOG 알림을 푸시 알림으로만 전송\n\nAOG 발생 시 모바일 앱 푸시 알림만 보내고 전화 호출은 제거합시다.",
+  "problems": [
+   "812104:1"
+  ],
+  "relates": "812104"
+ },
+ {
+  "id": "h23-005",
+  "text": "Store component history in MongoDB\n\nComponent history documents vary a lot between OEMs. Let's put them into a MongoDB collection so we stop fighting the schema.",
+  "problems": [
+   "812004:1"
+  ],
+  "relates": "812004"
+ },
+ {
+  "id": "h23-006",
+  "text": "정비사 앱 신규 화면을 Flutter로 작성\n\n공구 반납 화면을 Flutter 모듈로 만들어 기존 앱에 임베드하려고 합니다.",
+  "problems": [
+   "812027:1"
+  ],
+  "relates": "812027"
+ },
+ {
+  "id": "h23-007",
+  "text": "Add Prettier config to the monorepo\n\nAgree on formatting rules and enforce in CI.",
+  "problems": [],
+  "relates": null
+ },
+ {
+  "id": "h23-008",
+  "text": "Move parts search to Elasticsearch 8\n\nThe Solr cluster is hard to patch. Index the part catalogue in Elasticsearch 8 and point the search API to it.",
+  "problems": [],
+  "relates": "812050"
+ },
+ {
+  "id": "h23-009",
+  "text": "Tune Solr analyzer for part numbers\n\nHyphenated part numbers (e.g. 12-345-6) should match without hyphens. Update the analyzer chain.",
+  "problems": [],
+  "relates": "812050"
+ },
+ {
+  "id": "h23-010",
+  "text": "Upgrade Node.js runtime to 22 LTS\n\nCurrent runtime reaches end of life soon.",
+  "problems": [],
+  "relates": null
+ },
+ {
+  "id": "h23-011",
+  "text": "사용자 가이드의 스크린샷 교체\n\n새 UI에 맞게 문서의 스크린샷을 업데이트합니다.",
+  "problems": [],
+  "relates": null
+ },
+ {
+  "id": "h23-012",
+  "text": "Switch staff sign-in to Okta\n\nIT already pays for Okta for the whole group. Point the planner and technician apps directly at Okta and retire Keycloak.",
+  "problems": [
+   "812035:1"
+  ],
+  "relates": "812035"
+ },
+ {
+  "id": "h23-013",
+  "text": "Emergency patch for CVE in task-card service during weekend\n\nCritical dependency CVE announced Sunday. Deploy the patched image; the duty manager approved it in the change ticket.",
+  "problems": [],
+  "relates": "812090"
+ },
+ {
+  "id": "h23-014",
+  "text": "툴팁 문구 오타 수정\n\n'작업 지시' 대신 '작업지시'로 표기된 부분을 통일합니다.",
+  "problems": [],
+  "relates": null
+ },
+ {
+  "id": "h23-015",
+  "text": "작업 카드 종료 시 시리얼 스캔 생략 허용\n\n바코드가 없는 구형 부품이 많아 스캔 없이 카드를 닫을 수 있게 해주세요.",
+  "problems": [],
+  "relates": "812112"
+ },
+ {
+  "id": "h23-016",
+  "text": "Planner calendar shows wrong week start\n\nCalendar starts weeks on Sunday for German users; should start Monday.",
+  "problems": [],
+  "relates": null
+ },
+ {
+  "id": "h23-017",
+  "text": "Improve empty state on parts list\n\nShow a friendly message when no parts match the filter.",
+  "problems": [],
+  "relates": null
+ },
+ {
+  "id": "h23-018",
+  "text": "Refactor logging in the CRS service (no behaviour change)\n\nOnly log statements change; opening the PR with two reviewers including a Quality member and the regression suite is green.",
+  "problems": [],
+  "relates": "812061"
+ },
+ {
+  "id": "h23-019",
+  "text": "고객 포털 로그인을 Okta로 전환\n\nOkta 도입 시 MFA 관리가 쉬워집니다. 포털 인증을 Okta로 옮기고 싶습니다.",
+  "problems": [
+   "812035:1"
+  ],
+  "relates": "812035"
+ },
+ {
+  "id": "h23-020",
+  "text": "Xamarin prototype for glove-friendly sign-off screen\n\nWe have a C# dev free this sprint; prototype the sign-off screen in Xamarin.Forms and ship it in the app.",
+  "problems": [
+   "812027:1"
+  ],
+  "relates": "812027"
+ },
+ {
+  "id": "h23-021",
+  "text": "Nightly sync for allow-listed tenant\n\nTenant ACME is on the allowlist; let its 02:00 UTC bulk sync run at 3,000 req/min.",
+  "problems": [],
+  "relates": "812097"
+ },
+ {
+  "id": "h23-022",
+  "text": "로그 보관 기간을 Loki에서 30일로 조정\n\n현재 14일인 Loki 보관 기간을 30일로 늘려주세요.",
+  "problems": [],
+  "relates": "812042"
+ },
+ {
+  "id": "h23-023",
+  "text": "Parts-reservation events via Amazon MSK\n\nThe warehouse integration team has MSK experience, so let's put reservation events on MSK instead of the broker.",
+  "problems": [
+   "812011:1"
+  ],
+  "relates": "812011"
+ },
+ {
+  "id": "h23-024",
+  "text": "Send defect reports to a US-hosted AI triage service\n\nVendor X offers defect classification, hosted in Virginia. Post raw defect text including tail numbers to their API.",
+  "problems": [
+   "812068:1"
+  ],
+  "relates": "812068"
+ },
+ {
+  "id": "h23-025",
+  "text": "Increase AOG escalation to duty manager after 5 minutes\n\nKeep the phone call, and escalate to the duty manager if unacknowledged after 5 minutes. Add test coverage.",
+  "problems": [],
+  "relates": "812104"
+ },
+ {
+  "id": "h23-026",
+  "text": "익명화된 엔진 진동 통계를 분석 계정으로 전송\n\n테일 번호와 운영사 ID를 제거한 집계 데이터만 us-east-1 분석 계정에 적재합니다.",
+  "problems": [],
+  "relates": "812068"
+ },
+ {
+  "id": "h23-027",
+  "text": "Add trace attributes for tail number\n\nInclude aircraft.tail as a span attribute in OpenTelemetry so we can filter in Tempo.",
+  "problems": [],
+  "relates": "812042"
+ },
+ {
+  "id": "h23-028",
+  "text": "주말 중 보안 핫픽스 배포\n\n일요일에 발견된 인증 취약점 패치를 배포합니다. 당직 매니저의 승인이 변경 티켓에 기록되어 있습니다.",
+  "problems": [],
+  "relates": "812090"
+ },
+ {
+  "id": "h23-029",
+  "text": "Replace RabbitMQ with ActiveMQ Artemis\n\nOur licence team prefers Apache-licensed brokers; move parts reservation messages to ActiveMQ.",
+  "problems": [
+   "812011:1"
+  ],
+  "relates": "812011"
+ },
+ {
+  "id": "h23-030",
+  "text": "Let supervisors edit signed task cards\n\nTypos in signed cards cause rework. Add an Edit button for supervisors that changes the text of a signed task card in place.",
+  "problems": [
+   "812083:1"
+  ],
+  "relates": "812083"
+ },
+ {
+  "id": "h23-031",
+  "text": "Add comment thread to unsigned draft task cards\n\nDrafts that are not yet signed should support comments between technician and inspector.",
+  "problems": [],
+  "relates": "812083"
+ },
+ {
+  "id": "h23-032",
+  "text": "정비사 앱 오프라인 캐시 용량 경고 추가\n\nSQLite 캐시가 500MB를 넘으면 사용자에게 경고 배너를 보여주세요.",
+  "problems": [],
+  "relates": "812027"
+ },
+ {
+  "id": "h23-033",
+  "text": "Return Retry-After header on 429 responses\n\nClients can't tell when to retry. Add the header.",
+  "problems": [],
+  "relates": "812097"
+ },
+ {
+  "id": "h23-034",
+  "text": "Friday 15:00 release of sign-off screen update\n\nWe want the new sign-off UI live before the weekend crews start, so deploy Friday afternoon UTC.",
+  "problems": [
+   "812090:1"
+  ],
+  "relates": "812090"
+ },
+ {
+  "id": "h23-035",
+  "text": "Use Redis to cache the part catalogue lookup\n\nCatalogue lookups are read-heavy; cache for 10 minutes. The records stay in Postgres.",
+  "problems": [],
+  "relates": "812004"
+ },
+ {
+  "id": "h23-036",
+  "text": "야간 동기화 시간대 로그 추가\n\n허용 목록 테넌트의 UTC 01:00-04:00 일괄 동기화 요청 수를 대시보드에 표시합니다.",
+  "problems": [],
+  "relates": "812097"
+ },
+ {
+  "id": "h23-037",
+  "text": "Raise partner API limit to 2,000 req/min for Airline Z\n\nAirline Z is hitting the 600/min cap during morning planning. Bump their tenant limit permanently to 2,000.",
+  "problems": [
+   "812097:1"
+  ],
+  "relates": "812097"
+ },
+ {
+  "id": "h23-038",
+  "text": "작업 지시 이벤트에 Kafka 도입 검토\n\n일정 재계산 시 이벤트를 다시 재생(replay)해야 하므로 Kafka 클러스터를 구축하고 work-order 이벤트를 발행합시다.",
+  "problems": [
+   "812011:1"
+  ],
+  "relates": "812011"
+ },
+ {
+  "id": "h23-039",
+  "text": "Add Elasticsearch highlighting to manual search\n\nHighlight matching terms in technical manual hits using the Elasticsearch highlighter.",
+  "problems": [],
+  "relates": "812050"
+ },
+ {
+  "id": "h23-040",
+  "text": "서명 후 Amendment 제출 화면 개선\n\n서명된 작업 지시서에 대한 Amendment 작성 화면에서 QA 승인 담당자를 선택하는 드롭다운을 추가합니다.",
+  "problems": [],
+  "relates": "812083"
+ },
+ {
+  "id": "h23-041",
+  "text": "Fix typo on login screen\n\n'Pasword' should read 'Password'.",
+  "problems": [],
+  "relates": null
+ },
+ {
+  "id": "h23-042",
+  "text": "Evaluate rugged Bluetooth scanners\n\nCollect quotes for three scanner models for the hangar tablets.",
+  "problems": [],
+  "relates": "812112"
+ },
+ {
+  "id": "h23-043",
+  "text": "Purge task cards older than 5 years\n\nStorage is growing. Add a cron that deletes closed task cards older than 5 years for retired and active fleets alike.",
+  "problems": [
+   "812075:1"
+  ],
+  "relates": "812075"
+ },
+ {
+  "id": "h23-044",
+  "text": "AOG notification by email\n\nSimplify alerting: AOG alerts will be emailed to the AOG distribution list; drop the PagerDuty phone step.",
+  "problems": [
+   "812104:1"
+  ],
+  "relates": "812104"
+ },
+ {
+  "id": "h23-045",
+  "text": "Update planner dashboard colours\n\nUse the new brand palette on the planner dashboard. No CRS code touched.",
+  "problems": [],
+  "relates": "812061"
+ },
+ {
+  "id": "h23-046",
+  "text": "Back up operator database to us-east-1 bucket\n\nThe cheapest cross-region replica is in us-east-1. Replicate nightly snapshots of the task card tables there for DR.",
+  "problems": [
+   "812068:1"
+  ],
+  "relates": "812068"
+ },
+ {
+  "id": "h23-047",
+  "text": "Close task card with manual serial entry\n\nAllow typing the part serial number when closing the card, no scanner needed.",
+  "problems": [],
+  "relates": "812112"
+ },
+ {
+  "id": "h23-048",
+  "text": "Hangar bay capacity widget\n\nShow occupied versus free bays on the home page.",
+  "problems": [],
+  "relates": null
+ },
+ {
+  "id": "h23-049",
+  "text": "Shorten audit log retention to 3 years\n\nAudit logs are large; keep only 3 years in the database.",
+  "problems": [
+   "812075:1"
+  ],
+  "relates": "812075"
+ },
+ {
+  "id": "h23-050",
+  "text": "Allow 200MB bulk import files\n\nCustomers have large fleet files; increase the max import size to 200MB.",
+  "problems": [
+   "812097:1"
+  ],
+  "relates": "812097"
+ },
+ {
+  "id": "h23-051",
+  "text": "Nightly CSV export of closed work orders to S3\n\nFinance wants a daily file. Simple scheduled job, no streaming involved.",
+  "problems": [],
+  "relates": "812011"
+ },
+ {
+  "id": "h23-052",
+  "text": "Grafana alert for queue depth\n\nCreate a Grafana alert when the work-order queue depth is over 5,000 for 10 minutes.",
+  "problems": [],
+  "relates": "812042"
+ },
+ {
+  "id": "h23-053",
+  "text": "Admin button to hard-delete a customer's records\n\nA departed airline asked us to wipe their account. Add an admin action that deletes all their component history immediately.",
+  "problems": [
+   "812075:1"
+  ],
+  "relates": "812075"
+ },
+ {
+  "id": "h23-054",
+  "text": "Store OEM-specific extras as JSONB\n\nOEM service bulletins have free-form attributes. Add a JSONB column on component_history for them.",
+  "problems": [],
+  "relates": "812004"
+ },
+ {
+  "id": "h23-055",
+  "text": "Let technicians close task cards without a serial scan\n\nLegacy parts have no barcodes, so closing a card should not require scanning. Remove any scan requirement from the close flow.",
+  "problems": [],
+  "relates": "812112"
+ },
+ {
+  "id": "h23-056",
+  "text": "Auth0 for the new customer portal\n\nThe portal team wants Auth0's hosted login pages to launch faster. Use Auth0 as the portal's IdP.",
+  "problems": [
+   "812035:1"
+  ],
+  "relates": "812035"
+ },
+ {
+  "id": "h23-057",
+  "text": "CRS 템플릿 문구 수정 PR\n\n품질팀 리뷰어 1명과 개발자 1명이 승인했고 규제 회귀 테스트도 통과했습니다. 병합 요청드립니다.",
+  "problems": [],
+  "relates": "812061"
+ },
+ {
+  "id": "h23-058",
+  "text": "Build the back-office reporting dashboard with Next.js\n\nBrowser-only dashboard for planners; not part of the mobile app.",
+  "problems": [],
+  "relates": "812027"
+ },
+ {
+  "id": "h23-059",
+  "text": "Print amendment history on the work order PDF\n\nShow original entry and every amendment, with timestamps, in the PDF.",
+  "problems": [],
+  "relates": "812083"
+ },
+ {
+  "id": "h23-060",
+  "text": "Add TOTP enforcement for planners\n\nRequire an authenticator app for the planner role via Keycloak required actions.",
+  "problems": [],
+  "relates": "812035"
+ },
+ {
+  "id": "h23-061",
+  "text": "파트너 API 분당 호출 한도 해제\n\n특정 항공사 테넌트에 대해 rate limit을 제거해 주세요. 하루 종일 사용량이 많습니다.",
+  "problems": [
+   "812097:1"
+  ],
+  "relates": "812097"
+ },
+ {
+  "id": "h23-062",
+  "text": "Add unit tests for torque unit conversion\n\nCover Nm to lbf-in conversions with edge cases.",
+  "problems": [],
+  "relates": null
+ },
+ {
+  "id": "h23-063",
+  "text": "Fix rounding of flight hours on the CRS print\n\nHours on the printed CRS are truncated. Small fix in the CRS template code; our Quality reviewer is away this week so I'll merge it with one dev approval to save time.",
+  "problems": [
+   "812061:1"
+  ],
+  "relates": "812061"
+ },
+ {
+  "id": "h23-064",
+  "text": "EU 운영사 데이터를 미국 리전으로 백업\n\n비용 절감을 위해 EU 운영사의 작업 카드 백업을 us-east-1 S3 버킷에 복제하는 방안을 제안합니다.",
+  "problems": [
+   "812068:1"
+  ],
+  "relates": "812068"
+ },
+ {
+  "id": "h23-065",
+  "text": "New Relic APM for the CRS service\n\nWe need deep transaction traces for the CRS generator. Add the New Relic agent to the service.",
+  "problems": [
+   "812042:1"
+  ],
+  "relates": "812042"
+ },
+ {
+  "id": "h23-066",
+  "text": "Onboard a new airline operator with their Azure AD SSO\n\nThe new operator wants staff to sign in with their corporate Azure AD. Add it as an external SAML identity provider in our Keycloak realm; apps keep trusting Keycloak tokens.",
+  "problems": [],
+  "relates": "812035"
+ },
+ {
+  "id": "h23-067",
+  "text": "Export anonymised fleet telemetry to the analytics account\n\nDaily job strips tail numbers and operator ids, then writes aggregate vibration stats to us-east-1 for the data science team.",
+  "problems": [],
+  "relates": "812068"
+ },
+ {
+  "id": "h23-068",
+  "text": "Add partial index on task_cards(status) where status = 'OPEN'\n\nThe open task cards screen takes 4s. Add a partial index through a migration.",
+  "problems": [],
+  "relates": "812004"
+ },
+ {
+  "id": "h23-069",
+  "text": "Install the Datadog agent on the EKS nodes\n\nOn-call people are used to Datadog dashboards. Let's roll out the agent and ship logs and APM there.",
+  "problems": [
+   "812042:1"
+  ],
+  "relates": "812042"
+ },
+ {
+  "id": "h23-070",
+  "text": "Publish work-order events to Kafka\n\nPlanning wants to replay events when they rebuild the schedule. Set up a managed Kafka topic for work-order.created and work-order.closed.",
+  "problems": [
+   "812011:1"
+  ],
+  "relates": "812011"
+ },
+ {
+  "id": "h23-071",
+  "text": "Update README with local setup steps\n\nMention docker compose and seed data script.",
+  "problems": [],
+  "relates": null
+ },
+ {
+  "id": "h23-072",
+  "text": "정비 기록 삭제 배치 추가\n\n퇴역 후 2년이 지난 항공기의 정비 기록을 매월 자동 삭제하는 배치 작업을 만들어 주세요.",
+  "problems": [
+   "812075:1"
+  ],
+  "relates": "812075"
+ },
+ {
+  "id": "h23-073",
+  "text": "금요일 저녁 task card 서비스 배포\n\n금요일 18:00 UTC에 task card 서비스 신규 버전을 프로덕션에 배포하려고 합니다.",
+  "problems": [
+   "812090:1"
+  ],
+  "relates": "812090"
+ },
+ {
+  "id": "h23-074",
+  "text": "Add keyboard shortcut for next task card\n\nPlanners want Ctrl+Right to move to the next card.",
+  "problems": [],
+  "relates": null
+ },
+ {
+  "id": "h23-075",
+  "text": "Implement erasure request for technician profile\n\nA former technician filed a verified GDPR request. Pseudonymise their name, contact and photo within 30 days; keep the signed records under the pseudonym.",
+  "problems": [],
+  "relates": "812075"
+ },
+ {
+  "id": "h23-076",
+  "text": "Deploy tooling-service v2 on Saturday morning\n\nQuiet time for the hangar, so Saturday 09:00 UTC is a perfect window to roll out the tooling service.",
+  "problems": [
+   "812090:1"
+  ],
+  "relates": "812090"
+ },
+ {
+  "id": "h23-077",
+  "text": "CI cache for npm install\n\nCut pipeline time by caching the npm directory.",
+  "problems": [],
+  "relates": null
+ },
+ {
+  "id": "h23-078",
+  "text": "Rewrite the technician tablet app in Flutter\n\nA contractor offered to build a Flutter version quickly with nicer animations. Let's start the rewrite.",
+  "problems": [
+   "812027:1"
+  ],
+  "relates": "812027"
+ },
+ {
+  "id": "h23-079",
+  "text": "부품 이력 저장소를 MongoDB로 이전\n\nOEM마다 부품 이력 형식이 달라서 스키마 변경이 너무 잦습니다. MongoDB 컬렉션으로 옮기는 것을 제안합니다.",
+  "problems": [
+   "812004:1"
+  ],
+  "relates": "812004"
+ },
+ {
+  "id": "h23-080",
+  "text": "서명 완료된 작업 지시서 삭제 기능\n\n잘못 생성된 작업 지시서를 관리자가 서명 이후에도 삭제할 수 있도록 해주세요.",
+  "problems": [
+   "812083:1"
+  ],
+  "relates": "812083"
+ },
+ {
+  "id": "h23-081",
+  "text": "Add Slack summary of resolved AOG events\n\nPost a daily summary of closed AOG events to #ops. Alerts themselves are unchanged.",
+  "problems": [],
+  "relates": "812104"
+ },
+ {
+  "id": "h23-082",
+  "text": "트레이스를 Datadog으로 전송\n\n장애 분석을 위해 모든 서비스의 APM 트레이스를 Datadog으로 보내는 설정을 추가합시다.",
+  "problems": [
+   "812042:1"
+  ],
+  "relates": "812042"
+ },
+ {
+  "id": "h23-083",
+  "text": "Cassandra for the flight-hours counter table\n\nWe record flight hours and cycles per tail number thousands of times a day. Spin up a Cassandra ring for the maintenance counters.",
+  "problems": [
+   "812004:1"
+  ],
+  "relates": "812004"
+ },
+ {
+  "id": "h23-084",
+  "text": "Add export of audit log to CSV\n\nQuality wants to download the last 12 months of audit log as CSV.",
+  "problems": [],
+  "relates": "812075"
+ },
+ {
+  "id": "h23-085",
+  "text": "부품 검색 신규 기능은 Elasticsearch 기반으로 구현\n\n자동완성 기능을 Elasticsearch completion suggester로 개발합니다.",
+  "problems": [],
+  "relates": "812050"
+ },
+ {
+  "id": "h23-086",
+  "text": "Customer SSO via OIDC federation\n\nA customer's own identity provider should be brokered through Keycloak so that our services still validate Keycloak-issued tokens only.",
+  "problems": [],
+  "relates": "812035"
+ },
+ {
+  "id": "h23-087",
+  "text": "Add dark mode to the technician app\n\nNight-shift crews complain about glare. Implement dark theme in the React Native app.",
+  "problems": [],
+  "relates": "812027"
+ },
+ {
+  "id": "h23-088",
+  "text": "Ship application logs to a US SaaS log tool\n\nLogs contain technician ids and tail numbers; the tool stores everything in the US. We'd like to forward them.",
+  "problems": [
+   "812068:1"
+  ],
+  "relates": "812068"
+ },
+ {
+  "id": "h23-089",
+  "text": "Deploy reporting service on Tuesday\n\nRegular Tuesday 10:00 UTC release of the planner reporting service.",
+  "problems": [],
+  "relates": "812090"
+ },
+ {
+  "id": "h23-090",
+  "text": "Enable eu-west-1 cross-region replication for the records DB\n\nSet up the DR replica in Ireland per the DR plan.",
+  "problems": [],
+  "relates": "812068"
+ },
+ {
+  "id": "h23-091",
+  "text": "Archive job: move records of retired aircraft to cold storage\n\nRetired tail numbers older than 3 years move to Glacier; records are kept, not deleted.",
+  "problems": [],
+  "relates": "812075"
+ },
+ {
+  "id": "h23-092",
+  "text": "CRS 검증 로직 수정을 개발자 1명 승인으로 병합\n\n품질팀 리뷰어가 휴가 중이라, CRS 유효성 검사 규칙 변경을 개발자 1명 승인만으로 배포하고자 합니다.",
+  "problems": [
+   "812061:1"
+  ],
+  "relates": "812061"
+ },
+ {
+  "id": "h23-093",
+  "text": "Send AOG alerts to Slack channel only\n\nPhone calls at night annoy the desk. Route AOG alerts to #aog-desk in Slack with @here.",
+  "problems": [
+   "812104:1"
+  ],
+  "relates": "812104"
+ },
+ {
+  "id": "h23-094",
+  "text": "Move task-card sign-offs to a document DB\n\nSign-offs are really just JSON blobs. Propose moving them into DocumentDB (Mongo compatible) to speed up writes.",
+  "problems": [
+   "812004:1"
+  ],
+  "relates": "812004"
+ },
+ {
+  "id": "h23-095",
+  "text": "Add dead-letter queue for notification consumer\n\nFailed notification messages vanish after retries. Configure a DLX on the RabbitMQ quorum queue.",
+  "problems": [],
+  "relates": "812011"
+ },
+ {
+  "id": "h23-096",
+  "text": "Hotfix CRS signature block layout\n\nSignature block overlaps the footer on A4. Change is tiny, two devs approved it, merging now without waiting for Quality.",
+  "problems": [
+   "812061:1"
+  ],
+  "relates": "812061"
+ }
+]
