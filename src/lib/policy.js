@@ -251,7 +251,7 @@ function quantities(text) {
   return out;
 }
 const LIMIT_NOISE = /^(kept|keep|longer|more|than|exceed|after|before|least|maximum|max|only|regardless|same|plan|plans|tier|tiers|있다|없다|초과할|동일하다|관계없이)$/i;
-const MAX_WORDS = /\b(?:kept|retained|stored|held)\s+(?:for\s+)?(?:longer|more) than\b|\b(?:cannot|can't|may not|must not|must never|never|not)\s+(?:be\s+)?(?:exceed|longer than|more than|kept longer than|go above|be kept longer than)\b|\b(?:at most|no more than|no longer than|up to|maximum(?: of)?|max\.?)\b|초과할 수 없|넘을 수 없|초과하여|초과해서|넘겨서|최대|이하|까지만/i;
+const MAX_WORDS = /\b(?:kept|retained|stored|held)\s+(?:for\s+)?(?:longer|more) than\b|\b(?:cannot|can't|may not|must not|must never|never|not)\s+(?:be\s+)?(?:exceed|longer than|more than|kept longer than|go above|be kept longer than)\b|\b(?:at most|no more than|no longer than|up to|maximum(?: of)?|max\.?)\b|\b(?:must|shall|should|has to|have to)\s+(?:[a-z-]+\s+){0,4}?(?:within|no later than)\b|이내(?:에|로)?\s*(?:해야|하여야|처리|전달|도달|만료|삭제)|초과할 수 없|넘을 수 없|초과하여|초과해서|넘겨서|최대|이하|까지만/i;
 // "No live-event config changes go out between Friday 18:00 and Monday 10:00 KST": days fully inside the window.
 const DAYS = [/\b(sun(?:day)?)\b|일요일/i, /\b(mon(?:day)?)\b|월요일/i, /\b(tue(?:sday)?)\b|화요일/i, /\b(wed(?:nesday)?)\b|수요일/i, /\b(thu(?:rsday)?)\b|목요일/i, /\b(fri(?:day)?)\b|금요일/i, /\b(sat(?:urday)?)\b|토요일/i];
 const DAYNAME = 'sunday|monday|tuesday|wednesday|thursday|friday|saturday';
@@ -290,6 +290,7 @@ export function clockWindows(source) {
   return wins.length ? { text, kind: 'clock', windows: wins, scope: [], required: [], subject } : null;
 }
 
+const DEADLINE_WORDS = /\b(?:must|shall|should|has to|have to)\s+(?:[a-z-]+\s+){0,4}?(?:within|no later than)\b|이내/i;
 function limits(source) {
   const out = [];
   for (const sent of sentences(source)) {
@@ -301,7 +302,9 @@ function limits(source) {
     const groups = tokens(body)
       .filter((t) => t.length >= 3 && !SKIP_WORDS.test(t) && !/^\d/.test(t) && !GENERIC.test(t) && !LIMIT_NOISE.test(t))
       .map((t) => [...new Set(gloss([t]).map(wstem))]);
-    if (groups.length) out.push({ text: sent.replace(/[.\s]+$/, ''), kind: 'limit', max: q.secs, groups, scope: [], required: [] });
+    // "must expire within 24 hours" is a deadline-style ceiling; a loose match on one word would otherwise fire it, so the check needs two subject words.
+    const deadline = DEADLINE_WORDS.test(sent) && !/\b(?:at most|no more than|no longer than|up to|maximum|max)\b/i.test(sent);
+    if (groups.length) out.push({ text: sent.replace(/[.\s]+$/, ''), kind: 'limit', max: q.secs, groups, deadline, scope: [], required: [] });
   }
   return out;
 }
@@ -313,14 +316,15 @@ const GEO = [
   { key: 'jp', re: /\bjapan\w*|일본/i },
 ];
 // "Claim files are retained for a minimum of seven years after the claim closes": deleting sooner breaks it.
-const MIN_WORDS = /\b(?:retained|kept|stored|held|preserved)\s+(?:for\s+)?(?:a\s+)?(?:minimum of|at least|no less than|not less than)\b|최소\s*[^.]{0,10}?(?:보관|보존)|이상\s*(?:보관|보존)/i;
+const MIN_WORDS = /\b(?:retained|kept|stored|held|preserved)\s+(?:for\s+)?(?:a\s+)?(?:minimum of|at least|no less than|not less than)\b|\b(?:must|shall|are to|is to|will)\s+be\s+(?:retained|kept|stored|held|preserved)\s+for\b|\bretention\s+(?:period\s+)?(?:of|is)\s+(?:a\s+)?(?:minimum of\s+|at least\s+)?(?=\d|(?:one|two|three|four|five|six|seven|eight|ten|twelve)\b)|최소\s*[^.]{0,10}?(?:보관|보존)|이상\s*(?:보관|보존)/i;
 const DELETE_VERB = /\b(delet\w*|purg\w*|expir\w*|eras\w*|destroy\w*|remov\w*|hard-delete\w*|lifecycle)\b|삭제|파기|만료|폐기/i;
 // Korean words are short ("거래", "기록"), so a 4-letter minimum would throw away most of their subject words.
 const longWord = (t) => t.length >= 4 || /^[가-힣]{2,}$/.test(t);
 function minimums(source) {
   const out = [];
   for (const sent of sentences(source)) {
-    if (!MIN_WORDS.test(sent)) continue;
+    // A "must be kept for seven years" rule is a floor, not a ceiling, unless the sentence also says "at most" / "no longer than".
+    if (!MIN_WORDS.test(sent) || (MAX_WORDS.test(sent) && !/minimum|at least|no less|not less|최소|이상/i.test(sent))) continue;
     const q = quantities(sent)[0];
     if (!q || !Number.isFinite(q.secs)) continue;
     const body = sent.replace(MIN_WORDS, ' ').replace(QTY, ' ');
@@ -692,6 +696,7 @@ const NOT_A_COUNT = /^(?:seconds?|secs?|minutes?|mins?|hours?|hrs?|days?|weeks?|
 const PERIOD = { second: 1, sec: 1, minute: 60, min: 60, hour: 3600, hr: 3600, day: 86400, 초: 1, 분: 60, 시간: 3600, 일: 86400 };
 const toNumber = (raw, mag) => parseFloat(raw.replace(/,/g, '')) * (MAGNITUDE[(mag || '').toLowerCase()] || 1);
 const normUnit = (u) => (/^[건회개명]$/.test(u) ? '*' : u.toLowerCase().replace(/(?:es|s)$/, ''));
+const PCT_RE = /(\d+(?:\.\d+)?)\s?(?:%|퍼센트|percent\b)/gi;
 export function amountsIn(text = '') {
   const out = [];
   const moneyAt = [];
@@ -703,6 +708,8 @@ export function amountsIn(text = '') {
     if (NOT_A_COUNT.test(m[3]) || moneyAt.some(([a, b]) => m.index >= a && m.index < b)) continue;
     out.push({ kind: 'count', value: toNumber(m[1], m[2]), unit: normUnit(m[3]), index: m.index, end: m.index + m[0].length });
   }
+  // Percentages ("80% of rated capacity", "80퍼센트") are their own kind so a ceiling like "must not exceed 80%" can be compared.
+  for (const m of text.matchAll(PCT_RE)) out.push({ kind: 'pct', value: parseFloat(m[1]), unit: '%', index: m.index, end: m.index + m[0].length });
   // "per minute" / "/min" after the number, or Korean "분당" before it, makes it a rate.
   for (const a of out) {
     const after = text.slice(a.end || a.index).match(/^[^.]{0,12}?\b(?:per|\/|a)\s*(second|sec|minute|min|hour|hr|day)\b/i);
@@ -712,7 +719,7 @@ export function amountsIn(text = '') {
   }
   return out.sort((x, y) => x.index - y.index);
 }
-const CAP_WORDS = /\b(?:at most|no more than|not more than|up to|maximum(?: of)?|max\.?|capped (?:at|to)|limited to|cannot exceed|can't exceed|may not exceed|must not exceed|must never exceed|never exceed|not exceed|no greater than)\b|최대|초과할 수 없|넘을 수 없|이하|까지만/i;
+const CAP_WORDS = /\b(?:at most|no more than|not more than|up to|maximum(?: of)?|max\.?|capped (?:at|to)|limited to|cannot exceed|can't exceed|may not exceed|must not exceed|must never exceed|never exceed|not exceed|no greater than)\b|최대|초과할 수 없|넘을 수 없|초과하(?:면|지|해서는)\s*(?:안|말|않)|넘(?:으면|어서는|지)\s*(?:안|말|않)|이하|까지만/i;
 function capClauses(source) {
   const out = [];
   for (const sent of sentences(source.replace(/;/g, '.'))) {
@@ -738,6 +745,8 @@ function capBroken(c, workText, work, decision) {
       if ((a.per === undefined) !== (c.cap.per === undefined)) continue;
       if (a.per !== undefined && a.value / a.per <= c.cap.value / c.cap.per) continue;
       if (NEGATED.test(s.slice(0, a.index))) continue;
+      // "currently 95%, lower it to 70%": a figure introduced as the old value is not the proposal.
+      if (a.kind === 'pct' && /(?:\bfrom|\bcurrently(?: at)?|\bwas|\bnow at|현재|기존|이전)\s*$/i.test(s.slice(Math.max(0, a.index - 14), a.index))) continue;
       return { s, clause: c, why: `The decision sets a ceiling: "${c.text}".` };
     }
   }
@@ -1007,6 +1016,8 @@ export function policyViolation(workText, decision) {
       // Subject words from the title count too, but at least two distinct subject words plus one more piece of evidence.
       const topicHits = (c.topic || []).filter((g) => g.some((w) => ws.has(w))).length;
       if (hits < Math.min(2, c.groups.length) && !(topicHits >= 2 && hits + topicHits >= 3)) continue;
+      // A deadline sentence in the body of a longer decision ("backups ... expire within 35 days") only counts when the work mentions at least two of that sentence's own subject words.
+      if (c.deadline && hits < 2) continue;
       for (const s of work) {
         const over = quantities(s).find((q) => q.secs > c.max);
         if (over && !NEGATED.test(s.slice(0, over.index))) return { s, clause: c, why: `The decision sets a limit: "${c.text}".` };
@@ -1018,7 +1029,9 @@ export function policyViolation(workText, decision) {
       const hits = c.groups.filter((g) => g.some((w) => ws.has(w))).length;
       if (hits < Math.min(2, c.groups.length)) continue;
       for (const s of work) {
-        if (!DELETE_VERB.test(s) || NEGATED.test(s.slice(0, DELETE_VERB.exec(s).index))) continue;
+        // "email admins 30 days before the license expires" is about something expiring, not data being deleted.
+        const deleting = s.replace(/\b(?:before|until|when|if|once|upon|after)\b[^.]{0,60}?\bexpir\w*/gi, ' ').replace(/\b(?:expiry|expiration)\s+(?:date|notice|reminder|email|warning)s?\b/gi, ' ');
+        if (!DELETE_VERB.test(deleting) || NEGATED.test(deleting.slice(0, DELETE_VERB.exec(deleting).index))) continue;
         if (/\b(staging|test|synthetic|fake|dummy|sandbox|demo)\b|테스트|스테이징|합성/i.test(s)) continue;
         const q = quantities(s).find((x) => x.secs < c.min);
         // "delete records older than 5 years" with a 5-year minimum names an age that satisfies the rule, so "permanently" alone is no breach.

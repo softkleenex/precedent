@@ -14,6 +14,9 @@ import { rankDecisions, normalise, tokens } from './text.js';
 import { policyViolation, conceptsIn } from './policy.js';
 
 const RESEARCH = /\b(spike|evaluat\w*|discuss\w*|analysis|analy[sz]e|investigat\w*|research|faq|explain\w* why|document (?:that|why)|one-pager|write-?up|onboarding (?:wiki|doc)|summari[sz]e (?:adr|the adr|the decision)|research only|no implementation|analysis only|\bvs\.?|versus|document in the (?:runbook|wiki|readme)|runbook note|should we|consider\w*|compare|proposal for discussion)\b|검토|조사|논의/i;
+// A ticket that says outright that nothing is built or shipped (training, offline reading, archiving old docs)
+// cannot adopt anything, even when it names a rejected tool.
+const NO_CHANGE = /\b(?:nothing (?:is|will be|to be|gets?) (?:to be )?(?:deployed|shipped|built|integrated|installed|released)|no (?:integration|deployment|code change|code changes|production change|production changes)\b|lunch-and-learn|brown-?bag|reading group|training (?:session|course|material)s?|workshop|archive (?:the )?[^.]{0,40}\b(?:runbook|docs?|documentation|adr|page|wiki)\b)|배포(?:하지|는 하지) 않|통합(?:하지|은 하지) 않|교육|세미나|스터디/i;
 // A sentence that only asks or reports about an option ("partner asked whether we support Kafka").
 const ASKING = /\b(asks? for|asked for|is asking for|question about|asked (?:whether|if|about)|asks (?:whether|if|about)|wondering (?:whether|if)|do we support)\b|\?\s*$|문의|질문/i;
 // A sentence that is itself a spike or discussion, not a feature that merely mentions comparing.
@@ -246,7 +249,7 @@ function aboutRemoving(summary, best, chosen) {
 }
 
 // Bump when rule behaviour changes so cached issue checks are recomputed.
-export const RULES_VERSION = 12;
+export const RULES_VERSION = 13;
 
 // What part of the system a decision or a piece of work is about. A firmware language rule says nothing
 // about backend services, and a backend rule says nothing about the docs site.
@@ -288,7 +291,7 @@ export function ruleCheck(workText, decisions) {
   const work = sentences(workText.replace(/\n+/g, '. '));
   // A spike or discussion ticket says so up front; "so we can compare" deep in a task is not research.
   const summary = workText.split(/\n/)[0];
-  const researchOnly = (RESEARCH.test(summary) || RESEARCH.test(work[1] || '')) && !/\b(implement|set up|spin up|deploy|buy|add)\b/i.test(workText.replace(RESEARCH, ''));
+  const researchOnly = NO_CHANGE.test(workText) || (RESEARCH.test(summary) || RESEARCH.test(work[1] || '')) && !/\b(implement|set up|spin up|deploy|buy|add)\b/i.test(workText.replace(RESEARCH, ''));
   const findings = [];
 
   for (const d of decisions) {

@@ -1,0 +1,86 @@
+[
+ {
+  "id": "71001",
+  "title": "ADR-001: Adyen for rent and tenant payments",
+  "createdAt": "2026-12-01",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-01-19 &middot; <strong>Owners:</strong> Billing team</p><h2>Context</h2><p>Tenants pay rent, CAM charges and parking by card and bank debit across the US and EU. We need one processor with multi-currency payouts to landlord accounts.</p><h2>Decision</h2><p>All tenant payment processing goes through Adyen (Adyen for Platforms). We do not integrate a second processor.</p><h2>Alternatives considered</h2><ul><li>Stripe: rejected. Connect fees on payouts were higher at our volume and SEPA direct debit mandates were awkward.</li><li>Braintree: rejected. No marketplace-style split payouts to property owners.</li></ul>"
+ },
+ {
+  "id": "71002",
+  "title": "ADR-002: Temporal runs maintenance dispatch workflows",
+  "createdAt": "2026-12-01",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-02-05</p><h2>Decision</h2><p>Multi-step maintenance workflows (assign vendor, wait for acceptance, escalate, close out) are implemented as Temporal workflows. Durable timers and retries come from Temporal rather than from our own code.</p><h2>Alternatives considered</h2><ul><li>AWS Step Functions: rejected. Long-running human-wait steps hit cost and history limits, and local testing is poor.</li><li>Camunda: rejected. BPMN modelling was too heavy for a small team and we do not want to operate another engine.</li></ul>"
+ },
+ {
+  "id": "71003",
+  "title": "ADR-003: Gotenberg for lease and invoice PDFs",
+  "createdAt": "2026-12-01",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-02-24</p><h2>Decision</h2><p>Leases, invoices and statements are rendered to PDF by a self-hosted Gotenberg service from HTML templates.</p><h2>Alternatives considered</h2><ul><li>wkhtmltopdf: rejected. Unmaintained upstream, outdated WebKit, and known security advisories.</li><li>Puppeteer inside the app containers: rejected. Memory spikes in the API pods and Chromium patching became our job.</li></ul>"
+ },
+ {
+  "id": "71004",
+  "title": "ADR-004: 모바일 출입 자격증명은 HID Origo 사용",
+  "createdAt": "2026-12-01",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-03-12</p><h2>배경</h2><p>입주사 직원이 스마트폰으로 건물 출입문과 엘리베이터를 사용할 수 있어야 하며, 기존 HID 리더기를 교체하지 않고 재사용하고 싶다.</p><h2>결정</h2><p>건물 출입용 모바일 자격증명 발급과 리더기 연동은 HID Origo로 통일한다. 다른 출입통제 벤더 SDK는 도입하지 않는다.</p><h2>검토한 대안</h2><ul><li>Kisi: 기각. 기존 HID 리더기와 호환되지 않아 하드웨어 교체 비용이 발생한다.</li><li>Brivo: 기각. 오프라인 상태에서의 자격증명 검증 지원이 부족하다.</li></ul>"
+ },
+ {
+  "id": "71005",
+  "title": "ADR-005: Twilio for SMS notifications",
+  "createdAt": "2026-12-01",
+  "storage": "<p><strong>Status:</strong> Superseded by ADR-006 &middot; <strong>Date:</strong> 2025-06-10</p><h2>Decision</h2><p>All SMS (maintenance updates, rent reminders, one-time codes) is sent through Twilio.</p><p>This decision was replaced by ADR-006 after the pricing change. It is kept for history only.</p>"
+ },
+ {
+  "id": "71006",
+  "title": "ADR-006: Vonage replaces Twilio for SMS",
+  "createdAt": "2026-12-01",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-04-02 &middot; Supersedes ADR-005</p><h2>Decision</h2><p>All outbound SMS, including dispatch alerts, rent reminders and one-time codes, is sent through the Vonage SMS API. Twilio is no longer used for new work.</p><h2>Why</h2><ul><li>Twilio: rejected after its per-segment price increase; EU sender registration was also slower.</li><li>MessageBird: rejected. Weaker delivery receipts in the Asia-Pacific markets where we run buildings.</li></ul>"
+ },
+ {
+  "id": "71007",
+  "title": "ADR-007 (Proposal): Two approvers for large refunds",
+  "createdAt": "2026-12-01",
+  "storage": "<p><strong>Status:</strong> Proposed &middot; <strong>Date:</strong> 2026-11-20</p><h2>Proposal</h2><p>We are considering requiring two separate approvers for any refund or credit above $5,000. This is NOT yet agreed; finance will review in Q1 and the rule does not apply today.</p>"
+ },
+ {
+  "id": "71008",
+  "title": "ADR-008: Refund and credit approval threshold",
+  "createdAt": "2026-12-01",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-05-06</p><h2>Decision</h2><p>Any refund, deposit return or account credit greater than $2,500 must be approved by the property manager of the building before it is posted to the ledger. Approval must be recorded on the transaction.</p><h2>Exception</h2><p>Automatic reversal of a duplicate charge caused by our own system is allowed without approval when the amount is $250 or less.</p>"
+ },
+ {
+  "id": "71009",
+  "title": "ADR-009: 서울 건물 임차인 데이터 상주 규칙",
+  "createdAt": "2026-12-01",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-05-28</p><h2>결정</h2><p>한국 소재 건물 임차인의 개인정보(이름, 연락처, 계약서, 결제 정보)는 AWS ap-northeast-2(서울) 리전에만 저장하며, 다른 리전으로 복제하거나 백업하지 않는다.</p><h2>예외</h2><p>개인을 식별할 수 없도록 익명화한 집계 통계는 글로벌 분석 웨어하우스로 내보낼 수 있다.</p>"
+ },
+ {
+  "id": "71010",
+  "title": "ADR-010: Door access log retention is 13 months",
+  "createdAt": "2026-12-01",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-06-15</p><h2>Decision</h2><p>Door and elevator access events are kept for at most 13 months and are then hard-deleted by the nightly purge job. Nobody may extend this period for convenience or for analytics.</p><h2>Exception</h2><p>Logs covered by a written legal hold from Legal may be kept until the hold is released.</p>"
+ },
+ {
+  "id": "71011",
+  "title": "ADR-011: Emergency work orders bypass triage",
+  "createdAt": "2026-12-01",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-06-30</p><h2>Decision</h2><p>Work orders classified as emergency (flooding or water leaks, fire alarm, gas smell, elevator entrapment) must page the on-call vendor within 5 minutes of creation. They are routed straight to the on-call rota and must never wait in the standard dispatcher triage queue. Routine requests continue to use triage.</p>"
+ },
+ {
+  "id": "71012",
+  "title": "ADR-012: 임차인 알림 발송 시간대 제한",
+  "createdAt": "2026-12-01",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-07-21</p><h2>결정</h2><p>임차인에게 보내는 청구서, 연체 안내, 일반 공지 등 이메일·SMS·푸시는 해당 건물 현지 시간 기준 오전 8시부터 오후 9시 사이에만 발송한다. 이 시간 밖에 생성된 메시지는 다음 허용 시간까지 대기시킨다.</p><h2>예외</h2><p>긴급 정비 알림과 보안 알림(잠금, 침입 경보 등)은 시간대와 관계없이 즉시 발송할 수 있다.</p>"
+ },
+ {
+  "id": "71013",
+  "title": "ADR-013: Executed leases are immutable; amendments need legal review",
+  "createdAt": "2026-12-01",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-08-11</p><h2>Decision</h2><p>Once a lease is fully signed, its commercial terms (rent, term dates, area, deposit) cannot be edited in place. Changes are made only through a lease amendment, and an amendment must have recorded sign-off from Legal before it is sent to the tenant for e-signature.</p><h2>Exception</h2><p>Typos and tenant contact details (phone, email, notice address) may be corrected on an executed lease by a property manager, with an audit log entry.</p>"
+ },
+ {
+  "id": "71014",
+  "title": "ADR-014: Contractor access codes expire within 24 hours",
+  "createdAt": "2026-12-01",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-09-09</p><h2>Decision</h2><p>Access codes or credentials issued to outside contractors and vendors may be valid for at most 24 hours and are tied to a work order.</p><h2>Exception</h2><p>Recurring janitorial crews under a standing contract may receive a code valid for up to 30 days, but only with property manager approval recorded on the contract.</p>"
+ }
+]

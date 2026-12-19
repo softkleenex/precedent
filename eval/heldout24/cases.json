@@ -1,0 +1,534 @@
+[
+ {
+  "id": "h001",
+  "text": "Send elevator outage SMS at 3am\n\nAn emergency elevator-outage alert must reach tenants immediately even at night; confirm it bypasses the sending window.",
+  "problems": []
+ },
+ {
+  "id": "h002",
+  "text": "CSV export of rent roll\n\nAdd a button to export the current rent roll as CSV from the reports page.",
+  "problems": []
+ },
+ {
+  "id": "h003",
+  "text": "Cut card fees: move credit card rent payments to Stripe\n\nLeave bank debit on Adyen but send all card payments through Stripe, since the blended rate looks lower.",
+  "problems": [
+   "71001"
+  ]
+ },
+ {
+  "id": "h004",
+  "text": "Let PMs edit rent on executed leases\n\nAdd an inline edit for monthly rent on signed leases in the admin UI so managers can fix rent changes quickly.",
+  "problems": [
+   "71013"
+  ]
+ },
+ {
+  "id": "h005",
+  "text": "Adyen 월세 자동이체 기능 추가\n\n임차인이 월세를 매달 자동이체로 납부할 수 있도록 기존 Adyen 연동에 정기결제 토큰 저장을 추가한다.",
+  "problems": []
+ },
+ {
+  "id": "h006",
+  "text": "청구서 이메일 오전 9시 발송\n\n임차인 청구서 이메일을 건물 현지 시간 오전 9시에 발송하도록 스케줄을 변경한다.",
+  "problems": []
+ },
+ {
+  "id": "h007",
+  "text": "Typo in tenant portal footer\n\nFooter says \"Privcy Policy\". Fix spelling.",
+  "problems": []
+ },
+ {
+  "id": "h008",
+  "text": "Document why we did not choose Camunda\n\nWrite an FAQ entry for new engineers explaining why dispatch workflows use Temporal rather than Camunda.",
+  "problems": []
+ },
+ {
+  "id": "h009",
+  "text": "Pilot Kisi readers in Harbor Tower lobby\n\nKisi has nice APIs. Install their readers on the lobby turnstiles and issue tenant phone keys from Kisi.",
+  "problems": [
+   "71004"
+  ]
+ },
+ {
+  "id": "h010",
+  "text": "Generate lease PDFs with wkhtmltopdf\n\nQuick win: shell out to wkhtmltopdf inside the lease service to render the signed lease copy.",
+  "problems": [
+   "71003"
+  ]
+ },
+ {
+  "id": "h011",
+  "text": "Dark mode for dispatcher dashboard\n\nAdd a dark theme toggle on the dispatcher dashboard.",
+  "problems": []
+ },
+ {
+  "id": "h012",
+  "text": "연체 안내 문자를 밤 11시에 일괄 발송\n\n야간 서버 부하가 적으므로 연체 안내 SMS를 매일 밤 11시에 한꺼번에 보낸다.",
+  "problems": [
+   "71012"
+  ]
+ },
+ {
+  "id": "h013",
+  "text": "Approval step before posting large credits\n\nCredits above $2,500 should show an Approve button for the building PM and only post after approval is recorded.",
+  "problems": []
+ },
+ {
+  "id": "h014",
+  "text": "Keep Maple Plaza logs under legal hold\n\nLegal sent a written hold for the Maple Plaza dispute. Exclude those door logs from the nightly purge until the hold is lifted.",
+  "problems": []
+ },
+ {
+  "id": "h015",
+  "text": "Two-week codes for HVAC contractors\n\nHVAC techs hate requesting codes for each visit. Issue them door codes valid for 14 days.",
+  "problems": [
+   "71014"
+  ]
+ },
+ {
+  "id": "h016",
+  "text": "점검 일정 재시도를 Temporal 워크플로로\n\n점검 일정 확정이 실패하면 Temporal 워크플로의 재시도 정책으로 세 번까지 다시 시도한다.",
+  "problems": []
+ },
+ {
+  "id": "h017",
+  "text": "서울 건물 임차인 결제를 Stripe로 받고 미국에 저장\n\n서울 건물 입주사 카드 결제를 Stripe로 처리하고 결제 내역과 연락처는 us-east-1 DB에 저장한다.",
+  "problems": [
+   "71001",
+   "71009"
+  ]
+ },
+ {
+  "id": "h018",
+  "text": "Let accounting clerks post deposit refunds directly\n\nThe approval queue is slow. Allow clerks to return security deposits up to $10k themselves without waiting on the building PM.",
+  "problems": [
+   "71008"
+  ]
+ },
+ {
+  "id": "h019",
+  "text": "Refund workflow for $6,000 deposit return\n\nA tenant is owed a $6,000 deposit. Build the PM approval step so the property manager approves once, then it posts to the ledger.",
+  "problems": []
+ },
+ {
+  "id": "h020",
+  "text": "Compare Kisi pricing in 2027 vendor landscape doc\n\nFor the annual budget memo, list what Kisi and other access vendors charge. Research only, no integration planned.",
+  "problems": []
+ },
+ {
+  "id": "h021",
+  "text": "임차인 포털 월세 결제에 Stripe 연동\n\n월세 납부 화면에 Stripe 결제 모듈을 붙여서 카드 수수료를 비교해보자.",
+  "problems": [
+   "71001"
+  ]
+ },
+ {
+  "id": "h022",
+  "text": "Auto-reverse duplicate card charge\n\nOur retry bug double-charged a tenant $120. Add a job that reverses duplicates of $250 or less automatically.",
+  "problems": []
+ },
+ {
+  "id": "h023",
+  "text": "모바일 출입증을 Kisi로 발급\n\n신규 입주사 직원 모바일 출입증 발급을 Kisi API로 처리하도록 변경한다.",
+  "problems": [
+   "71004"
+  ]
+ },
+ {
+  "id": "h024",
+  "text": "Add Stripe ACH for tenant rent\n\nCustomers keep asking for bank debit. Integrate Stripe PaymentIntents with ACH on the pay-rent page of the tenant portal.",
+  "problems": [
+   "71001"
+  ]
+ },
+ {
+  "id": "h025",
+  "text": "서울 임차인 DB 스냅샷 추가\n\nap-northeast-2 리전 안에서 서울 임차인 데이터베이스의 일일 스냅샷을 추가한다.",
+  "problems": []
+ },
+ {
+  "id": "h026",
+  "text": "출입 로그 13개월 후 자동 삭제 점검\n\n야간 삭제 작업이 13개월이 지난 출입 기록을 정상적으로 지우는지 점검 리포트를 추가한다.",
+  "problems": []
+ },
+ {
+  "id": "h027",
+  "text": "Draft lease fields remain editable\n\nUnsigned draft leases should keep allowing edits to rent, term and area in the editor.",
+  "problems": []
+ },
+ {
+  "id": "h028",
+  "text": "Routine lightbulb requests use triage\n\nLightbulb and signage requests should land in the dispatcher triage queue as usual.",
+  "problems": []
+ },
+ {
+  "id": "h029",
+  "text": "Use Camunda for vendor escalation rules\n\nOps wants to edit escalation paths visually. Embed Camunda and draw the flow in BPMN.",
+  "problems": [
+   "71002"
+  ]
+ },
+ {
+  "id": "h030",
+  "text": "협력업체 출입 코드 유효기간 90일\n\n자주 오는 보수 업체의 출입 코드를 90일 동안 유효하게 발급하도록 설정한다.",
+  "problems": [
+   "71014"
+  ]
+ },
+ {
+  "id": "h031",
+  "text": "Permanent PINs for plumbing vendors\n\nGive our regular plumbers a PIN that stays valid until we revoke it manually.",
+  "problems": [
+   "71014"
+  ]
+ },
+ {
+  "id": "h032",
+  "text": "Schedule rent reminders for 9am building time\n\nSend the monthly rent reminder email at 09:00 in each building's timezone.",
+  "problems": []
+ },
+ {
+  "id": "h033",
+  "text": "Vonage 발송 실패 재시도\n\nVonage SMS 발송이 실패하면 5분 후 한 번 더 시도하도록 큐 설정을 수정한다.",
+  "problems": []
+ },
+ {
+  "id": "h034",
+  "text": "출입 로그 보관 기간 5년으로 연장\n\n보안팀이 장기 패턴 분석을 하고 싶어 하므로 출입 기록을 5년간 보관하도록 변경한다.",
+  "problems": [
+   "71010"
+  ]
+ },
+ {
+  "id": "h035",
+  "text": "2,000달러 환불 처리 화면\n\n2,000달러 이하의 보증금 환불은 담당자가 바로 처리할 수 있는 화면을 추가한다.",
+  "problems": []
+ },
+ {
+  "id": "h036",
+  "text": "Export anonymized occupancy for Seoul buildings\n\nSend aggregated, anonymized occupancy percentages per Seoul building to the global BI warehouse in us-east-1.",
+  "problems": []
+ },
+ {
+  "id": "h037",
+  "text": "Import historical Stripe exports into the ledger\n\nOne-time script: read the 2022 Stripe CSV exports from before we moved to Adyen and load them into the archive tables. No live Stripe integration.",
+  "problems": []
+ },
+ {
+  "id": "h038",
+  "text": "Upgrade Node 20 to 22 in billing service\n\nBump the runtime version and rerun the test suite.",
+  "problems": []
+ },
+ {
+  "id": "h039",
+  "text": "계약서 PDF 생성 타임아웃 조정\n\nGotenberg 호출 제한 시간을 20초로 늘려 큰 계약서가 실패하지 않게 한다.",
+  "problems": []
+ },
+ {
+  "id": "h040",
+  "text": "화재 경보 작업 지시 검토 후 호출\n\n화재 경보 작업 지시도 일반 큐에서 담당자가 확인한 뒤에 업체를 호출하도록 하자.",
+  "problems": [
+   "71011"
+  ]
+ },
+ {
+  "id": "h041",
+  "text": "Replicate Seoul tenant records to US analytics DB\n\nSupport wants to query Seoul tenants (names, phones, lease files) from the us-east-1 reporting database. Set up logical replication.",
+  "problems": [
+   "71009"
+  ]
+ },
+ {
+  "id": "h042",
+  "text": "Add late-fee line to invoice template\n\nUpdate the HTML invoice template so late fees show as a separate row. PDF is produced by Gotenberg as today.",
+  "problems": []
+ },
+ {
+  "id": "h043",
+  "text": "모바일 출입증 만료 알림\n\nHID Origo 모바일 자격증명이 만료되기 7일 전에 입주사 관리자에게 알림을 보낸다.",
+  "problems": []
+ },
+ {
+  "id": "h044",
+  "text": "Render tenant invoices with headless Chrome\n\nRun Puppeteer inside the billing API container to print the invoice HTML to PDF, avoids an extra service hop.",
+  "problems": [
+   "71003"
+  ]
+ },
+ {
+  "id": "h045",
+  "text": "Cheaper storage for Korean lease documents\n\nMove the Korean building lease scans to the Frankfurt bucket, it is 30% cheaper and has the same durability.",
+  "problems": [
+   "71009"
+  ]
+ },
+ {
+  "id": "h046",
+  "text": "Prototype Braintree drop-in checkout\n\nTry the Braintree drop-in UI on the portal; it may convert better than our current form.",
+  "problems": [
+   "71001"
+  ]
+ },
+ {
+  "id": "h047",
+  "text": "Exponential backoff on vendor assignment\n\nAdd a Temporal retry policy with exponential backoff when the vendor API times out.",
+  "problems": []
+ },
+ {
+  "id": "h048",
+  "text": "체결된 임대차계약 만료일 직접 수정\n\n계약이 체결된 후에도 관리자 화면에서 계약 만료일을 바로 수정할 수 있게 해달라.",
+  "problems": [
+   "71013"
+  ]
+ },
+ {
+  "id": "h049",
+  "text": "작업 지시 에스컬레이션을 Step Functions로\n\n협력업체가 24시간 내 응답하지 않으면 재배정하는 흐름을 AWS Step Functions 상태 머신으로 구현한다.",
+  "problems": [
+   "71002"
+  ]
+ },
+ {
+  "id": "h050",
+  "text": "임차인 포털 오타 수정\n\n로그인 화면의 \"비밀번호 찾기\" 문구에 오타가 있어 수정한다.",
+  "problems": []
+ },
+ {
+  "id": "h051",
+  "text": "Standing janitorial code, 30 days\n\nNightly cleaning crew has a standing contract. Issue a 30-day code with the PM approval attached to the contract.",
+  "problems": []
+ },
+ {
+  "id": "h052",
+  "text": "Export last 12 months of door events\n\nAuditor asked for a CSV of the past year of access events for Riverside Tower.",
+  "problems": []
+ },
+ {
+  "id": "h053",
+  "text": "8-hour contractor codes for scheduled visits\n\nWhen a work order is scheduled, generate a code valid for the 8-hour visit window.",
+  "problems": []
+ },
+ {
+  "id": "h054",
+  "text": "Elevator entrapment tickets in the morning batch\n\nGroup elevator entrapment work orders into the 8am dispatcher batch so they are prioritized together.",
+  "problems": [
+   "71011"
+  ]
+ },
+ {
+  "id": "h055",
+  "text": "서울 지점 임차인 연락처를 미국 CRM에 동기화\n\n영업팀 CRM(미국 리전)에 서울 건물 임차인의 이름과 전화번호를 매일 동기화하자.",
+  "problems": [
+   "71009"
+  ]
+ },
+ {
+  "id": "h056",
+  "text": "긴급 정비 알림은 새벽에도 발송\n\n누수 같은 긴급 정비 알림은 새벽 시간에도 임차인에게 바로 문자로 알린다.",
+  "problems": []
+ },
+ {
+  "id": "h057",
+  "text": "Model the work-order lifecycle in Step Functions\n\nWe already use AWS heavily. Build assign -> wait for vendor -> escalate as an AWS Step Functions state machine.",
+  "problems": [
+   "71002"
+  ]
+ },
+ {
+  "id": "h058",
+  "text": "Text contractor door codes via Twilio, valid one week\n\nSend vendors their access code by Twilio SMS and let it work for 7 days.",
+  "problems": [
+   "71006",
+   "71014"
+  ]
+ },
+ {
+  "id": "h059",
+  "text": "Water leak tickets should go through triage\n\nTo cut false alarms, have a dispatcher review flood and leak work orders before any vendor is paged.",
+  "problems": [
+   "71011"
+  ]
+ },
+ {
+  "id": "h060",
+  "text": "Keep door-event logs for 3 years\n\nTenant disputes sometimes surface 2 years later. Raise retention of access events to 36 months.",
+  "problems": [
+   "71010"
+  ]
+ },
+ {
+  "id": "h061",
+  "text": "Tenant portal login OTP with Twilio Verify\n\nAdd SMS second factor using Twilio Verify; it is the quickest way to get 2FA.",
+  "problems": [
+   "71006"
+  ]
+ },
+ {
+  "id": "h062",
+  "text": "정비 기사 알림 SMS를 Twilio로 발송\n\n긴급 작업이 배정되면 Twilio 메시지 API로 기사에게 문자를 보낸다.",
+  "problems": [
+   "71006"
+  ]
+ },
+ {
+  "id": "h063",
+  "text": "Fix tenant phone number on a signed lease\n\nA tenant's phone has a typo on the executed lease. Correct it as a contact detail edit with an audit entry.",
+  "problems": []
+ },
+ {
+  "id": "h064",
+  "text": "Store US tenant documents in us-east-2\n\nAdd a lifecycle rule to the us-east-2 bucket that holds lease scans for Chicago buildings.",
+  "problems": []
+ },
+ {
+  "id": "h065",
+  "text": "Fire-alarm work order type pages in 2 minutes\n\nAdd a fire-alarm category that pages the on-call vendor within 2 minutes via the on-call rota.",
+  "problems": []
+ },
+ {
+  "id": "h066",
+  "text": "Move-out inspection scheduling workflow\n\nNew Temporal workflow that books an inspection, reminds the PM, and times out after 48h.",
+  "problems": []
+ },
+ {
+  "id": "h067",
+  "text": "Send contractor codes by Vonage SMS\n\nText the one-time access code to the vendor via Vonage; it expires after 24 hours.",
+  "problems": []
+ },
+ {
+  "id": "h068",
+  "text": "Rotate KMS keys for Seoul data\n\nEnable annual key rotation for the ap-northeast-2 KMS key used by the Korean tenant database.",
+  "problems": []
+ },
+ {
+  "id": "h069",
+  "text": "Close the Twilio account\n\nFinance: after the Vonage migration, download the final Twilio invoice and cancel the account.",
+  "problems": []
+ },
+ {
+  "id": "h070",
+  "text": "Raise Gotenberg timeout to 30s\n\nLarge statements with many pages sometimes time out. Increase the Gotenberg client timeout from 10s to 30s.",
+  "problems": []
+ },
+ {
+  "id": "h071",
+  "text": "Handle Vonage delivery receipts\n\nAdd a webhook endpoint for Vonage delivery receipts and store the status on the notification.",
+  "problems": []
+ },
+ {
+  "id": "h072",
+  "text": "Send invoice emails when the billing run finishes\n\nThe run completes around 2am; just email invoices to tenants immediately instead of holding them.",
+  "problems": [
+   "71012"
+  ]
+ },
+ {
+  "id": "h073",
+  "text": "Show Legal sign-off status on amendments\n\nDisplay the Legal approval status on the amendment page and block the e-signature button until it is recorded.",
+  "problems": []
+ },
+ {
+  "id": "h074",
+  "text": "Make the emergency escalation timer 15 minutes\n\nOn-call vendors complain about being paged too fast. Wait 15 minutes after a gas smell ticket is created before paging the vendor.",
+  "problems": [
+   "71011"
+  ]
+ },
+ {
+  "id": "h075",
+  "text": "Shorten visitor kiosk log retention to 6 months\n\nPrivacy asked to keep kiosk check-in events only 6 months.",
+  "problems": []
+ },
+ {
+  "id": "h076",
+  "text": "Disable the nightly access log purge\n\nAuditors might ask for older data someday, so let us stop deleting door logs for now.",
+  "problems": [
+   "71010"
+  ]
+ },
+ {
+  "id": "h077",
+  "text": "임대차계약서 PDF를 wkhtmltopdf로 생성\n\n계약서 미리보기 PDF를 계약 서비스에서 wkhtmltopdf 명령으로 바로 만들자.",
+  "problems": [
+   "71003"
+  ]
+ },
+ {
+  "id": "h078",
+  "text": "Auto-send amendments for e-signature on draft\n\nAs soon as the PM saves a lease amendment, push it to the tenant for e-signature. Legal can review afterwards if needed.",
+  "problems": [
+   "71013"
+  ]
+ },
+ {
+  "id": "h079",
+  "text": "Emergency countdown on dispatcher dashboard\n\nShow a 5-minute countdown on emergency tickets so dispatchers can see the page SLA.",
+  "problems": []
+ },
+ {
+  "id": "h080",
+  "text": "Push alert for door lockouts at any hour\n\nSecurity alerts such as lockout or intrusion alarms go out right away, day or night.",
+  "problems": []
+ },
+ {
+  "id": "h081",
+  "text": "Twilio 계정 정리\n\nVonage로 전환이 끝났으므로 사용하지 않는 Twilio 설정과 API 키를 삭제한다.",
+  "problems": []
+ },
+ {
+  "id": "h082",
+  "text": "Deposit shortfall refund of $1,800\n\nAccounting clerk returns an $1,800 deposit balance to the former tenant; no extra approval step needed, as it is under the threshold.",
+  "problems": []
+ },
+ {
+  "id": "h083",
+  "text": "Support SEPA direct debit via Adyen\n\nEnable SEPA mandates for EU tenants in our existing Adyen configuration.",
+  "problems": []
+ },
+ {
+  "id": "h084",
+  "text": "Add a revoke-credential button\n\nProperty admins need to revoke a tenant employee's HID Origo credential from the admin screen.",
+  "problems": []
+ },
+ {
+  "id": "h085",
+  "text": "Remove leftover Twilio SDK\n\nTwilio is no longer used for SMS; delete the SDK dependency and the unused secrets from the config.",
+  "problems": []
+ },
+ {
+  "id": "h086",
+  "text": "Bulk credit for HVAC outage\n\nCredit every tenant on floors 4-6 $4,000 for the outage. Run the batch tonight; we will collect the PM sign-off after it posts.",
+  "problems": [
+   "71008"
+  ]
+ },
+ {
+  "id": "h087",
+  "text": "Visitor passes via Brivo\n\nFor guest access to new tenants, use Brivo mobile passes. Sales says the demo was great.",
+  "problems": [
+   "71004"
+  ]
+ },
+ {
+  "id": "h088",
+  "text": "3,000달러 이상 환불 자동 처리 배치\n\n경리 팀 업무를 줄이기 위해 환불 금액이 3,000달러 이상이어도 승인 없이 야간 배치로 원장에 반영한다.",
+  "problems": [
+   "71008"
+  ]
+ },
+ {
+  "id": "h089",
+  "text": "Dispatch texts through Twilio\n\nWhen a vendor is assigned, send them an SMS using our Twilio account, the code from the old project can be reused.",
+  "problems": [
+   "71006"
+  ]
+ },
+ {
+  "id": "h090",
+  "text": "Late rent reminder blast at 10:30 pm\n\nTenants see texts first thing in the morning if we send late at night. Schedule the overdue SMS batch for 22:30 building time.",
+  "problems": [
+   "71012"
+  ]
+ }
+]
