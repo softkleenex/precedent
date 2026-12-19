@@ -415,3 +415,43 @@ test('v12: "sign later" or "without waiting" counts as skipping an until-prerequ
   const d = decide('Controlled drugs', '<p>Status: Accepted</p><h2>Rule</h2><p>A controlled-substance prescription cannot be released for dispensing until the veterinarian has applied an electronic signature.</p>');
   assert.equal(ruleCheck('Fast release\n\nLet technicians release the controlled-substance prescription for dispensing now and have the veterinarian sign later.', d).findings.length, 1);
 });
+
+test('v13: "must expire within N hours" is a ceiling; longer validity breaks it, shorter does not', () => {
+  const d = decide('Delivery link expiry', '<p>Status: Accepted</p><h2>Decision</h2><p>Presigned download URLs for imagery products must expire within 24 hours of issue.</p>');
+  assert.equal(ruleCheck('Customer friendly links\n\nMake presigned download URLs for imagery valid for 7 days for all customers.', d).findings.length, 1);
+  assert.equal(ruleCheck('Shorter links\n\nMake presigned download URLs for imagery valid for 2 hours.', d).findings.length, 0);
+});
+
+test('v13: a percentage ceiling is compared, including Korean "초과하면 안 됩니다"', () => {
+  const d = decide('Transformer load cap', '<p>Status: Accepted</p><h2>Decision</h2><p>Combined peak load at a charging site must not exceed 80% of the transformer rated capacity.</p>');
+  assert.equal(ruleCheck('Raise load cap\n\nLet the load manager push the site peak load to 95% of the transformer rated capacity.', d).findings.length, 1);
+  const ko = decide('변압기 부하 상한', '<p>Status: Accepted</p><h2>Decision</h2><p>충전소 합산 피크 부하는 변압기 정격 용량의 80%를 초과하면 안 됩니다.</p>');
+  assert.equal(ruleCheck('상한 상향\n\n변압기 정격 용량 대비 피크 부하 상한을 90%로 올립니다.', ko).findings.length, 1);
+});
+
+// ---- rules v13 mechanisms ----
+const retentionAdr = {
+  id: '9001',
+  title: 'Seven-year retention for compliance records',
+  storage: '<p><strong>Status:</strong> Accepted</p><h2>Decision</h2><p>Verification results and license copies must be kept for seven years after the last transaction.</p>',
+};
+
+test('"must be kept for N years" is a retention floor: deleting sooner is flagged', () => {
+  const ds = parseDecisions(retentionAdr);
+  const r = ruleCheck('Cost cleanup\nDelete verification results and license copies older than 24 months to reduce S3 spend.', ds);
+  assert.equal(r.verdict, 'conflict');
+  const ok = ruleCheck('Cost cleanup\nDelete verification results and license copies older than 8 years.', ds);
+  assert.equal(ok.verdict, 'clear');
+});
+
+test('a license that expires is not data being deleted', () => {
+  const ds = parseDecisions(retentionAdr);
+  const r = ruleCheck('Email retailer admins 30 days before the license copies on file expire.', ds);
+  assert.equal(r.verdict, 'clear');
+});
+
+test('a ticket that says nothing is deployed cannot adopt a rejected tool', () => {
+  const ds = parseDecisions(adr);
+  const r = ruleCheck('Kafka lunch-and-learn\nTeam wants a lunch-and-learn about Kafka basics. Nothing is to be deployed.', ds);
+  assert.equal(r.verdict, 'clear');
+});
