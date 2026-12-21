@@ -455,3 +455,33 @@ test('a ticket that says nothing is deployed cannot adopt a rejected tool', () =
   const r = ruleCheck('Kafka lunch-and-learn\nTeam wants a lunch-and-learn about Kafka basics. Nothing is to be deployed.', ds);
   assert.equal(r.verdict, 'clear');
 });
+
+// ---- Rules v14 ----
+const capAdr = {
+  id: '5',
+  title: 'Daily case limit per retailer',
+  storage:
+    '<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-05-26</p><h2>Decision</h2><p>A single retailer account may order at most 100 cases of any one spirits SKU per calendar day. Larger quantities need a manual review.</p><h2>Exception</h2><p>Event orders with an approved ticket may go up to 400 cases of a SKU per day.</p>',
+};
+
+test('the rule\'s own "may ... at most N" sentence is not read as an exception to itself', () => {
+  const [d] = parseDecisions(capAdr);
+  assert.doesNotMatch(d.exceptions, /at most 100/);
+  assert.match(d.exceptions, /400 cases/);
+});
+
+test('raising a numeric cap is flagged even though the exception also talks about cases', () => {
+  const ds = parseDecisions(capAdr);
+  const r = ruleCheck('Raise daily SKU cap to 250 cases\nRaise the per-SKU daily limit to 250 cases for top retailer accounts with automatic approval.', ds);
+  assert.equal(r.verdict, 'conflict');
+});
+
+test('"seven (7) years" counts as seven years for retention minimums', () => {
+  const ds = parseDecisions({
+    id: '6',
+    title: 'Retention of task cards',
+    storage: '<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-01-02</p><h2>Decision</h2><p>Signed task cards must be retained for a minimum of seven (7) years from the date of release.</p>',
+  });
+  const r = ruleCheck('Set 12-month TTL on task cards\nConfigure a TTL index so signed task cards expire after 12 months.', ds);
+  assert.equal(r.verdict, 'conflict');
+});
