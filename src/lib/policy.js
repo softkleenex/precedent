@@ -245,7 +245,8 @@ const QTY = /(\d+(?:\.\d+)?)\s*(seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|
 const WORDNUM = { a: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, ten: 10, twelve: 12 };
 function quantities(text) {
   const out = [];
-  const t = text.replace(/\b(a|one|two|three|four|five|six|seven|eight|ten|twelve)\s+(year|month|week|day)s?\b/gi, (m0, n, u) => `${WORDNUM[n.toLowerCase()]} ${u}s`);
+  // Legal style "seven (7) years" repeats the number in digits: keep only the digits.
+  const t = text.replace(/\b[a-z]+[ -]?\((\d+(?:\.\d+)?)\)/gi, '$1').replace(/\b(a|one|two|three|four|five|six|seven|eight|ten|twelve)\s+(year|month|week|day)s?\b/gi, (m0, n, u) => `${WORDNUM[n.toLowerCase()]} ${u}s`);
   for (const m of t.matchAll(QTY)) out.push({ secs: parseFloat(m[1]) * UNIT[m[2].toLowerCase()], index: m.index });
   if (/indefinitely|forever|영구|무기한/i.test(t)) out.push({ secs: Infinity, index: t.search(/indefinitely|forever|영구|무기한/i) });
   return out;
@@ -729,7 +730,12 @@ function capClauses(source) {
     if (!a || !Number.isFinite(a.value)) continue;
     const groups = topicGroups(sent.replace(CAP_WORDS, ' ').replace(MONEY_RE, ' ').replace(COUNT_RE, ' '));
     // The counted noun ("8 tickets") is stripped with the number, but it is the best evidence of what the cap is about.
-    if (a.kind === 'count' && a.unit && a.unit !== '*' && !NOT_A_COUNT.test(a.unit)) groups.push([...new Set(gloss([a.unit]).map(wstem))]);
+    if (a.kind === 'count' && a.unit && a.unit !== '*' && !NOT_A_COUNT.test(a.unit)) {
+      // Keep both the normalised unit ("cas") and the noun as written ("cases"): an exception that says "400 cases"
+      // must not look like it brings a new topic word just because the stemmers disagree.
+      const written = (sent.slice(a.index, a.end).match(/[A-Za-z]+$/) || [''])[0].toLowerCase();
+      groups.push([...new Set(gloss([a.unit, ...(written ? [written] : [])]).map(wstem))]);
+    }
     if (groups.length) out.push({ text: sent.replace(/[.\s]+$/, ''), kind: 'cap', cap: a, groups, scope: [], required: [] });
   }
   return out;

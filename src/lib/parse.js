@@ -13,6 +13,8 @@ const CONSEQUENCES_HEADING = /^(consequences|implications|notes|결과|영향)/i
 // A section titled "Exceptions" / "Scope" / "예외" holds carve-outs even when its sentences use no modal word.
 const EXCEPTION_HEADING = /^(exceptions?|carve-?outs?|out of scope|exemptions?|예외|적용 제외)(?=[\s:：.]|$)/i;
 // Inside an exceptions section, a sentence that restates a prohibition or narrows the exception is not itself a carve-out.
+// "may ... at most N" / "no more than N" / "maximum of N" / "최대 N": a ceiling stated as part of the rule.
+const RULE_CEILING = /\b(?:at most|no more than|not more than|maximum of|a maximum of|capped at)\b|최대/i;
 const NOT_A_CARVEOUT = /\b(?:must not|may not|must never|never|not allowed|(?:does|do|did) not (?:cover|apply)|doesn't (?:cover|apply)|no exception)\b|않는다|않습니다|금지|아니다/i;
 // Sentences that state an obligation, prohibition or limit (used when a page has no explicit "Decision" section).
 const NORMATIVE = /\b(?:must|must not|may not|shall|never|cannot|can't|not allowed|is capped|are capped|capped at|at most|no more than|at least|required|requires?|prohibited|forbidden|only)\b|반드시|해야|없습니다|않습니다|금지|최대|이상|이내|불가/i;
@@ -198,6 +200,9 @@ export function parseDecisions(page) {
   const scopeSentences = (text) =>
     sentences(text)
       .filter((s) => /\b(may|except|exception|unless|exempt|allowed|still|internal|out of scope|does not apply|remains? (?:fine|ok|okay|acceptable|allowed)|is (?:fine|ok|okay) (?:for|to))\b|예외|허용/i.test(s))
+      // A sentence that states the rule's own ceiling ("A retailer may order at most 100 cases") uses "may" to grant the
+      // capped amount, not to carve anything out; only an explicit exception word keeps it as a carve-out.
+      .filter((s) => !(RULE_CEILING.test(s) && !/\b(except|exception|unless|exempt|out of scope|does not apply)\b|예외|제외/i.test(s)))
       // A prohibition ("No other service may integrate …", "X is not allowed") is the rule itself, not a carve-out.
       .filter((s) => !(/\b(not allowed|never allowed|may not|must not|never)\b/i.test(s) || /^\s*no\b/i.test(s) || /\bno\s+(?:new\s+)?\w+(?:\s+\w+)?\s+may\b/i.test(s) || /허용하지 않|허용되지 않|금지|불가/.test(s)) || /\b(except|unless)\b|예외/i.test(s))
       .map((s) => {
