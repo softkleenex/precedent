@@ -1,0 +1,516 @@
+[
+ {
+  "id": "h001",
+  "text": "Move appointment history to DynamoDB\n\nBooking page reads are slow on Mondays. Let us put the appointment history table into DynamoDB and use single-table design to get single-digit ms reads.",
+  "problems": [
+   "71001"
+  ]
+ },
+ {
+  "id": "h002",
+  "text": "예방접종 기록에 MongoDB Atlas 도입\n\n백신 종류마다 필드가 달라서 스키마 변경이 잦습니다. 예방접종 이력을 MongoDB Atlas 컬렉션으로 옮기면 유연하게 저장할 수 있습니다.",
+  "problems": [
+   "71001"
+  ]
+ },
+ {
+  "id": "h003",
+  "text": "Telehealth session notes in Firestore\n\nVets want autosaved notes during video calls. Firestore realtime sync is perfect for this, so store the per-consult SOAP notes there.",
+  "problems": [
+   "71001"
+  ]
+ },
+ {
+  "id": "h004",
+  "text": "Embed Zoom Video SDK in the owner app\n\nMany owners already know Zoom. Swap the telehealth call screen to the Zoom Video SDK so there is less onboarding friction.",
+  "problems": [
+   "71002"
+  ]
+ },
+ {
+  "id": "h005",
+  "text": "화상 상담 서버를 Jitsi로 자체 구축\n\n비용 절감을 위해 Jitsi Meet를 쿠버네티스에 올려서 텔레헬스 화상 상담을 직접 운영하면 어떨까요?",
+  "problems": [
+   "71002"
+  ]
+ },
+ {
+  "id": "h006",
+  "text": "Try Vonage for cheaper group consults\n\nVonage quoted us 30% less per participant-minute. Spike a branch that routes multi-vet case reviews through Vonage Video.",
+  "problems": [
+   "71002"
+  ]
+ },
+ {
+  "id": "h007",
+  "text": "Order Adyen terminals for Busan clinics\n\nBusan branch manager got a good rate from an Adyen rep. Please wire the Adyen POS terminals into the front desk checkout flow.",
+  "problems": [
+   "71004"
+  ]
+ },
+ {
+  "id": "h008",
+  "text": "Square readers for the Gangnam front desk\n\nThe Gangnam clinic needs two extra card readers by Friday and Square ones are available at the local shop. Let us integrate them with checkout.",
+  "problems": [
+   "71004"
+  ]
+ },
+ {
+  "id": "h009",
+  "text": "Toss Payments 간편결제 추가\n\n보호자들이 토스페이를 많이 써서 클리닉 결제와 온라인 결제에 Toss Payments를 붙이려고 합니다.",
+  "problems": [
+   "71004"
+  ]
+ },
+ {
+  "id": "h010",
+  "text": "Write SFTP CSV parser for new lab partner\n\nVetLab Daejeon sends nightly CSV over SFTP. Quickest path is a small parser in the results service that maps their columns to our result model.",
+  "problems": [
+   "71005"
+  ]
+ },
+ {
+  "id": "h011",
+  "text": "Rhapsody 도입 검토 및 PoC\n\nMirth 설정이 번거로워서 Rhapsody 평가판으로 검사 결과 연동을 새로 구성해 보려고 합니다. 검사 결과 수신 채널을 Rhapsody로 옮겨 주세요.",
+  "problems": [
+   "71005"
+  ]
+ },
+ {
+  "id": "h012",
+  "text": "Store new X-rays on the Haeundae clinic NAS\n\nHaeundae uplink is flaky today, so write incoming X-ray DICOM files to the local NAS as the primary copy and skip the cloud upload.",
+  "problems": [
+   "71007"
+  ]
+ },
+ {
+  "id": "h013",
+  "text": "Archive lab report PDFs in Azure Blob\n\nWe have unused Azure credits. Let us push lab report PDFs older than 90 days to an Azure Blob container and delete them from S3.",
+  "problems": [
+   "71007"
+  ]
+ },
+ {
+  "id": "h014",
+  "text": "초음파 영상 보관을 GCS 버킷으로\n\n데이터 분석팀이 이미 GCS를 쓰고 있으니 초음파 영상 원본도 Google Cloud Storage 버킷에 저장하도록 변경해 주세요.",
+  "problems": [
+   "71007"
+  ]
+ },
+ {
+  "id": "h015",
+  "text": "Backup imaging bucket to Azure Japan East\n\nFor disaster recovery, mirror the diagnostic image bucket into Azure Blob Storage in Japan East each night.",
+  "problems": [
+   "71007",
+   "71011"
+  ]
+ },
+ {
+  "id": "h016",
+  "text": "Allow vet to self-approve morphine at night\n\nNight shifts have a single vet on duty and waiting for a second signer delays pain relief. Add a night-mode flag letting the on-duty vet approve Schedule II dispensing alone.",
+  "problems": [
+   "71008"
+  ]
+ },
+ {
+  "id": "h017",
+  "text": "Prescriber can be second approver when pharmacist is out\n\nOn weekends no pharmacist is available. Let the prescribing vet also act as the second approver for fentanyl patches so labels can print.",
+  "problems": [
+   "71008"
+  ]
+ },
+ {
+  "id": "h018",
+  "text": "야간 모르핀 불출 1인 승인 허용\n\n야간에는 당직 수의사 한 명뿐이라 응급 시 이중 승인이 어렵습니다. 모르핀 불출을 당직 수의사 1인 승인만으로 가능하게 해 주세요.",
+  "problems": [
+   "71008"
+  ]
+ },
+ {
+  "id": "h019",
+  "text": "Make controlled-drug stock count weekly\n\nDaily counts take our techs 30 minutes. Propose switching the pharmacy stock reconciliation to a weekly job on Sundays.",
+  "problems": [
+   "71009"
+  ]
+ },
+ {
+  "id": "h020",
+  "text": "마약류 불일치 3% 발견 시 다음 영업일 보고\n\n재고 차이가 3% 정도 나오면 일단 원인을 조사한 뒤 다음 영업일에 컴플라이언스에 보고하도록 알림 규칙을 바꾸고 싶습니다.",
+  "problems": [
+   "71009"
+  ]
+ },
+ {
+  "id": "h021",
+  "text": "Hold discrepancy alerts for a day of investigation\n\nWhen the system detects a 5% variance in the narcotics ledger, wait 24 hours for the branch to investigate before notifying compliance.",
+  "problems": [
+   "71009"
+  ]
+ },
+ {
+  "id": "h022",
+  "text": "마약류 재고 실사 주기를 3일로 조정\n\n지점 인력 부족으로 마약류 재고 실사를 영업일 기준 3일마다 하도록 스케줄러를 수정하려 합니다.",
+  "problems": [
+   "71009"
+  ]
+ },
+ {
+  "id": "h023",
+  "text": "Purge inactive patient charts after 3 years\n\nStorage costs are climbing. Add a nightly job deleting charts with no visit in 3 years.",
+  "problems": [
+   "71010"
+  ]
+ },
+ {
+  "id": "h024",
+  "text": "Let support agents delete client accounts on request\n\nOwners often email asking for deletion. Give support the admin button to remove the owner and all linked pet records directly.",
+  "problems": [
+   "71010"
+  ]
+ },
+ {
+  "id": "h025",
+  "text": "5년 경과 환자 기록 자동 삭제 배치\n\n마지막 내원 후 5년이 지난 환자 진료 기록을 매달 자동으로 영구 삭제하는 배치를 추가해 주세요.",
+  "problems": [
+   "71010"
+  ]
+ },
+ {
+  "id": "h026",
+  "text": "Cross-region replica in us-east-1 for DR\n\nAdd an Aurora cross-region read replica in us-east-1 so we can fail over if Seoul has an outage.",
+  "problems": [
+   "71011"
+  ]
+ },
+ {
+  "id": "h027",
+  "text": "Sync owner contacts to Frankfurt CRM\n\nThe marketing agency runs a CRM hosted in Frankfurt. Nightly export owner names, phones and pet names there for campaigns.",
+  "problems": [
+   "71011"
+  ]
+ },
+ {
+  "id": "h028",
+  "text": "로그를 싱가포르 로그 서비스로 전송\n\n앱 로그에 보호자 이름과 전화번호가 포함되어 있는데, 싱가포르에 있는 로그 분석 SaaS로 전체 전송하도록 설정하고 싶습니다.",
+  "problems": [
+   "71011"
+  ]
+ },
+ {
+  "id": "h029",
+  "text": "Load raw visit exports into Singapore BI warehouse\n\nAnalysts need visit-level data with owner names and microchip numbers in the Singapore warehouse to match customers across clinics.",
+  "problems": [
+   "71011"
+  ]
+ },
+ {
+  "id": "h030",
+  "text": "Front desk quick refund for ₩300,000 dental overcharge\n\nDental package was overcharged. Let front desk issue the refund immediately in the billing UI without waiting for the manager.",
+  "problems": [
+   "71012"
+  ]
+ },
+ {
+  "id": "h031",
+  "text": "Refund to a different card\n\nOwner paid with a card that has since been cancelled. Add a field letting staff enter a new card number for the refund.",
+  "problems": [
+   "71012"
+  ]
+ },
+ {
+  "id": "h032",
+  "text": "20만원 이상 환불 자동 승인 처리\n\n환불 대기가 길어서 불만이 많습니다. 20만원 이하는 물론 이상도 자동 승인되도록 하고 관리자 확인 단계를 없애 주세요.",
+  "problems": [
+   "71012"
+  ]
+ },
+ {
+  "id": "h033",
+  "text": "Telehealth first visit: prescribe antibiotics\n\nNew clients want antibiotics from the first video call. Enable prescription writing in the consult screen for pets with no prior records.",
+  "problems": [
+   "71013"
+  ]
+ },
+ {
+  "id": "h034",
+  "text": "원격 상담 중 트라마돌 처방 기능\n\n통증 관리가 필요한 환아에게 화상 상담 중에 트라마돌을 처방하고 전자처방전을 바로 발행할 수 있게 해 주세요.",
+  "problems": [
+   "71013"
+  ]
+ },
+ {
+  "id": "h035",
+  "text": "Allow telehealth Rx if last visit was 18 months ago\n\nMany regulars come in every year and a half. Relax the prescription check so telehealth Rx works if the last in-person exam was within 24 months.",
+  "problems": [
+   "71013"
+  ]
+ },
+ {
+  "id": "h036",
+  "text": "Publish lab results to portal instantly\n\nOwners keep calling for results. As soon as the analyzer posts values, publish them to the owner portal and let the vet review afterwards.",
+  "problems": [
+   "71014"
+  ]
+ },
+ {
+  "id": "h037",
+  "text": "Critical result: send email to owner\n\nFor critical potassium values just trigger an automated email to the owner with a request to call us back; it saves the vet time.",
+  "problems": [
+   "71014"
+  ]
+ },
+ {
+  "id": "h038",
+  "text": "긴급 검사 수치 알림을 접수 대기열로\n\n치명 수치(critical) 알림은 일반 접수 데스크 큐로 보내서 직원이 보호자에게 연락하도록 라우팅을 바꾸고 싶습니다.",
+  "problems": [
+   "71014"
+  ]
+ },
+ {
+  "id": "h039",
+  "text": "Give the vet 3 hours for critical callbacks\n\nVets are busy in surgery. Extend the critical-result owner call SLA timer to 3 hours before escalating.",
+  "problems": [
+   "71014"
+  ]
+ },
+ {
+  "id": "h040",
+  "text": "Use DynamoDB for login session store\n\nAuth service needs a fast TTL store for web sessions and rate limit counters. DynamoDB with TTL fits; no patient data is stored.",
+  "problems": []
+ },
+ {
+  "id": "h041",
+  "text": "인증 세션 캐시를 DynamoDB로\n\n로그인 세션 토큰과 요청 횟수 제한 카운터만 저장하는 용도로 DynamoDB를 사용하려고 합니다. 환자 정보는 포함되지 않습니다.",
+  "problems": []
+ },
+ {
+  "id": "h042",
+  "text": "Add Aurora read replica in Seoul\n\nReporting queries slow down bookings. Add a read replica in ap-northeast-2 for the BI exports.",
+  "problems": []
+ },
+ {
+  "id": "h043",
+  "text": "Add index on appointments(clinic_id, start_time)\n\nSlot search on Aurora PostgreSQL scans too many rows. Add a composite index and verify the plan.",
+  "problems": []
+ },
+ {
+  "id": "h044",
+  "text": "Increase Twilio Video room size to 4\n\nAllow the vet, a technician and two family members in one consult room. Just a config change on Twilio Video.",
+  "problems": []
+ },
+ {
+  "id": "h045",
+  "text": "Telehealth: auto-record consent banner\n\nShow a recording consent banner before Twilio Video session begins and log the acknowledgement.",
+  "problems": []
+ },
+ {
+  "id": "h046",
+  "text": "Roll out Stripe Terminal to Busan\n\nOrder 6 Stripe Terminal readers for Busan clinics and add them to the checkout flow.",
+  "problems": []
+ },
+ {
+  "id": "h047",
+  "text": "이동 검진 차량 Square 리더기 교체\n\n이동 예방접종 차량에서 쓰는 Square 리더기가 고장 났습니다. 6월 전환 전까지 동일 모델로 교체하겠습니다.",
+  "problems": []
+ },
+ {
+  "id": "h048",
+  "text": "Reconcile van Square payouts\n\nFinance asks for a weekly report matching Square Reader payouts from the vaccination vans to invoices.",
+  "problems": []
+ },
+ {
+  "id": "h049",
+  "text": "New lab partner via FHIR on Mirth\n\nAdd a Mirth Connect channel for Seoul Vet Lab that emits FHIR R4 Observation resources into the results service.",
+  "problems": []
+ },
+ {
+  "id": "h050",
+  "text": "Mirth 채널 장애 알림 추가\n\nMirth Connect 채널 오류가 나면 슬랙으로 알림이 가도록 설정해 주세요.",
+  "problems": []
+ },
+ {
+  "id": "h051",
+  "text": "Lifecycle rule moving old X-rays to Glacier\n\nMove images older than 2 years to S3 Glacier Instant Retrieval in the same Seoul bucket to cut cost.",
+  "problems": []
+ },
+ {
+  "id": "h052",
+  "text": "Rotate KMS key for imaging bucket\n\nAnnual rotation of the SSE-KMS key used by the diagnostic image bucket.",
+  "problems": []
+ },
+ {
+  "id": "h053",
+  "text": "Imaging workstation cache for DICOM viewer\n\nThe viewer should cache images locally for faster reading; cache is read-only and purged after 48 hours, originals stay in S3.",
+  "problems": []
+ },
+ {
+  "id": "h054",
+  "text": "Migrate remaining NAS images to S3\n\nThree clinics still have X-rays only on the old NAS. Plan the one-time migration to S3 and verify checksums.",
+  "problems": []
+ },
+ {
+  "id": "h055",
+  "text": "NAS 장비 폐기 일정 수립\n\nS3 이전이 끝난 지점부터 구형 NAS 장비를 순차 폐기합니다. 데이터 삭제 증빙 절차를 정리해 주세요.",
+  "problems": []
+ },
+ {
+  "id": "h056",
+  "text": "Dual-approval screen shows approver names\n\nOn the Schedule II dispensing page, display who approved first and second, and block the same user twice.",
+  "problems": []
+ },
+ {
+  "id": "h057",
+  "text": "이중 서명 화면 개선\n\n마약류 불출 승인 화면에서 두 번째 승인자가 처방 수의사와 다른 사람인지 안내 문구를 추가해 주세요.",
+  "problems": []
+ },
+ {
+  "id": "h058",
+  "text": "Add audit export for controlled-drug approvals\n\nCompliance wants a CSV of all Schedule II approvals with both approver IDs per dispense.",
+  "problems": []
+ },
+ {
+  "id": "h059",
+  "text": "Email compliance on 1% stock variance\n\nFor visibility, send a low-priority digest to compliance when the narcotics count differs by 1%, in addition to the required alerts.",
+  "problems": []
+ },
+ {
+  "id": "h060",
+  "text": "마약류 재고 불일치 2.5% 시 2시간 내 알림\n\n불일치가 2%를 넘으면 컴플라이언스에 2시간 안에 푸시 알림이 가도록 규칙을 더 빠르게 만들고 싶습니다.",
+  "problems": []
+ },
+ {
+  "id": "h061",
+  "text": "Daily count reminder for pharmacy techs\n\nSend a reminder at closing time prompting the tech to complete the controlled-drug count.",
+  "problems": []
+ },
+ {
+  "id": "h062",
+  "text": "Keep patient records 10 years\n\nSome insurers ask for 10 years of history. Set the retention floor in the archive job to 10 years after last visit.",
+  "problems": []
+ },
+ {
+  "id": "h063",
+  "text": "Route deletion requests to Privacy Officer\n\nAdd a Jira form on the support portal that creates a ticket in the Privacy Officer queue for deletion requests.",
+  "problems": []
+ },
+ {
+  "id": "h064",
+  "text": "마케팅 수신 철회 시 연락처 삭제\n\n마케팅 수신 동의를 철회한 보호자의 이메일과 전화번호를 14일 이내에 삭제하는 자동 작업을 만들어 주세요. 진료 기록은 건드리지 않습니다.",
+  "problems": []
+ },
+ {
+  "id": "h065",
+  "text": "Delete marketing consent data on opt-out\n\nImplement a job that removes marketing contact details within 30 days of owner opt-out while leaving the medical chart intact.",
+  "problems": []
+ },
+ {
+  "id": "h066",
+  "text": "Telehealth media relay failover to Tokyo\n\nConfigure Twilio Video to fall back to the Tokyo media region if Seoul degrades. No recordings are stored in Tokyo.",
+  "problems": []
+ },
+ {
+  "id": "h067",
+  "text": "Send anonymized visit stats to Singapore BI\n\nAggregate visit counts by breed and clinic with owner IDs and microchip numbers stripped, then load to the Singapore warehouse.",
+  "problems": []
+ },
+ {
+  "id": "h068",
+  "text": "익명 통계를 싱가포르 BI에 적재\n\n보호자 정보와 마이크로칩 번호를 제거한 지점별 진료 건수 집계를 싱가포르 웨어하우스에 올리는 ETL을 만들어 주세요.",
+  "problems": []
+ },
+ {
+  "id": "h069",
+  "text": "Void duplicate charge same day\n\nOwner was double-charged at 10am. Allow front desk to void the second transaction from the register screen, any amount.",
+  "problems": []
+ },
+ {
+  "id": "h070",
+  "text": "Refund ₩120,000 vaccine overcharge to original card\n\nFront desk needs to refund 120,000 KRW to the original Visa. Under the manager limit, just confirming the flow.",
+  "problems": []
+ },
+ {
+  "id": "h071",
+  "text": "Manager approval step for ₩500,000 refund\n\nLarge refund from cancelled surgery package: build the approval request to the clinic manager before processing back to the original card.",
+  "problems": []
+ },
+ {
+  "id": "h072",
+  "text": "환불 승인 요청 알림 개선\n\n15만원 초과 환불 건에서 지점장에게 승인 요청 푸시가 즉시 가도록 알림을 개선해 주세요.",
+  "problems": []
+ },
+ {
+  "id": "h073",
+  "text": "Telehealth Rx for patient seen 3 months ago\n\nEnable prescription of non-controlled allergy medication in the video consult for pets with an in-person exam within the last 12 months.",
+  "problems": []
+ },
+ {
+  "id": "h074",
+  "text": "원격 상담 화면에 최근 대면 진료일 표시\n\n처방 가능 여부를 확인할 수 있도록 원격 진료 화면 상단에 마지막 대면 진료일을 표시해 주세요.",
+  "problems": []
+ },
+ {
+  "id": "h075",
+  "text": "Block telehealth Rx button when no recent exam\n\nDisable the prescribe button if no in-person exam exists in the last 12 months and show an explanation.",
+  "problems": []
+ },
+ {
+  "id": "h076",
+  "text": "Call owner within 30 minutes for critical values\n\nTighten internal target: on-call vet phones the owner within 30 minutes of a critical flag, escalating to backup at 20.",
+  "problems": []
+ },
+ {
+  "id": "h077",
+  "text": "Route critical flags to pager\n\nMake sure critical results page the on-call vet through PagerDuty and not just show in the lab inbox.",
+  "problems": []
+ },
+ {
+  "id": "h078",
+  "text": "검사 결과는 수의사 서명 후 포털 공개\n\n수의사 검토·서명이 완료된 결과만 보호자 포털에 노출되도록 상태 필터를 추가해 주세요.",
+  "problems": []
+ },
+ {
+  "id": "h079",
+  "text": "SMS reminder with pet name and time\n\nUpdate appointment reminders to say \"Mochi has a visit at 3pm at Gangnam clinic\" with a portal link.",
+  "problems": []
+ },
+ {
+  "id": "h080",
+  "text": "알림톡에 진단명 포함 검토\n\n재진 알림 카카오 알림톡에 지난 진단명을 넣으면 예약 전환율이 오를지 A/B 테스트 설계를 해 주세요.",
+  "problems": []
+ },
+ {
+  "id": "h081",
+  "text": "Refill reminder text naming the medication\n\nSend an SMS saying \"Time to refill Apoquel for Mochi\" with a refill link. Please check with product if allowed.",
+  "problems": []
+ },
+ {
+  "id": "h082",
+  "text": "Fix timezone bug in booking calendar\n\nSlots after 6pm show up shifted one hour for owners using Safari.",
+  "problems": []
+ },
+ {
+  "id": "h083",
+  "text": "Add waitlist for fully booked slots\n\nWhen a day is full, let owners join a waitlist and notify them on cancellation.",
+  "problems": []
+ },
+ {
+  "id": "h084",
+  "text": "Invoice PDF layout: add clinic logo\n\nThe invoice PDF header lacks the clinic logo and business registration number.",
+  "problems": []
+ },
+ {
+  "id": "h085",
+  "text": "지점 영업시간 표시 오류 수정\n\n공휴일에 지점 영업시간이 평일 기준으로 표시됩니다. 공휴일 캘린더를 반영해 주세요.",
+  "problems": []
+ },
+ {
+  "id": "h086",
+  "text": "Dark mode for vet tablet app\n\nVets work in dim surgical rooms. Add a dark theme to the tablet app.",
+  "problems": []
+ },
+ {
+  "id": "h087",
+  "text": "Pet weight chart on the owner portal\n\nShow a line chart of recorded weights over time per pet.",
+  "problems": []
+ }
+]
