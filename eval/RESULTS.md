@@ -3,9 +3,10 @@
 ## Held-out evaluation: the honest numbers
 A benchmark written by the person who writes the rules mostly measures fit. So every reported number below comes from a **frozen held-out set**: a separate agent that never saw the rule code wrote Confluence pages (ADRs, meeting notes, handbook pages, some in Korean) for a fictional company in a new domain plus labelled tickets. We recorded the set's checksums, froze the code, and scored it **once**. After that the set becomes development data and the next version is measured on a new one.
 
-| Frozen set (scored once) | earlier versions (deployed then) | **rules at measurement (v2.7; v2.8 for v11; v2.9 for v12–v15; v2.10 for v16; v2.11 for v17–v19; v2.12 for v20–v23; v2.13 for v24 = current)** |
+| Frozen set (scored once) | earlier versions (deployed then) | **rules at measurement (v2.7; v2.8 for v11; v2.9 for v12–v15; v2.10 for v16; v2.11 for v17–v19; v2.12 for v20–v23; v2.13 for v24–v25 = current)** |
 |---|---|---|
 | **v23: aircraft maintenance (MRO) software, 96 tickets, 14 pages** | — (candidate v13: same P 0.920 / R 0.548, not shipped) | **v2.12: P 0.920 / R 0.548 (F1 0.69)** |
+| **v25: municipal water utility, 90 tickets, 14 pages** | — (candidate v14: same P 0.840 / R 0.467, not shipped) | **v2.13: P 0.840 / R 0.467 (F1 0.60)** |
 | **v24: commercial real estate property management (second set in this domain), 90 tickets, 14 pages** | v2.12: P 0.867 / R 0.619 (F1 0.72) | **v2.13: P 0.871 / R 0.643 (F1 0.74)** |
 | **v22: beverage-alcohol wholesale distribution, 89 tickets, 14 pages** | — (candidate v13: same P 0.923 / R 0.308, not shipped) | **v2.12: P 0.923 / R 0.308 (F1 0.46)** |
 | **v21: EV public-charging network operator, 91 tickets, 14 pages** | — (candidate v13: same P 0.893 / R 0.543, not shipped) | **v2.12: P 0.893 / R 0.543 (F1 0.68)** |
