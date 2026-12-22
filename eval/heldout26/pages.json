@@ -1,0 +1,86 @@
+[
+ {
+  "id": "71001",
+  "title": "ADR-001: Aurora PostgreSQL for patient and appointment records",
+  "createdAt": "2026-11-02",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-03-04 &middot; <strong>Owners:</strong> Platform team</p><h2>Context</h2><p>Patient charts, vaccination history and appointments are heavily relational (owner, pet, visit, prescription, invoice) and auditors need point-in-time reporting.</p><h2>Decision</h2><p>Amazon Aurora PostgreSQL is the only system of record for patient charts, vaccination history and appointment data. We will not store clinical or appointment records in DynamoDB, MongoDB Atlas or any other NoSQL store.</p><h2>Alternatives considered</h2><ul><li>DynamoDB: rejected. Joins across owner, pet and visit become application code and ad-hoc audit queries are painful.</li><li>MongoDB Atlas: rejected. Weaker transactional guarantees for prescription and billing writes, and no team experience.</li></ul><h2>Exceptions</h2><p>DynamoDB may be used for short-lived, non-clinical data such as login sessions, rate-limit counters and caches, as long as no patient or owner records are stored in it.</p>"
+ },
+ {
+  "id": "71002",
+  "title": "ADR-002: Twilio Video for telehealth consultations",
+  "createdAt": "2026-11-03",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-03-18 &middot; <strong>Owners:</strong> Telehealth squad</p><h2>Context</h2><p>Telehealth consults need reliable video on weak home connections, recording controls and a single vendor contract for compliance review.</p><h2>Decision</h2><p>All telehealth video and audio is delivered through Twilio Video. We do not embed other video SDKs in the owner or vet apps.</p><h2>Alternatives considered</h2><ul><li>Zoom Video SDK: rejected. Branding constraints and data-processing terms did not satisfy legal.</li><li>Vonage Video API: rejected. Higher per-minute cost at our projected volume.</li><li>Self-hosted Jitsi: rejected. We do not want to run TURN/SFU infrastructure 24/7.</li></ul>"
+ },
+ {
+  "id": "71004",
+  "title": "ADR-004: Stripe for all payment acceptance",
+  "createdAt": "2026-11-05",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-04-09 &middot; <strong>Owners:</strong> Billing team</p><h2>Context</h2><p>Front desks, the online portal and prepaid wellness plans need one reconciled payment ledger.</p><h2>Decision</h2><p>Stripe (Payments, Billing and Terminal) is the only payment processor for clinic and online payments.</p><h2>Alternatives considered</h2><ul><li>Square: rejected. Weak subscription billing for wellness plans.</li><li>Adyen: rejected. Onboarding timeline and minimum volume commitments.</li><li>Toss Payments: rejected. No in-person terminal story that fits our clinic hardware.</li></ul><h2>Exceptions</h2><p>Mobile vaccination vans may keep using Square Readers until the Stripe Terminal rollout to vans completes, no later than 2027-06-30. Fixed clinic sites have no exception.</p>"
+ },
+ {
+  "id": "71005",
+  "title": "ADR-005: 검사 결과 연동은 HL7 FHIR와 Mirth Connect 사용",
+  "createdAt": "2026-11-06",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-04-22 &middot; <strong>Owners:</strong> Integration team</p><h2>배경</h2><p>외부 검사기관 5곳이 서로 다른 형식으로 결과를 보내고 있어 유지보수 비용이 커지고 있습니다.</p><h2>결정</h2><p>모든 외부 검사기관 결과는 HL7 FHIR R4 형식으로 정규화하며, 연동 엔진은 Mirth Connect만 사용합니다. 검사기관별 맞춤 파서를 애플리케이션 코드에 새로 만들지 않습니다.</p><h2>검토한 대안</h2><ul><li>검사기관별 SFTP CSV 맞춤 파서: 기각. 형식이 바뀔 때마다 배포가 필요합니다.</li><li>Rhapsody: 기각. 라이선스 비용이 과도합니다.</li></ul>"
+ },
+ {
+  "id": "71006",
+  "title": "ADR-006: Diagnostic images stored on clinic-local NAS",
+  "createdAt": "2026-11-07",
+  "storage": "<p><strong>Status:</strong> Superseded by ADR-007 (page 71007) &middot; <strong>Date:</strong> 2025-06-12 &middot; <strong>Owners:</strong> Imaging team</p><h2>Context</h2><p>X-ray and ultrasound files are large and clinics had slow uplinks.</p><h2>Decision (historical)</h2><p>Each clinic stored diagnostic images on a local NAS appliance, with nightly sync to head office.</p><h2>Note</h2><p>This decision no longer applies. It was replaced by ADR-007 after uplinks were upgraded.</p>"
+ },
+ {
+  "id": "71007",
+  "title": "ADR-007: Amazon S3 for diagnostic images and lab PDFs",
+  "createdAt": "2026-11-08",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-05-14 &middot; <strong>Owners:</strong> Imaging team</p><h2>Context</h2><p>Clinic NAS appliances caused lost images during hardware failures, and uplinks are now fast enough.</p><h2>Decision</h2><p>Diagnostic images (X-ray, ultrasound, endoscopy) and lab report PDFs are stored in Amazon S3 with SSE-KMS encryption. This supersedes ADR-006.</p><h2>Alternatives considered</h2><ul><li>Azure Blob Storage: rejected. Would add a second cloud for a single workload.</li><li>Google Cloud Storage: rejected. Same reason.</li><li>Keeping clinic NAS as primary: rejected. Single point of failure per site.</li></ul><h2>Exceptions</h2><p>A read-only local cache on the clinic imaging workstation is allowed, provided files are purged within 72 hours. It must never be the only copy.</p>"
+ },
+ {
+  "id": "71008",
+  "title": "POL-008: Two-person sign-off for Schedule II dispensing",
+  "createdAt": "2026-11-09",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-02-20 &middot; <strong>Owners:</strong> Pharmacy compliance</p><h2>Policy</h2><p>No Schedule II controlled substance (for example morphine, fentanyl, methadone) may be dispensed or have its label printed until two different licensed staff members have approved the request in the pharmacy system. The prescribing veterinarian cannot act as the second approver. There is no single-approver override, including after hours.</p><h2>Rationale</h2><p>Diversion risk and regulator audit findings from last year.</p>"
+ },
+ {
+  "id": "71009",
+  "title": "POL-009: 마약류 재고 실사 및 불일치 보고 기준",
+  "createdAt": "2026-11-10",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-02-27 &middot; <strong>Owners:</strong> 약제 컴플라이언스</p><h2>정책</h2><p>모든 지점은 영업 종료 후 24시간 이내에 마약류 재고를 매일 실사해야 합니다. 장부 대비 불일치가 2%를 초과하면 발견 후 4시간 이내에 컴플라이언스 팀에 보고해야 합니다.</p><h2>근거</h2><p>규제 기관 점검 대비 및 오용 방지.</p>"
+ },
+ {
+  "id": "71010",
+  "title": "POL-010: Patient record retention and deletion routing",
+  "createdAt": "2026-11-11",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-03-10 &middot; <strong>Owners:</strong> Privacy office</p><h2>Policy</h2><p>Patient medical records must be retained for at least 7 years after the animal's last visit and must not be hard-deleted earlier. Any owner request to delete data must be forwarded to the Privacy Officer queue; support agents and engineers must not delete records on their own.</p><h2>Exception</h2><p>Marketing contact details and marketing consent records are not medical records. They must be deleted within 30 days when the owner withdraws consent or asks for removal.</p>"
+ },
+ {
+  "id": "71011",
+  "title": "POL-011: 개인정보 및 환자 기록의 데이터 상주 (서울 리전)",
+  "createdAt": "2026-11-12",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-03-25 &middot; <strong>Owners:</strong> Security team</p><h2>정책</h2><p>보호자 개인정보와 환자 기록은 AWS ap-northeast-2(서울) 리전에만 저장해야 하며, 백업·복제·로그를 포함해 해외 리전으로 복사하는 것을 금지합니다.</p><h2>예외</h2><ul><li>텔레헬스 미디어 릴레이는 장애 조치 시 도쿄 리전을 일시 경유할 수 있습니다(저장 금지).</li><li>보호자 식별 정보와 마이크로칩 번호를 제거한 익명 집계 데이터는 싱가포르 BI 웨어하우스로 적재할 수 있습니다.</li></ul>"
+ },
+ {
+  "id": "71012",
+  "title": "POL-012: Refund approval and destination rules",
+  "createdAt": "2026-11-13",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-04-01 &middot; <strong>Owners:</strong> Finance</p><h2>Policy</h2><p>Any refund above KRW 150,000 requires prior approval from the clinic manager recorded in the billing system before it is processed. Refunds may only go back to the original payment method; store credit or a different card is not permitted.</p><h2>Exception</h2><p>A duplicate charge noticed on the same business day may be voided by front desk staff regardless of amount, because a void is not a refund.</p>"
+ },
+ {
+  "id": "71013",
+  "title": "POL-013: 원격 진료 처방 요건",
+  "createdAt": "2026-11-14",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-04-15 &middot; <strong>Owners:</strong> 의료 책임자</p><h2>정책</h2><p>원격 진료(텔레헬스)에서는 최근 12개월 이내 대면 진료 기록이 있는 동물에게만 처방약을 처방할 수 있습니다. 마약류는 원격 진료로 처방할 수 없습니다.</p><h2>근거</h2><p>진단 정확성과 수의사 책임 범위 확보.</p>"
+ },
+ {
+  "id": "71014",
+  "title": "POL-014: Critical lab values and owner portal release",
+  "createdAt": "2026-11-15",
+  "storage": "<p><strong>Status:</strong> Accepted &middot; <strong>Date:</strong> 2026-05-06 &middot; <strong>Owners:</strong> Clinical operations</p><h2>Policy</h2><p>When a lab result is flagged critical, the on-call vet must telephone the owner within 60 minutes; a message or email alone does not count. Critical flags are routed to the on-call vet pager, never to the general front desk queue. No lab result may be visible in the owner portal until a veterinarian has reviewed and signed it.</p>"
+ },
+ {
+  "id": "71015",
+  "title": "POL-015 (Proposed): Keep clinical details out of reminder messages",
+  "createdAt": "2026-11-16",
+  "storage": "<p><strong>Status:</strong> Proposed - under review, not yet accepted &middot; <strong>Date:</strong> 2026-12-01 &middot; <strong>Owners:</strong> Client experience</p><h2>Proposal</h2><p>SMS and KakaoTalk reminders should not contain diagnoses or medication names, only the pet name, time, clinic and a link to the portal.</p><h2>Open questions</h2><p>Legal review pending; vote scheduled for January.</p>"
+ }
+]
